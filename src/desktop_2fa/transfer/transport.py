@@ -80,6 +80,7 @@ class Connection:
         self._socket = sock
         self._released = released
         self._loop = asyncio.get_running_loop()
+        self._accepted_at = self._loop.time()
         self._closed = False
         self._notified = False
         self._reading = False
@@ -88,6 +89,11 @@ class Connection:
 
     def __repr__(self) -> str:
         return "Connection(redacted)"
+
+    @property
+    def accepted_at(self) -> float:
+        """Monotonic reservation time; taking a queued socket does not renew it."""
+        return self._accepted_at
 
     @property
     def closed(self) -> bool:

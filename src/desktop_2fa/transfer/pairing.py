@@ -126,7 +126,10 @@ async def authenticate(
         def budget(seconds: float) -> float:
             return min(expires_at, loop.time() + seconds)
 
-        start = await connection.read_preflight(deadline=budget(5))
+        start_deadline = min(expires_at, connection.accepted_at + 5)
+        if not _deadline(start_deadline, loop):
+            raise PairingError()
+        start = await connection.read_preflight(deadline=start_deadline)
         data = start.data()
         if start.kind != "START" or data["expected_sid"] not in (None, session_id):
             raise PairingError()
@@ -155,7 +158,8 @@ async def authenticate(
         code_deadline = budget(180)
         async with asyncio.timeout_at(code_deadline):
             code = await request_code(CodePrompt(session_id, wid, code_deadline))
-        if loop.time() >= code_deadline:
+        submitted_at = loop.time()
+        if submitted_at >= code_deadline:
             raise PairingError()
         if (
             type(code) is not bytearray
@@ -164,7 +168,7 @@ async def authenticate(
         ):
             raise PairingError()
         entered_code = code
-        handshake_deadline = budget(15)
+        handshake_deadline = min(expires_at, submitted_at + 15)
 
         def create() -> bytes:
             # Assign ownership inside the worker so cancellation cannot lose

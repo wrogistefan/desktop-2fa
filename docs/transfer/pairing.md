@@ -14,7 +14,9 @@ the advertised sid or null for manual addressing. Other session IDs, participant
 IDs, wrong message order and RESUME in this initial-attempt path are rejected.
 
 Each complete START, CHALLENGE write and PAKE_A has a separate five-second
-budget, capped by original session expiry. Code entry has at most 180 seconds
+budget, capped by original session expiry. START uses the connection's original
+accept/reservation time, so taking a queued participant does not renew it.
+Code entry has at most 180 seconds
 after receipt of PAKE_A. The Watch independently enforces three minutes from
 its own display time; Desktop cannot know that exact instant. After code
 submission the remaining PAKE/TLS exchange has one 15-second absolute budget.

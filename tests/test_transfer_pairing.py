@@ -22,6 +22,7 @@ def incoming(kind: str, **values: object) -> bytes:
 
 class Connection:
     def __init__(self) -> None:
+        self.accepted_at = asyncio.get_running_loop().time()
         self.frames = [
             incoming("START", profile=PROFILE, expected_sid=SID, wid=WID),
             incoming(
@@ -365,5 +366,28 @@ def test_manual_start_accepts_null_sid_without_trusting_it() -> None:
             request_code=prompt,
         ):
             assert library.channel.round == 2
+
+    asyncio.run(run())
+
+
+def test_queued_participant_does_not_get_a_new_start_budget() -> None:
+    async def run() -> None:
+        connection = Connection()
+        connection.accepted_at -= 6
+        library = Library(Channel(threading.get_ident()))
+
+        async def prompt(metadata):
+            pytest.fail("expired START must never prompt")
+
+        with pytest.raises(PairingError):
+            await authenticate(
+                connection,
+                session_id=SID,
+                expires_at=asyncio.get_running_loop().time() + 900,
+                library=library,
+                request_code=prompt,
+            )
+        assert len(connection.frames) == 2
+        assert connection.closed and not library.created
 
     asyncio.run(run())
