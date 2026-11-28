@@ -35,3 +35,6 @@ been tested when it was written. They remain unchanged as source material;
 [the dated baseline](baseline.md) records later implementation and evidence.
 Historical Watch E1/E2 proposals and draft PRs #58/#60 do not override v0.3.
 Code and passing CI do not establish readiness for real secrets.
+
+The [pure Desktop session policy](session.md) documents the implemented T04
+event/effect boundary, outcome semantics and pending orchestration obligations.

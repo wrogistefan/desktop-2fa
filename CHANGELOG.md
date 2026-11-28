@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Pure transfer-session event/effect policy with monotonic deadlines, stale
+  callback identities, matching receipt outcomes, STATUS before identical retry
+  and cancellation uncertainty. No networking, UI or vault writes are enabled.
 - Experimental opt-in CFFI Desktop owner with authenticated-I/O state gates,
   bounded native buffers, stable pending-write retries and synthetic host checks.
   No listener/UI, binary distribution or completed T03 acceptance is claimed.

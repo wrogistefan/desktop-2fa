@@ -291,3 +291,8 @@ guaranteed Python memory erasure or a binary authenticity check. Session deadlin
 and Lock/cancellation enforcement remain required integration work; the adapter
 is not enabled by ordinary CLI/Textual startup. Shared-core reconnect/JNI review
 gates remain open before T03 acceptance or any use with real secrets.
+
+The [pure session policy](transfer/session.md) preserves uncertainty after a
+possible OFFER write, requires matching RESULT before success, and uses STATUS
+before explicit identical retry. It does not authenticate channels or replace
+transport deadlines, native cleanup or Textual inactivity enforcement.
