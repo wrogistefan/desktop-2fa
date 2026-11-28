@@ -27,6 +27,7 @@ from application runtime.
 - [Implemented strict protocol/source foundations](protocol-v1.md)
 - [Shared native source/build boundary](../../native/README.md)
 - [Experimental host wheels and installed checks](distribution.md)
+- [T0–T12 evidence and remaining acceptance gates](acceptance-ledger.md)
 - [Checks for this documentation checkpoint](documentation-checks.md)
 
 The document version **v0.3**, wire version **1**, profile
