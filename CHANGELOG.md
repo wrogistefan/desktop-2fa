@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Experimental UI-independent transfer v1 codecs, bounded framing and immutable
+  selected-account OFFER preparation, with pinned synthetic Watch vectors.
+  No listener, transfer UI/CLI or vault format change is enabled.
+
 ### Documentation
 
 - Record the unmodified Watch transfer v0.3 contract with pinned provenance,

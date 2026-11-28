@@ -1,7 +1,8 @@
 # Selected-account transfer to Watch
 
-Status: design and implementation roadmap, 2026-11-28. Desktop 0.11.0 has no
-transfer implementation. This documentation enables no listener or transfer CLI.
+Status: experimental protocol/source foundations, 2026-11-28. Desktop has no
+end-user transfer flow, listener or transfer CLI. Native, session and UI
+integration remain future work; no real-secret acceptance is claimed.
 
 The product direction is one-way addition of selected TOTP accounts through the
 existing Textual interface. Desktop accounts stay intact. No synchronization,
@@ -21,6 +22,7 @@ from application runtime.
 - [Threat model and memory lifecycle](security.md)
 - [Compatibility and test/acceptance plan](verification.md)
 - [Implementation roadmap and task criteria](roadmap.md)
+- [Implemented strict protocol/source foundations](protocol-v1.md)
 - [Checks for this documentation checkpoint](documentation-checks.md)
 
 The document version **v0.3**, wire version **1**, profile

@@ -1,6 +1,7 @@
 # Desktop transfer architecture
 
-Design only; the source tree is not yet implemented. Follow v0.3, especially
+Design with [protocol/source foundations implemented](protocol-v1.md); other
+modules and the end-user flow are pending. Follow v0.3, especially
 Sections 2–9, without substituting Python ssl or another SPAKE2 implementation.
 
 ## Boundaries
@@ -101,6 +102,10 @@ count/preview, interface/address screen, pending participant and masked code,
 authentication progress, waiting-for-Watch review, reconnect/STATUS, outcome and
 end-session action. Include a temporary account source in the same UI without
 creating a vault. Never display secrets/current TOTP merely for confirmation.
+Keep original wire names intact, but visibly escape otherwise allowed Unicode
+directional marks/embeddings/isolates in local previews and details so they
+cannot spoof the selected identity. Test that display policy in T06; do not
+silently broaden the contract's Cc/U+202D/U+202E rejection rule.
 
 Own the controller with the screen/app generation. Route events to the event
 loop and reject late callbacks after Lock, screen teardown, quit or a new
