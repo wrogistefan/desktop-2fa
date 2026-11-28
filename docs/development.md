@@ -1,5 +1,9 @@
 # Development tools
 
+The experimental [shared transfer native boundary](../native/README.md) has
+separate developer source/ABI/build gates. Ordinary vault/TOTP use does not
+load this library or require a compiler/source checkout.
+
 The [Desktop-to-Watch transfer roadmap](transfer/README.md) defines the future
 UI-independent layer and Textual-only integration. Implement it only after its
 documentation PR merges; use the pinned contract and synthetic data throughout.

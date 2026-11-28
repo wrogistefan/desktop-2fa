@@ -2,4 +2,6 @@
 *.sh text eol=lf
 Makefile text eol=lf
 docs/transfer/desktop-2fa-transfer-v0.3.md -text
+native/transfer/** -text
+native/legal/WATCH-LICENSE -text
 tests/fixtures/transfer/offer-vectors.json -text

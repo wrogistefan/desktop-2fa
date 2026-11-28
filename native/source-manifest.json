@@ -1,0 +1,55 @@
+{
+  "repository": "https://github.com/wrogistefan/desktop-2fa-watch",
+  "commit": "ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7",
+  "boringssl_commit": "594a44291086dcc7cef06cabec4c0b47afd674c0",
+  "files": {
+    "native/legal/WATCH-LICENSE": {
+      "source": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "native/transfer/CMakeLists.txt": {
+      "source": "native/transfer/CMakeLists.txt",
+      "sha256": "27b60a3c6669d62b699f66377922aaff21056c3108941ed4119a4670bc803ba8"
+    },
+    "native/transfer/configure-poc.sh": {
+      "source": "native/transfer/configure-poc.sh",
+      "sha256": "ecc93b3a16e1eecd3bfac6f785cad1304fe6729daa1bda6649be1b174697feed"
+    },
+    "native/transfer/core.cc": {
+      "source": "native/transfer/core.cc",
+      "sha256": "0cbaae9acb6e063218c209661693d07bdf06be5283677ae4bccbdb6716e08415"
+    },
+    "native/transfer/core.h": {
+      "source": "native/transfer/core.h",
+      "sha256": "114e5128ca480611ef8e313690615ad91ea12d53ac2e66d5b1274a865bd0046e"
+    },
+    "native/transfer/core_test.cc": {
+      "source": "native/transfer/core_test.cc",
+      "sha256": "9e8a1193435c6ed51255e6b85720bf60b2bb6b581f1f02e402d99406c15b778a"
+    },
+    "native/transfer/exports-macos.txt": {
+      "source": "native/transfer/exports-macos.txt",
+      "sha256": "73c6673223d3f616c5abff9196c8424f8a8c6e853de76a01858227ac1f6c5997"
+    },
+    "native/transfer/exports.map": {
+      "source": "native/transfer/exports.map",
+      "sha256": "8a40ea71d2ac424b48980544ad1fb645f3b6fcc5f569e86e279deb67394d968c"
+    },
+    "native/transfer/jni.cc": {
+      "source": "native/transfer/jni.cc",
+      "sha256": "aa188db2636b899c59a6239e41cd8dc726438d48580b41a0677ce607570501bc"
+    },
+    "native/transfer/kotlin/org/desktop2fa/transfer/NativeCore.kt": {
+      "source": "native/transfer/kotlin/org/desktop2fa/transfer/NativeCore.kt",
+      "sha256": "bd5b20ccefdbcba8b657f1fd42dd6dccb58566a5612423072555027da1f863d3"
+    },
+    "native/transfer/run-core-tests.sh": {
+      "source": "native/transfer/run-core-tests.sh",
+      "sha256": "7e44304b158fbbdd6968a39ab07a87be8a2633810d544a66611d17ebf8f57f82"
+    },
+    "native/transfer/verify_source.cmake": {
+      "source": "native/transfer/verify_source.cmake",
+      "sha256": "4844299c71a39ebc45da58026f423eb439de8eadbef3e14886c3077ee65fcdf9"
+    }
+  }
+}
