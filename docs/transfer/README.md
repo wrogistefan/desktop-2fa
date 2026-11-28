@@ -42,5 +42,8 @@ event/effect boundary, outcome semantics and pending orchestration obligations.
 The [initial authentication owner](pairing.md) covers bounded START/PAKE/native
 TLS ordering and worker cleanup, without account frames (T05, partial).
 
+The [discovery foundation](discovery.md) documents explicit IPv4 candidates,
+exact session-only DNS-SD metadata and advertisement cleanup (T05, partial).
+
 The [opt-in TCP foundation](transport.md) records the partial T05 listener,
-bounded I/O, cleanup guarantees and remaining discovery/native orchestration.
+bounded I/O, cleanup guarantees and remaining application/session orchestration.

@@ -1,7 +1,11 @@
 # Desktop transfer implementation roadmap
 
-Status: T00 merged in PR #96 (`4b9f34b`); T01 merged in PR #97 (`998d928`).
-T02 shared native source/build gates are in PR #98, awaiting verification. No
+Status: T00 merged in PR #96 (`4b9f34b`); T01 merged in PR #97 (`998d928`);
+T02 merged in PR #98 (`c2c01b7`); T04 merged in PR #100 (`e50d225`).
+T03 has the CFFI foundation in PR #99 (`3b6c369`), with shared-core acceptance
+gates still open. T05 has raw TCP in PR #101 (`599fa88`) and the separate
+[discovery foundation](discovery.md); native/session orchestration is pending.
+T06/T07 and the parent remain open. No
 release/publication or repository-setting change is included. Tasks below are
 small review units; split further when a change cannot be reviewed independently.
 All changes use synthetic accounts and preserve the existing CLI and vault.
