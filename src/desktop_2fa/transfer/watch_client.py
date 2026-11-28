@@ -22,6 +22,11 @@ from .session import (
 )
 from .stream import Failure, Stream, StreamError
 
+# Bound queued work independently in each direction; a writer may also be active.
+MAX_CONTROLS = 8
+MAX_OUTGOING = 8
+WRITE_FRAME_BUDGET = 15
+
 
 class Problem(StrEnum):
     TRANSPORT = "transport"
@@ -69,7 +74,7 @@ class Conversation:
         self._changed = changed
         self._loop = asyncio.get_running_loop()
         self._stream = Stream(owner)
-        self._controls: asyncio.Queue[Event] = asyncio.Queue(maxsize=8)
+        self._controls: asyncio.Queue[Event] = asyncio.Queue(maxsize=MAX_CONTROLS)
         self._stopped = asyncio.Event()
         self._outgoing: deque[tuple[Effect, float]] = deque()
         self._problem: Problem | None = None
@@ -114,14 +119,17 @@ class Conversation:
         effects = self.session.dispatch(event, now=self._loop.time())
         for effect in effects:
             if effect.kind == EffectKind.SEND:
-                if len(self._outgoing) >= 8:
+                if len(self._outgoing) >= MAX_OUTGOING:
                     self._problem = Problem.PROTOCOL
                     self._end()
                     return
                 self._outgoing.append(
                     (
                         effect,
-                        min(self.session.termination_deadline, self._loop.time() + 15),
+                        min(
+                            self.session.termination_deadline,
+                            self._loop.time() + WRITE_FRAME_BUDGET,
+                        ),
                     )
                 )
             else:
@@ -152,6 +160,8 @@ class Conversation:
     async def _read(self) -> _Completed:
         deadline = self.session.receive_deadline
         if deadline is None:
+            # Defensive invariant: a scheduled reader is valid only in a live
+            # authenticated phase. Fail closed if its policy budget is absent.
             raise StreamError(Failure.INTERNAL)
         generation = self.session.generation
         payload = await self._stream.read_frame(deadline=deadline)
@@ -160,6 +170,8 @@ class Conversation:
         )
 
     async def _write(self, effect: Effect, deadline: float) -> _Completed:
+        # A queued effect may become stale after local lock/loss. Discard it
+        # without logging payloads or sending into a different generation.
         if (
             effect.session_id == self.session.session_id
             and effect.generation == self.session.generation
@@ -220,7 +232,7 @@ class Conversation:
                 if writing is None and self._outgoing:
                     effect, write_deadline = self._outgoing.popleft()
                     writing = asyncio.create_task(self._write(effect, write_deadline))
-                    del effect
+                    del effect  # Do not retain a consumed OFFER in this loop's locals.
                     tasks.add(writing)
                 deadline = self.session.next_deadline
                 assert deadline is not None

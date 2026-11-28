@@ -25,6 +25,9 @@ from .protocol.codec import (
 )
 from .protocol.messages import encode_message, match_receipt, parse_application
 
+REVIEW_IDLE_BUDGET = 30
+DEFAULT_IDLE_BUDGET = 15
+
 
 class Phase(str, Enum):
     AUTHENTICATING = "authenticating"
@@ -230,7 +233,9 @@ class Session:
         )
 
     def _idle_budget(self) -> int:
-        return 30 if self._phase == Phase.REVIEW else 15
+        return (
+            REVIEW_IDLE_BUDGET if self._phase == Phase.REVIEW else DEFAULT_IDLE_BUDGET
+        )
 
     def dispatch(self, event: Event, *, now: float) -> tuple[Effect, ...]:
         """Return bounded ordered effects; stale/terminal events are harmless.

@@ -71,6 +71,8 @@ class Stream:
         return self._failure
 
     def _record(self, reason: Failure) -> None:
+        # First fatal wins. Transport/closed may be upgraded to fatal, never
+        # the reverse: concurrent socket shutdown cannot hide a native failure.
         fatal = {Failure.NATIVE, Failure.PROTOCOL, Failure.INTERNAL}
         if self._failure not in fatal and (
             reason in fatal or self._failure in {None, Failure.CLOSED}
