@@ -68,8 +68,9 @@ or a status request fails; these events cannot undo established evidence.
 
 ## Deadlines and scheduling
 
-The caller passes finite, nondecreasing monotonic time; invalid local clock/event
-usage raises a static SessionError. Session deadline is the original start +900s,
+The caller passes finite, nondecreasing numeric monotonic time. Booleans and
+other invalid local clock/event usage raise a static SessionError.
+Session deadline is the original start +900s,
 including offline/handshake time. First REVIEW starts a maximum 300s approval
 budget, capped by session expiry. This model conservatively keeps that original
 budget across updated REVIEW/reconnect rather than extending it with traffic.
@@ -82,6 +83,12 @@ PING every 10s and answer valid PING with PONG. Sending heartbeats does not rene
 peer idle time; valid incoming frames do, never the session/review deadline.
 In cancellation the complete-frame budget is 15s. Deadline expiry is checked
 before accepting frames; local Lock/end still terminate at an idle boundary.
+
+CONFIRMED retains the original session for optional STATUS, so its connection
+also has the outside-REVIEW 15s idle budget. An idle DISCONNECT is transport
+cleanup, not a failed transfer: it preserves SAVED and the validated receipt.
+Fresh authenticated reconnect/STATUS remains possible within original limits;
+no receipt eviction, idle event or error can downgrade established success.
 
 T05 must enforce deadlines inside I/O, not only call dispatch afterward. T06
 must separately enforce Desktop's five-minute sensitive-session inactivity;

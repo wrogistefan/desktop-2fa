@@ -399,7 +399,7 @@ class Session:
                 self._review = None
                 self._outcome = Outcome.SAVED
                 self._phase = Phase.CONFIRMED
-                self._frame_due = self._review_due = self._ping_due = None
+                self._review_due = self._ping_due = None
             else:
                 self._review = partition
                 if self._review_due is None:
@@ -422,7 +422,6 @@ class Session:
             self._phase = (
                 Phase.CONFIRMED if self._outcome == Outcome.SAVED else Phase.RETRY
             )
-            self._frame_due = None
             return ()  # Explicit local retry only; UNKNOWN does not prove absence.
         if kind == "CANCELLED":
             if self._phase not in {Phase.REPLY, Phase.REVIEW, Phase.CANCELLING}:

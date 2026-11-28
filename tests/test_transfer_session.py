@@ -488,3 +488,22 @@ def test_late_cancel_heartbeat_is_armed_even_before_review(session, offer, revie
     assert session._frame_due == 27
     receipt(session, offer, "RESULT", 13)
     assert session.outcome == Outcome.SAVED
+
+
+def test_confirmed_idle_disconnect_preserves_receipt_and_saved_outcome(session, offer):
+    connect(session)
+    receipt(session, offer, "RESULT", 1)
+    saved = session.receipt
+    assert event(session, Action.TICK, 16)[0].kind == EffectKind.DISCONNECT
+    assert session.phase == Phase.OFFLINE
+    assert session.outcome == Outcome.SAVED
+    assert session.receipt is saved
+    assert session.next_deadline == 900
+    event(session, Action.RESUME, 16)
+    assert sent(connect(session, 16)) == ["READY", "STATUS"]
+    receive(session, "UNKNOWN", 17, transfer_id=TX)
+    assert session.phase == Phase.CONFIRMED
+    assert session.outcome == Outcome.SAVED
+    assert session.receipt is saved
+    with pytest.raises(SessionError):
+        event(session, Action.RETRY, 18)
