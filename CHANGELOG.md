@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Opt-in IPv4 TCP transfer foundation with one reserved participant, bounded
+  preflight/raw I/O, absolute deadlines, lossless handoff and cancellation cleanup.
+  Discovery, native pumping and the transfer UI remain pending; T05 stays open.
 - Pure transfer-session event/effect policy with monotonic deadlines, stale
   callback identities, matching receipt outcomes, STATUS before identical retry
   and cancellation uncertainty. No networking, UI or vault writes are enabled.
