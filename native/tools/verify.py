@@ -28,7 +28,15 @@ WATCH_COMMIT = "ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7"
 BORINGSSL_COMMIT = "594a44291086dcc7cef06cabec4c0b47afd674c0"
 
 
-def verify_sources(root: Path) -> None:
+def _git(source: Path, *arguments: str) -> bytes:
+    # Developer-owned checkout, fixed argv operations, never a shell.
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit, python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
+    return subprocess.check_output(
+        ["git", "-C", str(source.resolve()), *arguments], shell=False
+    )
+
+
+def verify_sources(root: Path, watch_source: Path | None = None) -> None:
     manifest = json.loads((root / "native/source-manifest.json").read_bytes())
     if (
         manifest["repository"] != "https://github.com/wrogistefan/desktop-2fa-watch"
@@ -44,9 +52,28 @@ def verify_sources(root: Path) -> None:
     } | {"native/legal/WATCH-LICENSE"}
     if set(recorded) != actual:
         raise ValueError("Native source manifest file set mismatch")
+    if watch_source is not None:
+        if _git(watch_source, "rev-parse", "HEAD").decode().strip() != WATCH_COMMIT:
+            raise ValueError("Watch source checkout pin mismatch")
+        if _git(
+            watch_source,
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--ignore-submodules=none",
+        ).strip():
+            raise ValueError("Watch source checkout must be clean")
     for name, entry in recorded.items():
-        if hashlib.sha256((root / name).read_bytes()).hexdigest() != entry["sha256"]:
+        expected_source = "LICENSE" if name == "native/legal/WATCH-LICENSE" else name
+        if entry["source"] != expected_source:
+            raise ValueError("Native source manifest path mismatch")
+        content = (root / name).read_bytes()
+        if hashlib.sha256(content).hexdigest() != entry["sha256"]:
             raise ValueError("Native source hash mismatch")
+        if watch_source is not None and content != _git(
+            watch_source, "cat-file", "blob", f"{WATCH_COMMIT}:{expected_source}"
+        ):
+            raise ValueError("Native source differs from pinned Watch blob")
 
 
 def parse_exports(output: str, platform: str) -> set[str]:
@@ -78,6 +105,8 @@ def inspect_exports(library: Path) -> set[str]:
             Path(os.environ["ProgramFiles(x86)"])
             / "Microsoft Visual Studio/Installer/vswhere.exe"
         )
+        # Trusted developer VS tools, argv list, no shell expansion.
+        # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit, python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
         found = subprocess.check_output(
             [
                 str(vswhere),
@@ -101,17 +130,20 @@ def inspect_exports(library: Path) -> set[str]:
         command = ["nm", "-D", "--defined-only", str(library.resolve())]
     else:
         raise ValueError("No native export inspector for this platform")
-    return parse_exports(
-        subprocess.check_output(command, text=True, shell=False), sys.platform
-    )
+    # Absolute library paths cannot become options; SDK/tool executables are
+    # trusted build inputs. Quoting argv for a nonexistent shell would corrupt it.
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit, python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
+    output = subprocess.check_output(command, text=True, shell=False)
+    return parse_exports(output, sys.platform)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path)
+    parser.add_argument("--watch-source", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    verify_sources(root)
+    verify_sources(root, args.watch_source)
     if args.library:
         verify_exports(inspect_exports(args.library))
     print(

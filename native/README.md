@@ -14,6 +14,13 @@ Git attributes preserve bytes. The shared code uses BoringSSL exactly at
 TLS1.3 profile `D2FA-SPAKE2-BSSL1`. No cryptographic algorithm/parameter changes
 are made. Do not substitute system OpenSSL/BoringSSL or a moving upstream branch.
 
+CI also checks out Watch at that exact commit, requires its clean HEAD, and
+compares each imported file and recorded source path with its original Git blob.
+Changing a local source and its manifest hash together therefore fails that
+provenance gate. `--watch-source C:/path/to/clean/pinned-watch` enables the same
+developer check without a network request; local hash-only checks establish
+consistency with the reviewed manifest, not independent upstream attestation.
+
 ## Developer build and checks
 
 Use a trusted clean BoringSSL checkout at the pin, CMake >=3.22, C/C++17 compiler
@@ -46,6 +53,18 @@ Private static linking and hidden exports avoid dependence on Python's OpenSSL.
 Track upstream fixes; the current pin's newer-security-fix assessment remains
 open and no vulnerability-free claim is made.
 
+The developer verifier trusts the installed `nm`, Visual Studio `vswhere` and
+`dumpbin` executables and their PATH/ProgramFiles location. It does not sandbox
+a malicious SDK/toolchain. Every subprocess uses an argv list with `shell=False`,
+and the binary path is absolute so it cannot become a tool option. Synthetic
+tests preserve spaces and shell metacharacters as one argument on all three
+platform adapters. Audited subprocess sites have rule-specific Opengrep
+false-positive annotations; no scanner or repository-wide rule is disabled.
+The Git blob reader uses the same shell-free argv boundary. New-workflow actions
+use full commits and test requirements use exact versions plus wheel SHA-256;
+review updates explicitly. This does not pin the entire hosted runner image or
+claim complete reproducibility of arbitrary future toolchains.
+
 ## Licensing, artifacts and lifecycle
 
 The wrapper is covered by its imported Watch project license and the Desktop
@@ -60,6 +79,13 @@ reconnect within original session limits, and reject application I/O until full
 TLS/profile verification. The native context clears controlled buffers where
 possible; Python/JVM/library/OS copies cannot be guaranteed erased. No key-log
 callback or SSLKEYLOGFILE handling is added.
+
+The imported product Android Kotlin binding currently omits a `disconnect`
+declaration although `jni.cc` exports it and the C ABI implements credential
+retention. This is a concrete Watch receiver/reconnect dependency for a separate
+Watch PR. It does not affect the Desktop C ABI or justify modifying the imported
+copy here. Do not claim paired reconnect acceptance until the Watch caller is
+connected and tested. The Desktop task does not authorize Watch code edits.
 
 ## Evidence boundaries
 
@@ -94,3 +120,22 @@ the existing shared pytest temp directory; another needed a parent directory.
 Using a fresh checked temporary path under this worktree's ignored build
 directory resolved setup; the 21-case run above includes the actual guard.
 No passing native compile/sanitizer/host result is claimed until CI executes it.
+
+### Review follow-up
+
+At head `bf61dec`, [native run 46109635086](https://github.com/wrogistefan/desktop-2fa/actions/runs/46109635086)
+passed all three host builds, CTest, exact production exports, notices and the
+real build-time dirty-source guard. Linux sanitizers/upstream and final follow-up
+CI remain separate required results. The older `2a1ff7a` run was cancelled after
+integration of T01, not counted as a pass.
+
+Review adds direct clean pinned Watch Git-blob/path comparison, negative tests
+for file/manifest corruption (including editing both), explicit action SHAs and
+hashed pytest dependencies. The fixture's original CMake bytes are compared as
+raw bytes; `-text` already preserves them in Windows checkouts. Synthetic
+provenance tests initially hit Git `show` filename/revision ambiguity under deep
+Windows temporary paths; using `cat-file blob` reads the object directly and
+avoids that ambiguity. These tests never change the real Watch checkout.
+Subprocess calls are shell-free with argument-preservation regressions; only
+specific audit rules at the reviewed calls are annotated. The Android Kotlin
+disconnect declaration stays a separate Watch dependency as described above.
