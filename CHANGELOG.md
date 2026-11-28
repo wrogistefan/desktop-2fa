@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Pinned unchanged shared Watch transfer native sources with SHA-256 provenance,
   clean-source and exact C ABI/export guards, license notices and separate host
   build/sanitizer CI. No Desktop runtime loading or end-user binary packaging.
+- Experimental UI-independent transfer v1 codecs, bounded framing and immutable
+  selected-account OFFER preparation, with pinned synthetic Watch vectors.
+  No listener, transfer UI/CLI or vault format change is enabled.
 
 ### Documentation
 
