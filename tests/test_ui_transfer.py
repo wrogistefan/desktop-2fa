@@ -181,17 +181,19 @@ def test_vault_selection_preview_is_literal_and_preserves_original_rows(monkeypa
             assert table.row_count == 3
             table.move_cursor(row=1)
             table.action_select_cursor()
-            await pilot.pause()
+            # RowSelected bubbles through several message pumps. CPU-idle from
+            # pilot.pause() need not mean the screen handled that message yet.
+            await until(lambda: screen.source.selected == {1} and table.cursor_row == 1)
             assert screen.source.selected == {1} and table.cursor_row == 1
             table.action_select_cursor()
-            await pilot.pause()
+            await until(lambda: not screen.source.selected and table.cursor_row == 1)
             assert not screen.source.selected and table.cursor_row == 1
             screen.query_one("#transfer-search", Input).value = "second"
-            await pilot.pause()
+            await until(lambda: table.row_count == 1)
             table = screen.query_one("#transfer-rows", DataTable)
             assert table.row_count == 1
             table.action_select_cursor()
-            await pilot.pause()
+            await until(lambda: screen.source.selected == {1})
             assert screen.source.selected == {1}
             screen.query_one("#transfer-interface", Select).value = "198.51.100.10"
             await pilot.pause()

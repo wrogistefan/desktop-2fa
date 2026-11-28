@@ -103,7 +103,7 @@ async def check(
                     table = screen.query_one("#transfer-rows", DataTable)
                     require(table.row_count == 1)
                     table.action_select_cursor()
-                    await pilot.pause()
+                    await until(lambda: screen.source.selected == {0})
                     require(screen.source.selected == {0})
                 screen.query_one("#transfer-interface", Select).value = "127.0.0.1"
                 await pilot.pause()
