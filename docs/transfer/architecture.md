@@ -1,6 +1,7 @@
 # Desktop transfer architecture
 
-Design only; the source tree is not yet implemented. Follow v0.3, especially
+Design with [protocol/source foundations implemented](protocol-v1.md); other
+modules and the end-user flow are pending. Follow v0.3, especially
 Sections 2–9, without substituting Python ssl or another SPAKE2 implementation.
 
 ## Boundaries

@@ -1,6 +1,7 @@
 # Desktop transfer implementation roadmap
 
-Status: documentation first; implementation waits for this PR's merge. No
+Status: T00 merged in PR #96 (`4b9f34b`); T01 protocol/source foundations are
+implemented on their separate branch and await PR verification/merge. No
 release/publication or repository-setting change is included. Tasks below are
 small review units; split further when a change cannot be reviewed independently.
 All changes use synthetic accounts and preserve the existing CLI and vault.
