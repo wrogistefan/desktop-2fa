@@ -177,6 +177,15 @@ def test_vault_selection_preview_is_literal_and_preserves_original_rows(monkeypa
             )
             assert screen.query_one("#transfer-code", Input).password
             assert screen.query_one("#transfer-code", Input).disabled
+            table = screen.query_one("#transfer-rows", DataTable)
+            assert table.row_count == 3
+            table.move_cursor(row=1)
+            table.action_select_cursor()
+            await pilot.pause()
+            assert screen.source.selected == {1} and table.cursor_row == 1
+            table.action_select_cursor()
+            await pilot.pause()
+            assert not screen.source.selected and table.cursor_row == 1
             screen.query_one("#transfer-search", Input).value = "second"
             await pilot.pause()
             table = screen.query_one("#transfer-rows", DataTable)

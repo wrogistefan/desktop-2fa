@@ -153,7 +153,11 @@ class TransferScreen(ModalScreen[None]):
         self.run_worker(self.refresh_interfaces(), exit_on_error=False)
 
     def refresh_source(self) -> None:
-        if self._transfer_closed or not self.owner.is_running or not self.is_mounted:
+        if (
+            self._transfer_closed
+            or not self.owner.is_running
+            or not self.query("#transfer-rows")
+        ):
             return
         self.query_one("#transfer-source", Label).update(
             "Temporary memory-only source"
@@ -228,6 +232,8 @@ class TransferScreen(ModalScreen[None]):
             identity = int(event.row_key.value)
             self.source.select(identity, identity not in self.source.selected)
             self.refresh_source()
+            table = self.query_one("#transfer-rows", DataTable)
+            table.move_cursor(row=table.get_row_index(str(identity)))
         except Exception:
             self.query_one("#transfer-error", Label).update(
                 "Select only eligible rows, up to 50 accounts."
