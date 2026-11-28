@@ -1,8 +1,9 @@
 # Selected-account transfer to Watch
 
-Status: experimental protocol/source foundations, 2026-11-28. Desktop has no
-end-user transfer flow, listener or transfer CLI. Native, session and UI
-integration remain future work; no real-secret acceptance is claimed.
+Status: experimental transfer foundations, 2026-11-28. Desktop has an opt-in
+UI-independent LAN/session owner, but no end-user transfer flow or transfer CLI.
+Textual integration, binary packaging and paired acceptance remain pending;
+no real-secret acceptance is claimed.
 
 The product direction is one-way addition of selected TOTP accounts through the
 existing Textual interface. Desktop accounts stay intact. No synchronization,
@@ -50,6 +51,9 @@ original participant and performs fresh full TLS without repeating PAKE.
 
 The [serialized conversation](conversation.md) connects policy effects, concurrent
 frame I/O, local controls and ticks, without enabling the end-user configurator.
+
+The [explicit LAN session owner](lifecycle.md) composes initial authentication,
+conversation, discovery/manual mode, incoming RESUME and terminal cleanup.
 
 The [discovery foundation](discovery.md) documents explicit IPv4 candidates,
 exact session-only DNS-SD metadata and advertisement cleanup (T05, partial).

@@ -8,9 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Explicit LAN transfer owner composing listener, optional discovery, initial
+  authentication, serialized conversation and bound incoming RESUME. Cancellation
+  registers late resources before cleanup; local lock withdraws discovery without
+  waiting for native workers. Textual activation and packaging remain pending.
 - Serialized authenticated transfer conversation connecting session policy to
-  bounded frame I/O, local controls, heartbeat and receipt outcomes. Outer LAN/
-  discovery ownership and Textual lifecycle remain pending.
+  bounded frame I/O, local controls, heartbeat and receipt outcomes. Textual
+  lifecycle remains pending.
 - Incoming RESUME authentication with exact participant binding, explicit native
   ownership transfer and fresh full TLS without another PAKE. Session attempt/
   lifetime and HELLO/STATUS/retry orchestration remain controller responsibilities.

@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           python -m pip install --require-hashes -r native/requirements-ci.txt
           python native/tools/verify.py --watch-source build/watch-source
-          python -m pytest -q tests/test_transfer_native_source.py tests/test_transfer_native.py tests/test_transfer_pairing.py tests/test_transfer_stream.py tests/test_transfer_resume.py tests/test_transfer_watch_client.py
+          python -m pytest -q tests/test_transfer_native_source.py tests/test_transfer_native.py tests/test_transfer_pairing.py tests/test_transfer_stream.py tests/test_transfer_resume.py tests/test_transfer_watch_client.py tests/test_transfer_lifecycle.py
       - name: Build pinned Kotlin host peer
         working-directory: build/watch-source
         shell: bash
@@ -98,6 +98,8 @@ jobs:
           python native/tools/check_stream.py --library "$task_library" --count 25
           python native/tools/check_resume.py --library "$task_library" --count 25
           python native/tools/check_stream.py --library "$task_library" --count 25 --conversation
+          python native/tools/check_lifecycle.py --library "$task_library" --count 25
+          python native/tools/check_lifecycle.py --library "$task_library" --count 25 --resume
       - name: Configure non-test core
         run: cmake -S native/transfer -B build/native -DD2FA_TEST_API=OFF -DD2FA_JNI=OFF
       - name: Build production-configuration core

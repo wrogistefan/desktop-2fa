@@ -60,8 +60,8 @@ loopback gate composes initial PAKE/TLS, this model/actor/stream, HELLO/READY, a
 50-account synthetic OFFER and matching RESULT. Its policy clock starts before
 network startup. It does not exercise Watch UI/consent/storage or real accounts.
 
-T05 still requires the outer listener/discovery/manual-mode owner and coordinated
-initial/RESUME/termination lifecycle. Textual sources and five-minute input idle
+The [outer LAN owner](lifecycle.md) composes listener/discovery/manual mode and
+the coordinated initial/RESUME/termination lifecycle. Textual sources and five-minute input idle
 cleanup remain T06; packaging, shared-core/JNI corrections and physical/adversarial
 paired evidence remain open. The existing close-notify problem is not resolved
 or covered by the controlled abrupt-loss tests.
