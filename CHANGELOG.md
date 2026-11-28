@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Incoming RESUME authentication with exact participant binding, explicit native
+  ownership transfer and fresh full TLS without another PAKE. Session attempt/
+  lifetime and HELLO/STATUS/retry orchestration remain controller responsibilities.
 - Experimental authenticated native frame stream with bounded read/write
   backpressure, exact payload preservation and stable pending-write retries.
   Session/controller ownership, RESUME and Textual integration remain pending.

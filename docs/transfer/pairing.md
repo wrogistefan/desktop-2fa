@@ -58,7 +58,9 @@ against a real Alice C ABI peer, with no account data. Native CI runs it on
 the three existing native host platforms. It supplements, rather than replaces,
 the 1000 CFFI/Kotlin-JNI marker/reconnect exchanges and upstream suites.
 
-T05 remains incomplete: application/native/socket/session orchestration,
-discovery ownership, RESUME and Textual lifecycle still need integration.
+The separate [incoming RESUME owner](resume.md) reuses the full native TLS gate
+after validated preflight and explicit credential transfer, without another PAKE.
+T05 remains incomplete: application/session/discovery ownership and Textual
+lifecycle still need integration.
 The independent T03 shared-core/JNI/close-notify gates remain open. No physical
 Watch, real LAN/firewall, paired account save or real-secret readiness is claimed.

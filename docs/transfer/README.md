@@ -45,6 +45,9 @@ TLS ordering and worker cleanup, without account frames (T05, partial).
 The [authenticated frame stream](stream.md) documents bounded native/socket
 application pumping and its separate session/credential ownership obligations.
 
+The [retained-credential authentication owner](resume.md) binds RESUME to the
+original participant and performs fresh full TLS without repeating PAKE.
+
 The [discovery foundation](discovery.md) documents explicit IPv4 candidates,
 exact session-only DNS-SD metadata and advertisement cleanup (T05, partial).
 
