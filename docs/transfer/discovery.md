@@ -36,8 +36,10 @@ Closing withdraws records and shuts down the private provider, with a three-seco
 budget. If goodbye/shutdown fails, the public synchronous emergency socket close
 is attempted on the same event loop. Concurrent/repeated closes share one task;
 caller cancellation waits for cleanup and then propagates. Failure of emergency
-shutdown raises a static error; it is not reported as successful cleanup. Peers
-can retain cached records until TTL expiry, so withdrawal is not instantaneous.
+shutdown raises a static error; it is not reported as successful cleanup.
+If cleanup fails during caller cancellation, CancelledError retains precedence
+and carries a static cleanup-failure note, without provider details.
+Peers can retain cached records until TTL expiry, so withdrawal is not instantaneous.
 The controller must remove the advertisement when the original session ends,
 including idle lock, quit and expiry; this layer does not own a session clock.
 

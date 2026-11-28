@@ -137,9 +137,12 @@ class Advertisement:
                 # Registration returns a second awaitable for announcement I/O.
                 await announcements
             return owner
-        except asyncio.CancelledError:
+        except asyncio.CancelledError as cancelled:
             if owner is not None:
-                await owner.aclose()
+                try:
+                    await owner.aclose()
+                except DiscoveryError:
+                    cancelled.add_note("Transfer discovery cleanup failed")
             raise
         except Exception:
             pass
@@ -174,9 +177,14 @@ class Advertisement:
                 await asyncio.shield(self._closing)
             except asyncio.CancelledError:
                 cancelled = True
-        self._closing.result()
+            except Exception:
+                break
         if cancelled:
-            raise asyncio.CancelledError()
+            cancellation = asyncio.CancelledError()
+            if self._closing.exception() is not None:
+                cancellation.add_note("Transfer discovery cleanup failed")
+            raise cancellation
+        self._closing.result()
 
     async def __aenter__(self) -> Advertisement:
         return self

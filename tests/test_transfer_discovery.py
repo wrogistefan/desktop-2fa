@@ -233,8 +233,9 @@ def test_missing_optional_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     assert error.value.__context__ is None
 
 
+@pytest.mark.parametrize("failure", [False, True])
 def test_repeated_cancel_waits_for_private_shutdown(
-    provider: type[Provider], monkeypatch: pytest.MonkeyPatch
+    provider: type[Provider], monkeypatch: pytest.MonkeyPatch, failure: bool
 ) -> None:
     started = None
     release = None
@@ -243,8 +244,14 @@ def test_repeated_cancel_waits_for_private_shutdown(
         self.closed += 1
         started.set()
         await release.wait()
+        if failure:
+            raise RuntimeError("synthetic cleanup detail")
+
+    def force(self: Provider) -> None:
+        raise OSError("synthetic socket detail")
 
     monkeypatch.setattr(Provider, "async_close", close)
+    monkeypatch.setattr(Provider, "force", force)
 
     async def run() -> None:
         nonlocal started, release
@@ -258,9 +265,14 @@ def test_repeated_cancel_waits_for_private_shutdown(
         await asyncio.sleep(0)
         assert not task.done()
         release.set()
-        with pytest.raises(asyncio.CancelledError):
+        with pytest.raises(asyncio.CancelledError) as error:
             await task
-        await owner.aclose()
+        if failure:
+            assert error.value.__notes__ == ["Transfer discovery cleanup failed"]
+            with pytest.raises(DiscoveryError):
+                await owner.aclose()
+        else:
+            await owner.aclose()
         assert provider.instances[0].closed == 1
 
     asyncio.run(run())
@@ -321,5 +333,38 @@ def test_real_service_info_offline(monkeypatch: pytest.MonkeyPatch) -> None:
                 b"auth": b"D2FA-SPAKE2-BSSL1",
             }
             assert info.parsed_addresses() == ["192.0.2.1"]
+
+    asyncio.run(run())
+
+
+def test_publish_cancellation_survives_cleanup_failure(
+    provider: type[Provider], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = Provider.__init__
+
+    def blocking(self: Provider, **kwargs: object) -> None:
+        original(self, **kwargs)
+        self.block = True
+
+    async def broken(self: Provider) -> None:
+        raise RuntimeError("synthetic cleanup detail")
+
+    def force(self: Provider) -> None:
+        raise OSError("synthetic socket detail")
+
+    monkeypatch.setattr(Provider, "__init__", blocking)
+    monkeypatch.setattr(Provider, "async_close", broken)
+    monkeypatch.setattr(Provider, "force", force)
+
+    async def run() -> None:
+        task = asyncio.create_task(
+            Advertisement.publish(Endpoint("192.0.2.1", 42), SID)
+        )
+        await asyncio.sleep(0)
+        await provider.instances[0].registered.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError) as error:
+            await task
+        assert error.value.__notes__ == ["Transfer discovery cleanup failed"]
 
     asyncio.run(run())
