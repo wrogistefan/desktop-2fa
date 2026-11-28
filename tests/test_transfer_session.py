@@ -462,3 +462,14 @@ def test_unsolicited_second_hello_cannot_start_another_batch(session):
     connect(session)
     assert receive(session, "HELLO", 1, session_id=SID)[0].kind == EffectKind.END
     assert session.outcome == Outcome.UNKNOWN
+
+
+def test_loss_before_hello_does_not_invent_an_earlier_offer(session):
+    event(session, Action.AUTHENTICATED)
+    effects = reconnect(session)
+    assert sent(effects) == ["READY", "STATUS"]
+    receive(session, "UNKNOWN", 3, transfer_id=TX)
+    assert session.outcome == Outcome.NOT_SAVED
+    event(session, Action.RETRY, 4)
+    receive(session, "CANCELLED", 5, transfer_id=TX)
+    assert session.outcome == Outcome.NOT_SAVED

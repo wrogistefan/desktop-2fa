@@ -413,7 +413,8 @@ class Session:
                 or data["transfer_id"] != self._offer.transfer_id
             ):
                 raise ProtocolError()
-            self._history_uncertain = True
+            if self._outcome == Outcome.UNKNOWN:
+                self._history_uncertain = True
             if self._cancel_requested and self._outcome != Outcome.SAVED:
                 return self._end()
             self._phase = (
