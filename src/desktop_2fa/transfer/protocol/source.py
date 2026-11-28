@@ -9,11 +9,13 @@ from desktop_2fa.vault.models import TotpEntry
 
 from .codec import (
     MAX_ACCOUNTS,
+    MAX_FRAME,
     ErrorCode,
     Offer,
     ProtocolError,
     decode_secret,
     json_bytes,
+    parse_account,
     parse_offer,
     reject,
 )
@@ -22,12 +24,22 @@ from .codec import (
 class SelectionError(ProtocolError):
     """Positions in the supplied selection, not names or persistent account IDs."""
 
-    def __init__(self, code: ErrorCode, positions: tuple[int, ...]) -> None:
+    def __init__(
+        self,
+        code: ErrorCode,
+        positions: tuple[int, ...],
+        issues: tuple[tuple[int, ErrorCode], ...] = (),
+    ) -> None:
         self.positions = positions
+        self.issues = issues
         super().__init__(code)
 
 
 def _source_secret(secret: str) -> str | None:
+    # Bound source formatting work too; an extremely space-padded legacy key
+    # remains stored intact but is ineligible for this memory-only operation.
+    if len(secret) > MAX_FRAME:
+        return None
     try:
         decoded = decode_base32(secret)
         canonical = base64.b32encode(decoded).decode("ascii").rstrip("=")
@@ -40,11 +52,31 @@ def _source_secret(secret: str) -> str | None:
         return None
 
 
+class IdentifierError(ValueError):
+    def __init__(self) -> None:
+        super().__init__("Transfer identifiers unavailable")
+
+
+def _fresh_id(seen: set[str]) -> str:
+    for _ in range(16):
+        value = None
+        try:
+            value = secrets.token_hex(16)
+        except OSError:
+            pass
+        if value is None:
+            break
+        if value not in seen:
+            seen.add(value)
+            return value
+    raise IdentifierError()
+
+
 def build_offer(entries: Sequence[TotpEntry]) -> Offer:
     if not 1 <= len(entries) <= MAX_ACCOUNTS:
         reject(ErrorCode.LIMIT_EXCEEDED)
     records: list[dict[str, object]] = []
-    bad: list[int] = []
+    bad: list[tuple[int, ErrorCode]] = []
     for position, entry in enumerate(entries):
         secret = _source_secret(entry.secret)
         record: dict[str, object] = {
@@ -58,25 +90,18 @@ def build_offer(entries: Sequence[TotpEntry]) -> Offer:
             "period": entry.period,
         }
         # Use the wire validator, without modifying any source entry or ID state.
-        valid = True
+        failure: ErrorCode | None = None
         try:
-            parse_offer(
-                json_bytes(
-                    {
-                        "v": 1,
-                        "type": "OFFER",
-                        "transfer_id": "0" * 32,
-                        "accounts": [record],
-                    }
-                )
-            )
-        except ProtocolError:
-            valid = False
-        if not valid:
-            bad.append(position)
+            parse_account(record)
+        except ProtocolError as error:
+            failure = error.code
+        if failure is not None:
+            bad.append((position, failure))
         records.append(record)
     if bad:
-        raise SelectionError(ErrorCode.INVALID_ACCOUNT, tuple(bad))
+        codes = {code for _, code in bad}
+        code = next(iter(codes)) if len(codes) == 1 else ErrorCode.INVALID_ACCOUNT
+        raise SelectionError(code, tuple(position for position, _ in bad), tuple(bad))
     seen_secrets: dict[str, int] = {}
     seen_names: dict[tuple[object, object], int] = {}
     duplicates: set[int] = set()
@@ -91,14 +116,15 @@ def build_offer(entries: Sequence[TotpEntry]) -> Offer:
         seen_names[name] = position
     if duplicates:
         raise SelectionError(ErrorCode.DUPLICATE_IN_BATCH, tuple(sorted(duplicates)))
+    generated: set[str] = set()
     for record in records:
-        record["item_id"] = secrets.token_hex(16)
+        record["item_id"] = _fresh_id(generated)
     return parse_offer(
         json_bytes(
             {
                 "v": 1,
                 "type": "OFFER",
-                "transfer_id": secrets.token_hex(16),
+                "transfer_id": _fresh_id(set()),
                 "accounts": records,
             }
         )

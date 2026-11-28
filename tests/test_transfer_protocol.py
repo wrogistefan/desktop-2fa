@@ -13,6 +13,7 @@ import pytest
 from desktop_2fa.transfer.protocol.codec import (
     MAX_FRAME,
     PROFILE,
+    ErrorCode,
     ProtocolError,
     decode_object,
     json_bytes,
@@ -20,12 +21,17 @@ from desktop_2fa.transfer.protocol.codec import (
 )
 from desktop_2fa.transfer.protocol.framing import FrameError, frame, read_frame
 from desktop_2fa.transfer.protocol.messages import (
+    Message,
     encode_message,
     match_receipt,
     parse_application,
     parse_preflight,
 )
-from desktop_2fa.transfer.protocol.source import SelectionError, build_offer
+from desktop_2fa.transfer.protocol.source import (
+    IdentifierError,
+    SelectionError,
+    build_offer,
+)
 from desktop_2fa.vault.models import TotpEntry
 
 FIXTURE = Path(__file__).parent / "fixtures/transfer/offer-vectors.json"
@@ -362,7 +368,7 @@ def test_application_schemas_and_owned_data(kind, sender, body):
     value = {"v": 1, "type": kind} | body
     message = parse_application(encode_message(value, sender=sender), sender=sender)
     assert message.data() == value
-    assert repr(message) == f"Message({kind})"
+    assert repr(message) == "Message(redacted)"
     copy = message.data()
     copy["v"] = 99
     assert message.data()["v"] == 1
@@ -415,7 +421,6 @@ def test_receipt_exact_batch_partition_and_order(kind):
         {"added_item_ids": ids[:1]},
         {"added_item_ids": ids[:1] * 2},
         {"skipped_item_ids": [ids[0]]},
-        {"added_item_ids": list(reversed(ids[:2]))},
         {"skipped_item_ids": ["f" * 32]},
     ]:
         with pytest.raises(ProtocolError):
@@ -429,6 +434,125 @@ def test_receipt_exact_batch_partition_and_order(kind):
         ),
         offer,
     )
+    match_receipt(
+        parse_application(
+            json_bytes(value | {"added_item_ids": list(reversed(ids[:2]))}),
+            sender="watch",
+        ),
+        offer,
+    )
+
+
+def test_message_repr_cannot_leak_direct_constructor_values():
+    assert (
+        repr(
+            Message("synthetic-sensitive-kind", {"secret": "synthetic-sensitive-value"})
+        )
+        == "Message(redacted)"
+    )
+
+
+@pytest.mark.parametrize(
+    "kind,sender",
+    [
+        ("START", "watch"),
+        ("CHALLENGE", "desktop"),
+        ("RESUME", "watch"),
+        ("RESUME_OK", "desktop"),
+    ],
+)
+def test_every_profile_bearing_preflight_rejects_unsupported_profile(kind, sender):
+    value = {"v": 1, "type": kind, "wid": WID, "profile": "unsupported-synthetic"}
+    value.update({"expected_sid": None} if kind == "START" else {"sid": SID})
+    with pytest.raises(ProtocolError, match="INVALID_MESSAGE"):
+        parse_preflight(json.dumps(value).encode(), sender=sender)
+
+
+def test_literal_bidi_contract_preserves_non_override_formatting():
+    # The approved shared rule bans Cc and U+202D/U+202E. T06 must expose other
+    # directional marks in a safe local display, without changing wire names.
+    name = "synthetic\u202a\u202c\u2066\u2069"
+    assert parse_offer(offer_bytes([record(account=name)])).accounts[0].account == name
+
+
+@pytest.mark.parametrize(
+    "value,limit",
+    [
+        ({"x": "x" * (MAX_FRAME + 1)}, MAX_FRAME),
+        ({"x": "\x00" * (MAX_FRAME // 6)}, MAX_FRAME),
+        ({"x": [0] * MAX_FRAME}, MAX_FRAME),
+        ({"x": "😀" * 512}, 2048),
+    ],
+)
+def test_outbound_size_checked_before_json_dump(monkeypatch, value, limit):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("JSON materialization must not start")
+
+    monkeypatch.setattr("desktop_2fa.transfer.protocol.codec.json.dumps", forbidden)
+    with pytest.raises(ProtocolError, match="LIMIT_EXCEEDED"):
+        json_bytes(value, limit=limit)
+
+
+@pytest.mark.parametrize(
+    "value", ['ż😀"\\\t\b\n\f\r\0', [1, True, None, "x"], {"x": []}]
+)
+def test_outbound_byte_budget_matches_exact_serialization(value):
+    obj = {"x": value}
+    expected = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    assert json_bytes(obj, limit=len(expected)) == expected
+    with pytest.raises(ProtocolError, match="LIMIT_EXCEEDED"):
+        json_bytes(obj, limit=len(expected) - 1)
+
+
+def test_oversized_source_names_rejected_before_encoding(monkeypatch):
+    entry = source(account_name="x" * (MAX_FRAME + 1))
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("JSON materialization must not start")
+
+    monkeypatch.setattr("desktop_2fa.transfer.protocol.codec.json.dumps", forbidden)
+    with pytest.raises(SelectionError) as failure:
+        build_offer([entry])
+    assert failure.value.positions == (0,)
+    assert len(entry.account_name) == MAX_FRAME + 1
+
+
+def test_source_preserves_each_ineligibility_category():
+    entries = [source(digits=7), source(account_name=None), source(period=86401)]
+    with pytest.raises(SelectionError) as failure:
+        build_offer(entries)
+    assert failure.value.issues == (
+        (0, ErrorCode.UNSUPPORTED_TOTP),
+        (1, ErrorCode.INVALID_ACCOUNT),
+        (2, ErrorCode.UNSUPPORTED_TOTP),
+    )
+    with pytest.raises(SelectionError) as failure:
+        build_offer([source(digits=7)])
+    assert failure.value.code == ErrorCode.UNSUPPORTED_TOTP
+
+
+def test_item_id_collision_retries_with_bounded_failure(monkeypatch):
+    values = iter([ITEM, ITEM, WID, TX])
+    monkeypatch.setattr(
+        "desktop_2fa.transfer.protocol.source.secrets.token_hex",
+        lambda count: next(values),
+    )
+    entries = [source(), source(secret="AE", account_name="other-synthetic")]
+    offer = build_offer(entries)
+    assert [account.item_id for account in offer.accounts] == [ITEM, WID]
+    assert offer.transfer_id == TX
+    calls = []
+
+    def constant(count):
+        calls.append(count)
+        return ITEM
+
+    monkeypatch.setattr(
+        "desktop_2fa.transfer.protocol.source.secrets.token_hex", constant
+    )
+    with pytest.raises(IdentifierError, match="Transfer identifiers unavailable"):
+        build_offer(entries)
+    assert len(calls) == 17
 
 
 def test_fragmentation_coalescing_and_tls_handoff_without_read_ahead():

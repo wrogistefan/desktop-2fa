@@ -38,7 +38,7 @@ class Message:
         return deepcopy(self._values)
 
     def __repr__(self) -> str:
-        return f"Message({self.kind})"
+        return "Message(redacted)"
 
 
 def _sender(sender: Sender) -> None:
@@ -176,7 +176,7 @@ def parse_application(payload: bytes, *, sender: Sender) -> Message:
 def encode_message(
     value: Mapping[str, object], *, sender: Sender, preflight: bool = False
 ) -> bytes:
-    payload = json_bytes(value)
+    payload = json_bytes(value, limit=MAX_PREFLIGHT if preflight else MAX_FRAME)
     if preflight:
         parse_preflight(payload, sender=sender)
     else:
@@ -196,9 +196,4 @@ def match_receipt(message: Message, offer: Offer) -> None:
     added, skipped = _ids(obj["added_item_ids"]), _ids(obj["skipped_item_ids"])
     expected = tuple(account.item_id for account in offer.accounts)
     if set(added) | set(skipped) != set(expected):
-        reject()
-    # Watch receipt design preserves OFFER order within each partition.
-    if added != tuple(item for item in expected if item in added) or skipped != tuple(
-        item for item in expected if item in skipped
-    ):
         reject()

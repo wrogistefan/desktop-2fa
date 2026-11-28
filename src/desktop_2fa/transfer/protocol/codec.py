@@ -164,6 +164,8 @@ def fields(value: Mapping[str, object], *names: str) -> None:
 
 
 def validate_name(value: str, *, account: bool) -> None:
+    if len(value) > 256:
+        reject(ErrorCode.INVALID_ACCOUNT)
     try:
         length = len(value.encode("utf-8", errors="strict"))
     except UnicodeError:
@@ -221,7 +223,7 @@ class Account:
         }
 
 
-def _account(value: object) -> Account:
+def parse_account(value: object) -> Account:
     if not isinstance(value, dict):
         reject(ErrorCode.INVALID_ACCOUNT)
     obj = cast(dict[str, object], value)
@@ -301,7 +303,7 @@ def parse_offer(payload: bytes) -> Offer:
         reject()
     if not 1 <= len(values) <= MAX_ACCOUNTS:
         reject(ErrorCode.LIMIT_EXCEEDED)
-    accounts = tuple(_account(value) for value in values)
+    accounts = tuple(parse_account(value) for value in values)
     seen: set[str] = set()
     repeated: list[str] = []
     for entry in accounts:
@@ -313,7 +315,69 @@ def parse_offer(payload: bytes) -> Offer:
     return Offer(transfer, accounts, bytes(payload))
 
 
-def json_bytes(value: Mapping[str, object]) -> bytes:
+def _encoded_size(value: object, budget: int, depth: int = 0) -> int:
+    """Check exact outgoing UTF-8 JSON size before allocating escaped strings."""
+    if budget < 0:
+        reject(ErrorCode.LIMIT_EXCEEDED)
+    size = 0
+    if isinstance(value, str):
+        if len(value) > budget:
+            reject(ErrorCode.LIMIT_EXCEEDED)
+        size = 2
+        for char in value:
+            point = ord(char)
+            if char in '"\\\b\f\n\r\t':
+                size += 2
+            elif point < 32:
+                size += 6
+            elif point < 128:
+                size += 1
+            elif point < 2048:
+                size += 2
+            elif 0xD800 <= point <= 0xDFFF:
+                reject()
+            else:
+                size += 3 if point <= 0xFFFF else 4
+            if size > budget:
+                reject(ErrorCode.LIMIT_EXCEEDED)
+    elif value is None:
+        size = 4
+    elif type(value) is bool:
+        size = 4 if value else 5
+    elif type(value) is int:
+        if value.bit_length() > 32:
+            reject()
+        size = len(str(value))
+    elif isinstance(value, (Mapping, list, tuple)):
+        if depth >= 8:
+            reject()
+        size = 2
+        if isinstance(value, Mapping):
+            for index, (key, child) in enumerate(value.items()):
+                if not isinstance(key, str):
+                    reject()
+                size += (1 if index else 0) + _encoded_size(
+                    key, budget - size, depth + 1
+                )
+                size += 1 + _encoded_size(child, budget - size - 1, depth + 1)
+        else:
+            for index, child in enumerate(value):
+                size += (1 if index else 0) + _encoded_size(
+                    child, budget - size - (1 if index else 0), depth + 1
+                )
+    else:
+        reject()
+    if size > budget:
+        reject(ErrorCode.LIMIT_EXCEEDED)
+    return size
+
+
+def json_bytes(value: Mapping[str, object], *, limit: int = MAX_FRAME) -> bytes:
+    if type(limit) is not int or not 1 <= limit <= MAX_FRAME:
+        reject()
+    # Root caller mappings are application-owned. Bound traversal and scalar
+    # expansion before json.dumps/UTF-8 allocation, including escaped controls.
+    _encoded_size(value, limit)
     result: bytes | None = None
     try:
         result = json.dumps(

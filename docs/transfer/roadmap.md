@@ -117,6 +117,8 @@ roadmap #13 and open #27/#30/#37 for relevant existing dependencies.
 - Tests/docs: headless both-source flows, filter/selection, masking/late events,
   no packet-renewed idle lock, not-saved/saved/unknown wording, synthetic captures;
   cover the exact idle boundary for the no-vault/root-screen temporary source;
+  show allowed Unicode directional formatting as visible escapes in previews
+  and details, preserving original wire names and testing spoof-resistant display;
   update manual, Textual security and changelog.
 - Existing users: existing entry points and CLI unchanged; existing vault source
   stays intact, configurator creates none, no restart recovery promise.
