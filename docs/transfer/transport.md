@@ -3,8 +3,9 @@
 `desktop_2fa.transfer.transport` provides bounded asynchronous IPv4 TCP
 primitives. Nothing imports it from the normal CLI/Textual startup or starts a
 background service. This foundation does not implement an authenticated
-account transfer, discovery, interface enumeration or the `watch_client`
-controller. T05 remains open, as do the independent shared-core T03 gates.
+account transfer or the `watch_client` controller. The separate
+[discovery layer](discovery.md) provides IPv4 candidates and explicit DNS-SD
+advertisement. T05 remains open, as do the independent shared-core T03 gates.
 
 ## Explicit binding and participant ownership
 
@@ -69,8 +70,8 @@ the affected resource; cancellation caused by its owner maps to TransportError
 for the caller of that closed connection. The controller must also join its
 own outer tasks; this layer cannot own native workers/UI callbacks.
 
-T05 still needs python-zeroconf lifecycle and exact DNS-SD records, selected
-interface enumeration, manual/no-mDNS mode, START/CHALLENGE/PAKE ordering,
+T05 still needs controller ownership of discovery and manual/no-mDNS mode,
+START/CHALLENGE/PAKE ordering,
 masked-code submission and single-use attempts, native worker/TLS pumping,
 authenticated session effects, retained-credential RESUME and complete teardown.
 It must apply the contract's 5s startup, 180s code and 15s PAKE/TLS budgets and

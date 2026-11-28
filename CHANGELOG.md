@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Opt-in OS IPv4 candidate enumeration and session-only DNS-SD advertisement
+  on an explicitly selected interface, with bounded cancellation cleanup.
+  Native orchestration, Textual integration and paired acceptance remain open.
 - Opt-in IPv4 TCP transfer foundation with one reserved participant, bounded
   preflight/raw I/O, absolute deadlines, lossless handoff and cancellation cleanup.
   Discovery, native pumping and the transfer UI remain pending; T05 stays open.

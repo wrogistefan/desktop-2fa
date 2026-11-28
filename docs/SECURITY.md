@@ -300,4 +300,9 @@ transport deadlines, native cleanup or Textual inactivity enforcement.
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
 I/O deadlines. It is not an authentication layer; no transfer UI or startup
-listener is enabled. Discovery and native/session orchestration remain pending.
+listener is enabled. The [discovery foundation](transfer/discovery.md) enumerates
+OS IPv4 candidates without choosing a default or inferring LAN trust from IP
+ranges. Its opt-in mDNS advertisement uses one explicit interface and public
+session metadata only; discovery does not authenticate a peer. Cancellation
+joins advertisement cleanup, with bounded goodbye and emergency socket closure.
+Native/session orchestration and Textual integration remain pending.
