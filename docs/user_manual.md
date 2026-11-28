@@ -10,7 +10,7 @@ Unreleased repository builds now contain an [experimental Textual configurator](
 under **Watch transfer / Ctrl+T**. It can prepare copied vault selections or a
 temporary memory-only list, with explicit LAN selection and masked code/status
 screens. Transmission remains unavailable without the private native component;
-compiler-free packaging, shared-core corrections and paired Watch acceptance
+experimental [host-wheel checks](transfer/distribution.md), shared-core corrections and paired Watch acceptance
 are still pending. This is not a claim that the published 0.11.0 package can
 transfer accounts. Lock/quit or five minutes without input clears temporary data,
 including at the root screen without a vault. Keep service recovery codes.

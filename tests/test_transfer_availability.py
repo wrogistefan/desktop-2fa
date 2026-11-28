@@ -22,6 +22,7 @@ def test_loader_uses_only_private_installation_path(
 ):
     monkeypatch.setattr(availability, "__file__", str(tmp_path / "availability.py"))
     monkeypatch.setattr(availability.sys, "platform", platform)
+    monkeypatch.setenv("D2FA_NATIVE_ARTIFACT", str(tmp_path / "developer-artifact"))
     captured = []
     monkeypatch.setattr(
         availability, "NativeLibrary", lambda path: captured.append(path)

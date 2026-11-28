@@ -1,7 +1,9 @@
 # Compatibility and verification plan
 
-This documentation PR runs no new protocol, native, Watch or paired-device
-tests. [The baseline](baseline.md) identifies historical evidence. Record future
+The original documentation checkpoint ran no protocol/native/device tests.
+[The baseline](baseline.md) identifies its historical evidence; the current
+[acceptance ledger](acceptance-ledger.md) records implemented host gates and
+remaining requirements. Record future
 results per exact commit/command/environment with PASS, FAIL or NOT RUN; prepared
 tests and passing unrelated CI are not evidence of transfer readiness.
 

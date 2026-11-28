@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Opt-in experimental host wheels with private native components, source/export/
+  license checks and isolated installed Textual/OpenSSL coexistence gates.
+  Ordinary wheels stay pure Python; portable Linux, publication and paired Watch
+  acceptance remain separate requirements.
 - Experimental Textual Watch configurator with stable multi-selection, eligibility
   reasons, escaped name previews, temporary memory-only accounts, explicit LAN/
   manual mode, masked post-PAKE code and receipt/uncertainty controls. Lock/quit

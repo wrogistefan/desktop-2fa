@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -34,7 +35,9 @@ async def until(predicate) -> None:
             await asyncio.sleep(0.01)
 
 
-async def check(library: NativeLibrary, *, temporary: bool) -> None:
+async def check(
+    library: NativeLibrary, *, temporary: bool, installed: bool = False
+) -> None:
     app = D2FAApp("synthetic-not-opened")
     source_vault = Vault(
         VaultData(
@@ -57,7 +60,7 @@ async def check(library: NativeLibrary, *, temporary: bool) -> None:
     writer = None
     tasks = []
 
-    async def installed():
+    async def supplied():
         return library  # Explicit trusted test artifact, never a product fallback.
 
     async def candidates():
@@ -68,8 +71,13 @@ async def check(library: NativeLibrary, *, temporary: bool) -> None:
 
     try:
         with (
-            patch(
-                "desktop_2fa.ui_textual.transfer_screen.load_installed_async", installed
+            (
+                nullcontext()
+                if installed
+                else patch(
+                    "desktop_2fa.ui_textual.transfer_screen.load_installed_async",
+                    supplied,
+                )
             ),
             patch("desktop_2fa.ui_textual.transfer_screen.interfaces", candidates),
             patch.object(Vault, "load", forbidden),
@@ -95,7 +103,7 @@ async def check(library: NativeLibrary, *, temporary: bool) -> None:
                     table = screen.query_one("#transfer-rows", DataTable)
                     require(table.row_count == 1)
                     table.action_select_cursor()
-                    await pilot.pause()
+                    await until(lambda: screen.source.selected == {0})
                     require(screen.source.selected == {0})
                 screen.query_one("#transfer-interface", Select).value = "127.0.0.1"
                 await pilot.pause()
@@ -246,16 +254,34 @@ async def check(library: NativeLibrary, *, temporary: bool) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--library", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--library", type=Path)
+    source.add_argument("--installed", action="store_true")
     parser.add_argument("--count", type=int, default=5)
     args = parser.parse_args()
     require(1 <= args.count <= 100)
-    library = NativeLibrary(args.library.resolve())
+    if args.installed:
+        from desktop_2fa.transfer.availability import load_installed
+
+        # Reject source-tree, editable or mixed imports even if the test helper
+        # is accidentally launched from the checkout. All helpers are copied to
+        # a fresh external directory in CI; no product source is copied there.
+        prefix = Path(sys.prefix).resolve()
+        require(sys.prefix != sys.base_prefix)
+        for name, module in tuple(sys.modules.items()):
+            if name == "desktop_2fa" or name.startswith("desktop_2fa."):
+                path = getattr(module, "__file__", None)
+                require(
+                    path is not None and Path(path).resolve().is_relative_to(prefix)
+                )
+        library = load_installed()
+    else:
+        library = NativeLibrary(args.library.resolve())
 
     async def run():
         for _ in range(args.count):
             for temporary in (False, True):
-                await check(library, temporary=temporary)
+                await check(library, temporary=temporary, installed=args.installed)
 
     asyncio.run(run())
     print(f"Synthetic real-CABI Textual both-source gate passed: {args.count} each")

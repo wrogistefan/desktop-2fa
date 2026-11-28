@@ -3,9 +3,9 @@ name: Transfer native boundary
 on:
   push:
     branches: [main]
-    paths: ["native/**", "src/desktop_2fa/transfer/**", "tests/test_transfer_*.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
+    paths: ["native/**", "src/desktop_2fa/transfer/**", "src/desktop_2fa/ui_textual/**", "tests/test_transfer_*.py", "tests/test_ui_transfer*.py", "pyproject.toml", ".github/workflows/transfer-native.yml", ".gitattributes"]
   pull_request:
-    paths: ["native/**", "src/desktop_2fa/transfer/**", "tests/test_transfer_*.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
+    paths: ["native/**", "src/desktop_2fa/transfer/**", "src/desktop_2fa/ui_textual/**", "tests/test_transfer_*.py", "tests/test_ui_transfer*.py", "pyproject.toml", ".github/workflows/transfer-native.yml", ".gitattributes"]
   workflow_dispatch:
 
 permissions:
@@ -75,7 +75,7 @@ jobs:
         run: cmake -S native/transfer -B build/native -G "Visual Studio 17 2022" -A x64 -DD2FA_BORINGSSL_SOURCE="${{ github.workspace }}/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=ON
       - name: Configure Unix host test build
         if: runner.os != 'Windows'
-        run: cmake -S native/transfer -B build/native -G Ninja -DD2FA_BORINGSSL_SOURCE="$PWD/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=ON -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S native/transfer -B build/native -G Ninja -DD2FA_BORINGSSL_SOURCE="$PWD/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=ON -DCMAKE_BUILD_TYPE=Release ${{ runner.os == 'macOS' && '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0' || '' }}
       - name: Build shared core tests
         run: cmake --build build/native --config Release --target d2fa_core_test --parallel 2
       - name: Run shared core tests
@@ -159,6 +159,40 @@ jobs:
           fi
           "$task_ui_python" -m pip install '.[transfer]'
           "$task_ui_python" native/tools/check_textual.py --library "$task_library" --count 5
+      - name: Build and exercise an installed host wheel outside checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            task_ui_python=build/textual-env/Scripts/python.exe
+          else
+            task_ui_python=build/textual-env/bin/python
+          fi
+          "$task_ui_python" -m pip install build 'hatchling>=1.27,<2'
+          task_artifact=$("$task_ui_python" -c "import sys; from pathlib import Path; sys.stdout.write(str(Path('build/native-artifact').resolve()))")
+          D2FA_NATIVE_ARTIFACT="$task_artifact" "$task_ui_python" -m build --wheel --outdir build/native-wheel
+          task_smoke=$(mktemp -d)
+          python -m venv "$task_smoke/venv"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            task_smoke_python="$task_smoke/venv/Scripts/python.exe"
+          else
+            task_smoke_python="$task_smoke/venv/bin/python"
+          fi
+          task_wheels=(build/native-wheel/*.whl)
+          [[ ${#task_wheels[@]} == 1 ]]
+          CC=d2fa-no-compiler CXX=d2fa-no-compiler "$task_smoke_python" -m pip install "${task_wheels[0]}[transfer]"
+          "$task_smoke_python" -m pip check
+          cp native/tools/check_{installed,textual,pairing,adapter}.py "$task_smoke/"
+          cd "$task_smoke"
+          env -u PYTHONPATH "$task_smoke_python" -I check_installed.py --order openssl-first --count 5
+          env -u PYTHONPATH "$task_smoke_python" -I check_installed.py --order native-first --count 5
+      - name: Retain unapproved host wheel for inspection only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: transfer-wheel-${{ runner.os }}-${{ runner.arch }}
+          retention-days: 3
+          if-no-files-found: error
+          path: build/native-wheel/*.whl
       - name: Retain non-test developer binary and notices
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
