@@ -42,10 +42,10 @@ class NativeLibrary:
     """
 
     def __init__(self, path: Path) -> None:
-        if not path.is_absolute() or not path.is_file():
-            raise NativeError("Native transfer library unavailable")
         failed = False
         try:
+            if not path.is_absolute() or not path.is_file():
+                raise ValueError
             from cffi import FFI
 
             self._ffi: Any = FFI()
@@ -144,18 +144,19 @@ class NativeChannel:
         self.close()
 
     def _clear_pending(self) -> None:
-        if self._pending is not None:
-            self._ffi.buffer(self._pending, self._pending_size)[:] = (
-                b"\0" * self._pending_size
-            )
-        self._pending = None
-        self._pending_size = 0
+        pending, self._pending = self._pending, None
+        size, self._pending_size = self._pending_size, 0
+        if pending is not None:
+            self._ffi.buffer(pending, size)[:] = b"\0" * size
 
     def close(self) -> None:
         with self._lock:
             handle, self._handle = self._handle, 0
             self._state = "closed"
-            self._clear_pending()
+            try:
+                self._clear_pending()
+            except Exception:
+                pass  # Cleanup allocation failure must not prevent native close.
             if handle:
                 try:
                     self._lib.d2fa_close(handle)

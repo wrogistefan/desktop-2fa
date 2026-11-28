@@ -73,7 +73,7 @@ must include `core.h`, the non-test binary, both project notices and the exact
 pinned BoringSSL LICENSE. Never upload test-key binaries, runtime data or dumps.
 No release/PyPI publication is part of this task.
 
-Handles are process-local and serialized. The future CFFI owner must close every
+Handles are process-local and serialized. The CFFI owner/caller must close every
 handle on termination, retain only native imported credentials for authenticated
 reconnect within original session limits, and reject application I/O until full
 TLS/profile verification. The native context clears controlled buffers where

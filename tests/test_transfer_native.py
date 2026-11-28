@@ -219,3 +219,30 @@ def test_close_clears_pending_write(owner):
     buffer = core.calls[-1][1][1]
     channel.close()
     assert bytes(core.ffi.buffer(buffer, 9)) == b"\0" * 9
+
+
+def test_cleanup_failure_still_releases_native_handle(owner):
+    channel, core = owner
+    authenticate(channel)
+    core.results["d2fa_tls_write"] = 0
+    channel.write(b"synthetic")
+
+    class CleanupFailure:
+        def buffer(self, *args):
+            raise MemoryError("SYNTHETIC_PRIVATE_VALUE")
+
+    channel._ffi = CleanupFailure()
+    channel.close()
+    assert core.calls[-1][0] == "d2fa_close"
+    assert channel._pending is None
+
+
+def test_filesystem_error_is_redacted(tmp_path, monkeypatch):
+    def fail(path):
+        raise PermissionError("SYNTHETIC_PRIVATE_VALUE")
+
+    monkeypatch.setattr(Path, "is_file", fail)
+    with pytest.raises(NativeError) as error:
+        NativeLibrary(tmp_path / "native.dll")
+    assert error.value.__context__ is None
+    assert "PRIVATE" not in str(error.value)
