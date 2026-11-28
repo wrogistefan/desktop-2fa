@@ -38,3 +38,6 @@ Code and passing CI do not establish readiness for real secrets.
 
 The [pure Desktop session policy](session.md) documents the implemented T04
 event/effect boundary, outcome semantics and pending orchestration obligations.
+
+The [opt-in TCP foundation](transport.md) records the partial T05 listener,
+bounded I/O, cleanup guarantees and remaining discovery/native orchestration.

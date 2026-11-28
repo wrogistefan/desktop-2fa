@@ -296,3 +296,8 @@ The [pure session policy](transfer/session.md) preserves uncertainty after a
 possible OFFER write, requires matching RESULT before success, and uses STATUS
 before explicit identical retry. It does not authenticate channels or replace
 transport deadlines, native cleanup or Textual inactivity enforcement.
+
+The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
+selected IPv4, reserves one participant and bounds preflight/native chunks and
+I/O deadlines. It is not an authentication layer; no transfer UI or startup
+listener is enabled. Discovery and native/session orchestration remain pending.
