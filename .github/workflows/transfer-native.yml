@@ -95,6 +95,7 @@ jobs:
             --watch-source build/watch-source \
             --jar build/watch-source/native/poc/kotlin/build/libs/d2fa-native-interop-poc.jar
           python native/tools/check_pairing.py --library "$task_library" --count 25
+          python native/tools/check_adversarial.py --library "$task_library" --count 5
           python native/tools/check_stream.py --library "$task_library" --count 25
           python native/tools/check_resume.py --library "$task_library" --count 25
           python native/tools/check_stream.py --library "$task_library" --count 25 --conversation
