@@ -311,6 +311,13 @@ closes the socket on fatal failure/cancellation; the controller must additionall
 join operations and disconnect or close the native owner. Only a matching
 session receipt can establish saved outcome; successful TLS/write is insufficient.
 
+The [incoming RESUME owner](transfer/resume.md) validates the original participant
+before moving a retained credential and runs fresh full native TLS without PAKE.
+The controller must enforce original lifetime/attempt policy and HELLO/STATUS
+ordering; an accepted failed handshake destroys the transferred native context.
+Cancellation/expiry end retained ownership. Known shared-core/JNI gates remain
+open; the synthetic abrupt-disconnect test does not prove close-notify recovery.
+
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
 I/O deadlines. It is not an authentication layer; no transfer UI or startup

@@ -22,6 +22,27 @@ from desktop_2fa.transfer.protocol.messages import (  # noqa: E402
 from desktop_2fa.transfer.transport import Listener  # noqa: E402
 
 
+async def watch_tls(alice, reader, writer) -> None:
+    require(await asyncio.to_thread(alice.integer, 4, "tls_start") == 1)
+    while True:
+        done = await asyncio.to_thread(alice.integer, 5, "tls_step")
+        require(done in (0, 1))
+        while True:
+            data = await asyncio.to_thread(alice.array, 7, "tls_drain", 16384)
+            require(data is not None)
+            if not data:
+                break
+            writer.write(data)
+            await writer.drain()
+        if done:
+            return
+        data = await reader.read(16384)
+        require(data)
+        require(
+            await asyncio.to_thread(alice.integer, 16, "tls_feed", data) == len(data)
+        )
+
+
 async def exchange(
     library: NativeLibrary, desktop_callback=None, watch_callback=None
 ) -> None:
@@ -82,25 +103,9 @@ async def exchange(
                     )
                     == 1
                 )
-                require(await asyncio.to_thread(alice.integer, 4, "tls_start") == 1)
-                while True:
-                    done = await asyncio.to_thread(alice.integer, 5, "tls_step")
-                    require(done in (0, 1))
-                    while data := await asyncio.to_thread(
-                        alice.array, 7, "tls_drain", 16384
-                    ):
-                        writer.write(data)
-                        await writer.drain()
-                    if done:
-                        if watch_callback is not None:
-                            await watch_callback(alice, reader, writer)
-                        return
-                    data = await reader.read(16384)
-                    require(data)
-                    require(
-                        await asyncio.to_thread(alice.integer, 16, "tls_feed", data)
-                        == len(data)
-                    )
+                await watch_tls(alice, reader, writer)
+                if watch_callback is not None:
+                    await watch_callback(alice, reader, writer)
 
             async def desktop() -> None:
                 async def code(prompt):

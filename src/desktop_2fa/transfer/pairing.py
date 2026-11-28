@@ -1,8 +1,8 @@
-"""One incoming initial attempt, through full native TLS authentication only.
+"""Incoming initial and retained-credential attempts through full native TLS.
 
 The listener owns participant reservation. This layer owns the connected socket
 and native handle until it returns an Authenticated owner. No accounts, session
-effects, automatic retry or RESUME are implemented here.
+effects or automatic retry policy are implemented here.
 """
 
 from __future__ import annotations
@@ -73,15 +73,25 @@ class Authenticated:
         self.session_id = sid
         self.watch_id = wid
         self.channel: NativeChannel | None = None
+        self._closing_channel: NativeChannel | None = None
 
     def __repr__(self) -> str:
         return "Authenticated(redacted)"
 
     async def aclose(self) -> None:
         self.connection.close()
+        channel = self.channel or self._closing_channel
+        self.channel = None
+        self._closing_channel = channel
         try:
-            if self.channel is not None:
-                await _worker(self.channel.close)
+            if channel is not None:
+                await _worker(channel.close)
+        except asyncio.CancelledError:
+            # _worker has joined the close operation before cancellation exits.
+            self._closing_channel = None
+            raise
+        else:
+            self._closing_channel = None
         finally:
             await self.connection.aclose()
 
@@ -95,6 +105,30 @@ class Authenticated:
         traceback: TracebackType | None,
     ) -> None:
         await self.aclose()
+
+
+async def _handshake(owner: Authenticated, deadline: float) -> None:
+    channel = owner.channel
+    if channel is None:
+        raise PairingError()
+    loop = asyncio.get_running_loop()
+
+    async def work(operation: Callable[[], T]) -> T:
+        return await _worker(operation, owner.connection.close)
+
+    await work(channel.start_tls)
+    while True:
+        authenticated = await work(channel.step)
+        if loop.time() >= deadline:
+            raise PairingError()
+        while ciphertext := await work(channel.drain):
+            await owner.connection.send(ciphertext, deadline=deadline)
+        if authenticated:
+            if loop.time() >= deadline:
+                raise PairingError()
+            return
+        ciphertext = await owner.connection.receive(deadline=deadline)
+        await work(lambda: channel.feed(ciphertext))
 
 
 async def authenticate(
@@ -201,22 +235,8 @@ async def authenticate(
                 ),
                 deadline=handshake_deadline,
             )
-            channel = owner.channel
-            if channel is None:
-                raise PairingError()
-            await work(channel.start_tls)
-            while True:
-                authenticated = await work(channel.step)
-                if loop.time() >= handshake_deadline:
-                    raise PairingError()
-                while ciphertext := await work(channel.drain):
-                    await connection.send(ciphertext, deadline=handshake_deadline)
-                if authenticated:
-                    if loop.time() >= handshake_deadline:
-                        raise PairingError()
-                    return owner
-                ciphertext = await connection.receive(deadline=handshake_deadline)
-                await work(lambda: channel.feed(ciphertext))
+            await _handshake(owner, handshake_deadline)
+            return owner
     except asyncio.CancelledError:
         await owner.aclose()
         raise
@@ -226,4 +246,82 @@ async def authenticate(
         if type(code) is bytearray:
             code[:] = b"\0" * len(code)
     await owner.aclose()
+    raise PairingError()
+
+
+async def authenticate_resume(
+    connection: Connection,
+    *,
+    previous: Authenticated,
+    expires_at: float,
+    accept: Callable[[], bool],
+) -> Authenticated:
+    """Bind one incoming RESUME before transferring the retained native owner.
+
+    The caller must have joined old stream operations and disconnected the
+    still-live authenticated native channel. The synchronous accept callback
+    applies the serialized session's attempt/spacing policy after ID validation.
+    Rejected preflight leaves previous.channel owned by the caller; after
+    acceptance ownership moves to the returned owner or is closed on failure.
+    """
+    loop = asyncio.get_running_loop()
+    owner = Authenticated(connection, previous.session_id, previous.watch_id)
+    try:
+        identifier(previous.session_id)
+        identifier(previous.watch_id)
+        if (
+            previous.channel is None
+            or not previous.connection.closed
+            or not _deadline(expires_at, loop)
+        ):
+            raise PairingError()
+        startup_deadline = min(expires_at, connection.accepted_at + 5)
+        if not _deadline(startup_deadline, loop):
+            raise PairingError()
+        message = await connection.read_preflight(deadline=startup_deadline)
+        data = message.data()
+        if (
+            message.kind != "RESUME"
+            or data["sid"] != previous.session_id
+            or data["wid"] != previous.watch_id
+        ):
+            raise PairingError()
+        deadline = min(expires_at, loop.time() + 15)
+        if previous.channel is None or not _deadline(deadline, loop):
+            raise PairingError()
+        if (
+            accept() is not True
+            or previous.channel is None
+            or not _deadline(deadline, loop)
+        ):
+            raise PairingError()
+        owner.channel, previous.channel = previous.channel, None
+        async with asyncio.timeout_at(deadline):
+            await connection.write_preflight(
+                encode_message(
+                    {
+                        "v": 1,
+                        "type": "RESUME_OK",
+                        "profile": PROFILE,
+                        "sid": owner.session_id,
+                        "wid": owner.watch_id,
+                    },
+                    sender="desktop",
+                    preflight=True,
+                ),
+                deadline=min(deadline, loop.time() + 5),
+            )
+            await _handshake(owner, deadline)
+        return owner
+    except asyncio.CancelledError:
+        try:
+            await owner.aclose()
+        finally:
+            await previous.aclose()
+        raise
+    except Exception:
+        pass
+    await owner.aclose()
+    if not _deadline(expires_at, loop):
+        await previous.aclose()
     raise PairingError()
