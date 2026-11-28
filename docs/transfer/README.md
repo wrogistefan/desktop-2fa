@@ -26,6 +26,7 @@ from application runtime.
 - [Implementation roadmap and task criteria](roadmap.md)
 - [Implemented strict protocol/source foundations](protocol-v1.md)
 - [Shared native source/build boundary](../../native/README.md)
+- [Experimental host wheels and installed checks](distribution.md)
 - [Checks for this documentation checkpoint](documentation-checks.md)
 
 The document version **v0.3**, wire version **1**, profile

@@ -5,6 +5,13 @@ The planned [local device-to-device transfer](transfer/README.md) has a separate
 cloud or relay, and is not implemented in 0.11.0. It does not change the existing
 vault protection or permit real-secret reception based on host CI alone.
 
+Experimental [host-wheel assembly](transfer/distribution.md) verifies the private
+production artifact file set, source manifest, exact exports and license pins.
+The artifact is trusted build input; these checks do not authenticate arbitrary
+binaries or a compromised build/installation. Installed gates test native and
+OpenSSL coexistence outside checkout. No release or paired acceptance follows
+from a passing host gate, and ordinary builds still omit native components.
+
 This document summarizes the security properties and limitations of the
 currently implemented Desktop-2FA application. It is not an independent audit,
 certification, or guarantee that every deployment is secure.

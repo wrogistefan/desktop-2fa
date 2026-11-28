@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [project]
@@ -42,12 +42,16 @@ d2fa = "desktop_2fa.cli.main:app"
 [project.optional-dependencies]
 transfer = ["cffi>=2.0.0,<3", "zeroconf>=0.154,<0.155", "ifaddr>=0.2,<0.3"]
 dev = [
+    "hatchling>=1.27,<2",
     "pytest>=7.0",
     "pytest-cov>=4.0.0",
     "ruff>=0.6.0",
     "black==26.10.1",
     "mypy>=1.0.0",
 ]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "native/wheel_hook.py"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
