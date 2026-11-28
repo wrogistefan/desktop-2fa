@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Experimental authenticated native frame stream with bounded read/write
+  backpressure, exact payload preservation and stable pending-write retries.
+  Session/controller ownership, RESUME and Textual integration remain pending.
 - Initial incoming transfer authentication owner with bound START/PAKE ordering,
   post-PAKE_A code prompt, absolute budgets and sequential native workers through
   full TLS; no account frames, automatic retry or Textual activation.

@@ -304,6 +304,13 @@ the socket immediately and joins in-flight native work before handle cleanup;
 Python cannot forcibly stop a blocked native call. This initial-attempt layer
 does not send accounts or implement RESUME/application orchestration.
 
+The [authenticated frame stream](transfer/stream.md) preserves exact outgoing
+payloads, bounds framing and backpressure, and retains pending native-write
+buffers across WANT without allowing application reads to replace them. It
+closes the socket on fatal failure/cancellation; the controller must additionally
+join operations and disconnect or close the native owner. Only a matching
+session receipt can establish saved outcome; successful TLS/write is insufficient.
+
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
 I/O deadlines. It is not an authentication layer; no transfer UI or startup

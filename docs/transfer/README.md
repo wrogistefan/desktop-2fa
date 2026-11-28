@@ -42,6 +42,9 @@ event/effect boundary, outcome semantics and pending orchestration obligations.
 The [initial authentication owner](pairing.md) covers bounded START/PAKE/native
 TLS ordering and worker cleanup, without account frames (T05, partial).
 
+The [authenticated frame stream](stream.md) documents bounded native/socket
+application pumping and its separate session/credential ownership obligations.
+
 The [discovery foundation](discovery.md) documents explicit IPv4 candidates,
 exact session-only DNS-SD metadata and advertisement cleanup (T05, partial).
 
