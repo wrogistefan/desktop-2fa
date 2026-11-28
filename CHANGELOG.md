@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Synthetic hostile loopback authentication gate covering participant/context
+  mixing, wrong role/code, point substitution, malformed TLS and disconnects;
+  wired into three-host native CI. Full adversarial and paired acceptance remain open.
 - Opt-in experimental host wheels with private native components, source/export/
   license checks and isolated installed Textual/OpenSSL coexistence gates.
   Ordinary wheels stay pure Python; portable Linux, publication and paired Watch

@@ -37,6 +37,41 @@ workflow passes; PR/issue results must identify that exact head/run. Linux tags
 are host-only, not manylinux/musllinux. macOS uses an explicit deployment target;
 other architectures and interpreter combinations are not inferred from pip tags.
 
+## T07 hostile authentication slice
+
+`native/tools/check_adversarial.py` drives the production Desktop pairing owner
+and real C ABI with synthetic loopback peers. Run from the repository root:
+
+```powershell
+.venv/Scripts/python.exe native/tools/check_adversarial.py --library build/t03-native-host/d2fa_transfer.dll --count 5
+```
+
+Select the actual host library path. The 13 cases cover foreign START/PAKE IDs,
+foreign native sid/wid, wrong role/code, zero point, substitution of another
+PAKE_A, altered PAKE_B, invalid TLS record and disconnect after PAKE_A/PAKE_B.
+The substituted PAKE_A belongs to another newly generated context; this is not
+replay of a captured completed session. Each case requires Desktop PairingError,
+no returned authenticated owner, closed socket/native owners and cleared submitted
+code buffers. Native/peer errors alone cannot pass the gate. A bounded Desktop
+authentication timeout also counts as failure to authenticate; the gate does not
+claim that every hostile point is rejected immediately by the crypto library.
+Successful synthetic handshakes bracket each repetition to detect a broken
+environment. No accounts, vaults or application payloads are involved.
+
+The native workflow now schedules five repetitions on each host. These additions
+are prepared CI checks until an exact-head workflow passes. T3/T4/T6/T9 remain
+PARTIAL: this is no complete malicious TLS profile, MITM proxy, concurrent-session
+campaign, memory-erasure proof or independent cryptographic review. T5 and the
+physical stage remain open. No shared core, protocol or vault format is changed.
+
+Local Windows checkpoint (2026-11-28): 13 cases x 5 repetitions passed with the
+existing `build/t03-native-host/d2fa_transfer.dll`; this is a local library run,
+not a fresh build/provenance or installed-wheel result. Focused pairing/native/
+protocol/transport pytest: 243 passed. Ruff, Black (`--workers 1`, 124 files),
+`mypy src`, source-manifest verification and pinned actionlint passed. The
+additional whole-suite pytest run was interrupted and has no aggregate result.
+These local results do not establish macOS/Linux or physical Watch acceptance.
+
 ## Separate prepared physical stage — NOT RUN
 
 Use a dedicated synthetic vault/device and record model, API, app/core commits,
