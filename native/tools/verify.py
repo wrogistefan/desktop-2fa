@@ -108,6 +108,8 @@ def inspect_exports(library: Path) -> set[str]:
         # Trusted developer VS tools, argv list, no shell expansion.
         # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit, python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
         found = subprocess.check_output(
+            # Match the env-argument rule's narrower argv-list location too.
+            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
             [
                 str(vswhere),
                 "-latest",
