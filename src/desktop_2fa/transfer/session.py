@@ -162,6 +162,20 @@ class Session:
         return self._receipt
 
     @property
+    def termination_deadline(self) -> float:
+        """Original lifetime, also capped by an already-started review budget."""
+        if self._review_due is None:
+            return self._expires
+        return min(self._expires, self._review_due)
+
+    @property
+    def receive_deadline(self) -> float | None:
+        """Complete-frame deadline, independently of earlier heartbeat ticks."""
+        if self._frame_due is None or self._phase == Phase.ENDED:
+            return None
+        return min(self.termination_deadline, self._frame_due)
+
+    @property
     def next_deadline(self) -> float | None:
         if self._phase == Phase.ENDED:
             return None

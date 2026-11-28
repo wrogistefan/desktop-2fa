@@ -60,9 +60,22 @@ class Stream:
         self._write_gate = asyncio.Lock()
         self._epoch = 0
         self._plain = bytearray()
+        self._failure: Failure | None = None
 
     def __repr__(self) -> str:
         return "Stream(redacted)"
+
+    @property
+    def failure(self) -> Failure | None:
+        """Sticky fatal classification, preserved across concurrent shutdown."""
+        return self._failure
+
+    def _record(self, reason: Failure) -> None:
+        fatal = {Failure.NATIVE, Failure.PROTOCOL, Failure.INTERNAL}
+        if self._failure not in fatal and (
+            reason in fatal or self._failure in {None, Failure.CLOSED}
+        ):
+            self._failure = reason
 
     def close(self) -> None:
         self._closed = True
@@ -198,6 +211,7 @@ class Stream:
             raise
         except Exception as error:
             reason = self._reason(error)
+            self._record(reason)
         finally:
             self._reading = False
         await self.aclose()
@@ -218,6 +232,7 @@ class Stream:
             raise
         except Exception as error:
             reason = self._reason(error)
+            self._record(reason)
         finally:
             self._writing = False
         await self.aclose()

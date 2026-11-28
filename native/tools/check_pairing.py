@@ -44,7 +44,7 @@ async def watch_tls(alice, reader, writer) -> None:
 
 
 async def exchange(
-    library: NativeLibrary, desktop_callback=None, watch_callback=None
+    library: NativeLibrary, desktop_callback=None, watch_callback=None, expires_at=None
 ) -> None:
     sid, wid = "1" * 32, "2" * 32
     alice = Alice(library)
@@ -115,7 +115,11 @@ async def exchange(
                 owner = await authenticate(
                     connection,
                     session_id=sid,
-                    expires_at=asyncio.get_running_loop().time() + 900,
+                    expires_at=(
+                        expires_at
+                        if expires_at is not None
+                        else asyncio.get_running_loop().time() + 900
+                    ),
                     library=library,
                     request_code=code,
                 )

@@ -429,3 +429,47 @@ def test_slow_fragments_do_not_renew_complete_frame_deadline() -> None:
             await asyncio.gather(producer, return_exceptions=True)
 
     asyncio.run(run())
+
+
+def test_late_native_failure_is_not_hidden_by_concurrent_transport_shutdown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        stream, native, connection, deadline = setup()
+        sending, fail_send = asyncio.Event(), asyncio.Event()
+        entered, release = threading.Event(), threading.Event()
+
+        async def send(*args, **kwargs):
+            sending.set()
+            await fail_send.wait()
+            raise TransportError()
+
+        def write(data):
+            entered.set()
+            release.wait(timeout=3)
+            raise NativeError("synthetic native fatal detail")
+
+        monkeypatch.setattr(connection, "send", send)
+        native.plain.append(frame(HELLO))
+        native.output.append(b"synthetic TLS control output")
+        reader = asyncio.create_task(stream.read_frame(deadline=deadline))
+        await sending.wait()
+        monkeypatch.setattr(native, "write", write)
+        writer = asyncio.create_task(stream.write_frame(PING, deadline=deadline))
+        try:
+            async with asyncio.timeout(2):
+                while not entered.is_set():
+                    await asyncio.sleep(0.001)
+            fail_send.set()
+            async with asyncio.timeout(2):
+                while stream.failure is None:
+                    await asyncio.sleep(0)
+            assert stream.failure == Failure.TRANSPORT
+        finally:
+            release.set()
+        results = await asyncio.gather(writer, reader, return_exceptions=True)
+        assert all(isinstance(value, StreamError) for value in results)
+        assert stream.failure == Failure.NATIVE
+        assert connection.closed
+
+    asyncio.run(run())

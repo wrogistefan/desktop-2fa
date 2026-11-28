@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Serialized authenticated transfer conversation connecting session policy to
+  bounded frame I/O, local controls, heartbeat and receipt outcomes. Outer LAN/
+  discovery ownership and Textual lifecycle remain pending.
 - Incoming RESUME authentication with exact participant binding, explicit native
   ownership transfer and fresh full TLS without another PAKE. Session attempt/
   lifetime and HELLO/STATUS/retry orchestration remain controller responsibilities.

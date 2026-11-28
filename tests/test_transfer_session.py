@@ -100,6 +100,24 @@ def receipt(session, offer, kind="REVIEW", now=1, **changes):
     )
 
 
+def test_io_deadline_is_separate_from_heartbeat_and_original_termination(
+    session, offer
+):
+    assert session.termination_deadline == 900
+    assert session.receive_deadline is None
+    connect(session)
+    assert session.receive_deadline == 15
+    receipt(session, offer, now=1)
+    assert session.next_deadline == 11
+    assert session.receive_deadline == 31
+    assert session.termination_deadline == 301
+    event(session, Action.LOST, now=2)
+    assert session.receive_deadline is None
+    assert session.termination_deadline == 301
+    event(session, Action.END, now=3)
+    assert session.receive_deadline is None
+
+
 def reconnect(session, now=2):
     event(session, Action.LOST, now)
     event(session, Action.RESUME, now)

@@ -318,6 +318,13 @@ ordering; an accepted failed handshake destroys the transferred native context.
 Cancellation/expiry end retained ownership. Known shared-core/JNI gates remain
 open; the synthetic abrupt-disconnect test does not prove close-notify recovery.
 
+The [serialized conversation](transfer/conversation.md) applies session effects
+through bounded queues and a single event owner. Heartbeat ticks and complete
+frame deadlines are distinct. Lock closes output before joining work; transport
+loss retains credentials only after successful native disconnect, and fatal
+classification survives concurrent shutdown. The outer LAN/UI lifecycle remains
+required; this actor does not renew user inactivity from network traffic.
+
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
 I/O deadlines. It is not an authentication layer; no transfer UI or startup
