@@ -25,6 +25,9 @@ from .protocol.codec import (
 )
 from .protocol.messages import encode_message, match_receipt, parse_application
 
+REVIEW_IDLE_BUDGET = 30
+DEFAULT_IDLE_BUDGET = 15
+
 
 class Phase(str, Enum):
     AUTHENTICATING = "authenticating"
@@ -162,6 +165,20 @@ class Session:
         return self._receipt
 
     @property
+    def termination_deadline(self) -> float:
+        """Original lifetime, also capped by an already-started review budget."""
+        if self._review_due is None:
+            return self._expires
+        return min(self._expires, self._review_due)
+
+    @property
+    def receive_deadline(self) -> float | None:
+        """Complete-frame deadline, independently of earlier heartbeat ticks."""
+        if self._frame_due is None or self._phase == Phase.ENDED:
+            return None
+        return min(self.termination_deadline, self._frame_due)
+
+    @property
     def next_deadline(self) -> float | None:
         if self._phase == Phase.ENDED:
             return None
@@ -216,7 +233,9 @@ class Session:
         )
 
     def _idle_budget(self) -> int:
-        return 30 if self._phase == Phase.REVIEW else 15
+        return (
+            REVIEW_IDLE_BUDGET if self._phase == Phase.REVIEW else DEFAULT_IDLE_BUDGET
+        )
 
     def dispatch(self, event: Event, *, now: float) -> tuple[Effect, ...]:
         """Return bounded ordered effects; stale/terminal events are harmless.

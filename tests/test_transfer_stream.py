@@ -405,27 +405,76 @@ def test_second_writer_does_not_replace_pending_buffer() -> None:
     asyncio.run(run())
 
 
-def test_slow_fragments_do_not_renew_complete_frame_deadline() -> None:
+def test_slow_fragments_do_not_renew_complete_frame_deadline(monkeypatch) -> None:
     async def run() -> None:
         stream, native, connection, deadline = setup()
-        deadline = asyncio.get_running_loop().time() + 0.03
+        clock = asyncio.get_running_loop().time()
+        elapsed = [0.0]
+        deadline = clock + 60
+        # Advance only the stream's validation clock, not asyncio's scheduler.
+        # Six individually timely fragments exhaust the original frame budget.
+        monkeypatch.setattr(
+            stream, "_loop", SimpleNamespace(time=lambda: clock + elapsed[0])
+        )
+        receive = connection.receive
 
-        async def fragments() -> None:
-            for value in frame(HELLO):
-                if connection.closed:
-                    return
-                connection.incoming.put_nowait(bytes([value]))
-                await asyncio.sleep(0.005)
+        async def fragment(*, deadline: float) -> bytes:
+            value = await receive(deadline=deadline)
+            elapsed[0] += 10
+            return value
 
-        producer = asyncio.create_task(fragments())
+        monkeypatch.setattr(connection, "receive", fragment)
+        for value in frame(HELLO):
+            connection.incoming.put_nowait(bytes([value]))
+        with pytest.raises(StreamError) as error:
+            await stream.read_frame(deadline=deadline)
+        assert error.value.reason == Failure.TRANSPORT
+        assert connection.closed
+        assert len(connection.deadlines) == 6
+        assert all(value == deadline for value in connection.deadlines)
+
+    asyncio.run(run())
+
+
+def test_late_native_failure_is_not_hidden_by_concurrent_transport_shutdown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        stream, native, connection, deadline = setup()
+        sending, fail_send = asyncio.Event(), asyncio.Event()
+        entered, release = threading.Event(), threading.Event()
+
+        async def send(*args, **kwargs):
+            sending.set()
+            await fail_send.wait()
+            raise TransportError()
+
+        def write(data):
+            entered.set()
+            release.wait(timeout=3)
+            raise NativeError("synthetic native fatal detail")
+
+        monkeypatch.setattr(connection, "send", send)
+        native.plain.append(frame(HELLO))
+        native.output.append(b"synthetic TLS control output")
+        reader = asyncio.create_task(stream.read_frame(deadline=deadline))
+        await sending.wait()
+        monkeypatch.setattr(native, "write", write)
+        writer = asyncio.create_task(stream.write_frame(PING, deadline=deadline))
         try:
-            with pytest.raises(StreamError) as error:
-                await stream.read_frame(deadline=deadline)
-            assert error.value.reason == Failure.TRANSPORT
-            assert connection.closed
-            assert all(value == deadline for value in connection.deadlines)
+            async with asyncio.timeout(2):
+                while not entered.is_set():
+                    await asyncio.sleep(0.001)
+            fail_send.set()
+            async with asyncio.timeout(2):
+                while stream.failure is None:
+                    await asyncio.sleep(0)
+            assert stream.failure == Failure.TRANSPORT
         finally:
-            producer.cancel()
-            await asyncio.gather(producer, return_exceptions=True)
+            release.set()
+        results = await asyncio.gather(writer, reader, return_exceptions=True)
+        assert all(isinstance(value, StreamError) for value in results)
+        assert stream.failure == Failure.NATIVE
+        assert connection.closed
 
     asyncio.run(run())

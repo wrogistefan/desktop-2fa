@@ -48,6 +48,9 @@ application pumping and its separate session/credential ownership obligations.
 The [retained-credential authentication owner](resume.md) binds RESUME to the
 original participant and performs fresh full TLS without repeating PAKE.
 
+The [serialized conversation](conversation.md) connects policy effects, concurrent
+frame I/O, local controls and ticks, without enabling the end-user configurator.
+
 The [discovery foundation](discovery.md) documents explicit IPv4 candidates,
 exact session-only DNS-SD metadata and advertisement cleanup (T05, partial).
 
