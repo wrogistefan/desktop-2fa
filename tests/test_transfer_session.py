@@ -473,3 +473,18 @@ def test_loss_before_hello_does_not_invent_an_earlier_offer(session):
     event(session, Action.RETRY, 4)
     receive(session, "CANCELLED", 5, transfer_id=TX)
     assert session.outcome == Outcome.NOT_SAVED
+
+
+@pytest.mark.parametrize("review_seen", [False, True])
+def test_late_cancel_heartbeat_is_armed_even_before_review(session, offer, review_seen):
+    connect(session)
+    if review_seen:
+        receipt(session, offer)
+    event(session, Action.CANCEL, 2)
+    receive(session, "ERROR", 3, code="TOO_LATE", transfer_id=TX)
+    assert sent(event(session, Action.TICK, 12)) == ["PING"]
+    assert session._frame_due == 18  # Sending does not renew incoming idle time.
+    receive(session, "PONG", 12)
+    assert session._frame_due == 27
+    receipt(session, offer, "RESULT", 13)
+    assert session.outcome == Outcome.SAVED

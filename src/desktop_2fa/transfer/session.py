@@ -300,6 +300,8 @@ class Session:
                 self._cancel_requested = True
                 self._phase = Phase.CANCELLING
                 self._frame_due = now + 15
+                if self._ping_due is None:
+                    self._ping_due = now + 10
                 return (
                     self._send(
                         "CANCEL", transfer_id=self._offer.transfer_id, reason="user"
