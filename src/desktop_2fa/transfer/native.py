@@ -43,6 +43,7 @@ class NativeLibrary:
 
     def __init__(self, path: Path) -> None:
         failed = False
+        loaded: Any = None
         try:
             if not path.is_absolute() or not path.is_file():
                 raise ValueError
@@ -51,6 +52,7 @@ class NativeLibrary:
             self._ffi: Any = FFI()
             self._ffi.cdef(_CDEF)
             self._lib: Any = self._ffi.dlopen(str(path))
+            loaded = self._lib
             # Resolve every production entry point before creating any handle.
             for name in (
                 "create",
@@ -69,6 +71,11 @@ class NativeLibrary:
         except Exception:
             failed = True
         if failed:
+            if loaded is not None:
+                try:
+                    self._ffi.dlclose(loaded)
+                except Exception:
+                    pass
             raise NativeError("Native transfer library unavailable")
 
     def desktop(self, sid: bytes, wid: bytes, code: bytearray) -> NativeChannel:

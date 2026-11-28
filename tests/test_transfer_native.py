@@ -21,7 +21,7 @@ class Core:
             self.calls.append((name, args))
             if name in self.results:
                 result = self.results[name]
-                if isinstance(result, Exception):
+                if isinstance(result, BaseException):
                     raise result
                 return result
             if name == "d2fa_create":
@@ -246,3 +246,44 @@ def test_filesystem_error_is_redacted(tmp_path, monkeypatch):
         NativeLibrary(tmp_path / "native.dll")
     assert error.value.__context__ is None
     assert "PRIVATE" not in str(error.value)
+
+
+def test_partial_symbol_load_unloads_library(tmp_path, monkeypatch):
+    import cffi
+
+    class MissingSymbol:
+        def __getattr__(self, name):
+            raise AttributeError("SYNTHETIC_PRIVATE_VALUE")
+
+    class Loader:
+        def __init__(self):
+            self.loaded = MissingSymbol()
+            self.closed = []
+
+        def cdef(self, declarations):
+            pass
+
+        def dlopen(self, path):
+            return self.loaded
+
+        def dlclose(self, loaded):
+            self.closed.append(loaded)
+
+    loader = Loader()
+    monkeypatch.setattr(cffi, "FFI", lambda: loader)
+    path = tmp_path / "synthetic.dll"
+    path.write_bytes(b"synthetic")
+    with pytest.raises(NativeError) as error:
+        NativeLibrary(path)
+    assert loader.closed == [loader.loaded]
+    assert error.value.__context__ is None
+
+
+@pytest.mark.parametrize("interrupt", [KeyboardInterrupt(), SystemExit()])
+def test_native_call_interrupt_propagates_and_context_closes(owner, interrupt):
+    channel, core = owner
+    core.results["d2fa_message"] = interrupt
+    with pytest.raises(type(interrupt)):
+        with channel:
+            channel.message()
+    assert core.calls[-1][0] == "d2fa_close"
