@@ -11,7 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from check_adapter import Alice, require  # noqa: E402
 from check_pairing import peer_work, watch_pairing  # noqa: E402
-from textual.widgets import Button, Input, Select  # noqa: E402
+from textual.widgets import Button, DataTable, Input, Select  # noqa: E402
 
 from desktop_2fa.transfer.discovery import Interface  # noqa: E402
 from desktop_2fa.transfer.native import CHUNK, NativeLibrary  # noqa: E402
@@ -92,7 +92,11 @@ async def check(library: NativeLibrary, *, temporary: bool) -> None:
                     screen.query_one("#transfer-digits", Select).value = 8
                     screen.add_temporary()
                 else:
-                    screen.source.select(0, True)
+                    table = screen.query_one("#transfer-rows", DataTable)
+                    require(table.row_count == 1)
+                    table.action_select_cursor()
+                    await pilot.pause()
+                    require(screen.source.selected == {0})
                 screen.query_one("#transfer-interface", Select).value = "127.0.0.1"
                 await pilot.pause()
                 screen.preview()
