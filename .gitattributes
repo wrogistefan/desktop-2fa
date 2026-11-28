@@ -1,3 +1,4 @@
 *.py text eol=lf
 *.sh text eol=lf
 Makefile text eol=lf
+docs/transfer/desktop-2fa-transfer-v0.3.md -text

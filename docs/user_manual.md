@@ -1,5 +1,11 @@
 # Desktop-2FA User Manual
 
+Selected-account transfer to Wear OS is [planned](transfer/README.md), not an
+available feature in 0.11.0. Its interface will be part of Textual, with no new
+transfer CLI. Local device-to-device transfer needs a LAN, not Internet or cloud
+services. It will leave Desktop accounts intact and require approval on Watch;
+the plan does not add synchronization or whole-vault replacement.
+
 ## Overview
 
 Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for desktop environments. It provides a command-line interface for managing TOTP (Time-based One-Time Password) tokens with strong encryption and no cloud dependencies.

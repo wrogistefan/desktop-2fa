@@ -1,5 +1,9 @@
 # Development tools
 
+The [Desktop-to-Watch transfer roadmap](transfer/README.md) defines the future
+UI-independent layer and Textual-only integration. Implement it only after its
+documentation PR merges; use the pinned contract and synthetic data throughout.
+
 Use Python 3.11 or later and a repository-local virtual environment. On Windows,
 the maintained commands are run from the repository root:
 

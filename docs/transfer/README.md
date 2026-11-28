@@ -1,0 +1,34 @@
+# Selected-account transfer to Watch
+
+Status: design and implementation roadmap, 2026-11-28. Desktop 0.11.0 has no
+transfer implementation. This documentation enables no listener or transfer CLI.
+
+The product direction is one-way addition of selected TOTP accounts through the
+existing Textual interface. Desktop accounts stay intact. No synchronization,
+replacement, deletion, whole-vault exchange or separate transfer application is
+included. A temporary, memory-only account source is also required by the
+contract; it must not create a vault. Both sources use the same transfer layer.
+
+Offline-first means no Internet requirement, cloud service, relay or external
+synchronization. Explicit local device-to-device communication over the LAN is
+part of this model. Development dependency downloads and GitHub CI are separate
+from application runtime.
+
+- [Unmodified source contract v0.3](desktop-2fa-transfer-v0.3.md)
+- [Provenance, precedence and controlled updates](contract-source.md)
+- [Repository investigation and evidence boundaries](baseline.md)
+- [Desktop architecture, native boundary and Textual flow](architecture.md)
+- [Threat model and memory lifecycle](security.md)
+- [Compatibility and test/acceptance plan](verification.md)
+- [Implementation roadmap and task criteria](roadmap.md)
+- [Checks for this documentation checkpoint](documentation-checks.md)
+
+The document version **v0.3**, wire version **1**, profile
+`D2FA-SPAKE2-BSSL1`, Desktop storage version **1** and Watch storage version
+**2** are independent. Wire compatibility requires no Desktop vault migration.
+
+The copied contract contains historical statements that no implementation had
+been tested when it was written. They remain unchanged as source material;
+[the dated baseline](baseline.md) records later implementation and evidence.
+Historical Watch E1/E2 proposals and draft PRs #58/#60 do not override v0.3.
+Code and passing CI do not establish readiness for real secrets.

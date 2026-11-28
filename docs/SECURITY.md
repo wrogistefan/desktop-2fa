@@ -1,5 +1,10 @@
 # Security Model
 
+The planned [local device-to-device transfer](transfer/README.md) has a separate
+[threat model](transfer/security.md) and acceptance gates. It requires no Internet,
+cloud or relay, and is not implemented in 0.11.0. It does not change the existing
+vault protection or permit real-secret reception based on host CI alone.
+
 This document summarizes the security properties and limitations of the
 currently implemented Desktop-2FA application. It is not an independent audit,
 certification, or guarantee that every deployment is secure.
