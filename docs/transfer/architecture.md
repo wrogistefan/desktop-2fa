@@ -1,7 +1,8 @@
 # Desktop transfer architecture
 
-Design with [protocol/source foundations implemented](protocol-v1.md); other
-modules and the end-user flow are pending. Follow v0.3, especially
+Design with [protocol/source foundations](protocol-v1.md), a [LAN/session owner](lifecycle.md)
+and an [experimental Textual flow](textual.md) implemented. Binary distribution
+and paired acceptance remain pending. Follow v0.3, especially
 Sections 2–9, without substituting Python ssl or another SPAKE2 implementation.
 
 ## Boundaries

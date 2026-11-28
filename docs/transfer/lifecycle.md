@@ -56,7 +56,8 @@ PAKE/TLS and a synthetic OFFER/RESULT, and abrupt loss followed by new-TCP RESUM
 fresh TLS and STATUS/RESULT with exactly one code prompt. They do not prove Watch
 consent, storage durability, real-device timing or readiness for real secrets.
 
-Textual source selection, masked code/status screens, temporary memory-only
-sources and five-minute input idle cleanup remain T06. Compiler-free binaries
+The [experimental Textual configurator](textual.md) supplies source selection,
+masked code/status screens, temporary memory-only sources and input-idle cleanup.
+Compiler-free binaries
 and physical/paired adversarial acceptance remain T07. These foundations alone
 do not complete the aggregate T05 or transfer acceptance gates.

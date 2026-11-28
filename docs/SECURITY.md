@@ -323,15 +323,18 @@ IPv4 networking, discovery/manual mode, full initial/RESUME authentication and
 conversation ownership. Late resources returned during cancellation are registered
 before joined cleanup; local end/lock closes sockets and starts advertisement
 withdrawal independently of native worker completion. Original/review deadlines
-survive setup and OFFLINE. This layer does not activate a user flow, enforce the
-future Textual input-idle lifecycle or resolve shared-core/JNI acceptance gaps.
+survive setup and OFFLINE. The [Textual configurator](transfer/textual.md) adds
+explicit source/interface selection and input-idle cleanup; shared-core/JNI
+acceptance gaps remain unresolved. It loads only the installation's private
+native path on explicit start, never a development/PATH/environment fallback.
 
 The [serialized conversation](transfer/conversation.md) applies session effects
 through bounded queues and a single event owner. Heartbeat ticks and complete
 frame deadlines are distinct. Lock closes output before joining work; transport
 loss retains credentials only after successful native disconnect, and fatal
 classification survives concurrent shutdown. The outer LAN owner composes this
-actor; Textual lifecycle remains required. Network traffic does not renew user inactivity.
+actor; the Textual configurator supplies app ownership and input-idle cleanup.
+Network traffic does not renew user inactivity.
 
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
@@ -341,4 +344,5 @@ OS IPv4 candidates without choosing a default or inferring LAN trust from IP
 ranges. Its opt-in mDNS advertisement uses one explicit interface and public
 session metadata only; discovery does not authenticate a peer. Cancellation
 joins advertisement cleanup, with bounded goodbye and emergency socket closure.
-The LAN session owner composes these foundations; Textual integration remains pending.
+The LAN owner and experimental Textual configurator compose these foundations;
+paired acceptance and compiler-free distribution remain pending.

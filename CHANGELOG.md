@@ -8,13 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Experimental Textual Watch configurator with stable multi-selection, eligibility
+  reasons, escaped name previews, temporary memory-only accounts, explicit LAN/
+  manual mode, masked post-PAKE code and receipt/uncertainty controls. Lock/quit
+  and five-minute input inactivity clear temporary sources, including without a
+  vault. Transfer remains unavailable without its private installed native
+  component; compiler-free packaging and paired Watch acceptance remain pending.
 - Explicit LAN transfer owner composing listener, optional discovery, initial
   authentication, serialized conversation and bound incoming RESUME. Cancellation
   registers late resources before cleanup; local lock withdraws discovery without
-  waiting for native workers. Textual activation and packaging remain pending.
+  waiting for native workers. Packaging and paired acceptance remain pending.
 - Serialized authenticated transfer conversation connecting session policy to
   bounded frame I/O, local controls, heartbeat and receipt outcomes. Textual
-  lifecycle remains pending.
+  input-idle lifecycle is enforced by the configurator.
 - Incoming RESUME authentication with exact participant binding, explicit native
   ownership transfer and fresh full TLS without another PAKE. Session attempt/
   lifetime and HELLO/STATUS/retry orchestration remain controller responsibilities.

@@ -142,6 +142,23 @@ jobs:
           cp native/legal/WATCH-LICENSE build/native-artifact/WATCH-LICENSE
           cp build/boringssl-source/LICENSE build/native-artifact/BORINGSSL-LICENSE
           cp native/source-manifest.json build/native-artifact/
+      - name: Exercise Textual with the production core in a separate UI environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv build/textual-env
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            task_ui_python=build/textual-env/Scripts/python.exe
+            task_library=build/native/Release/d2fa_transfer.dll
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            task_ui_python=build/textual-env/bin/python
+            task_library=build/native/libd2fa_transfer.dylib
+          else
+            task_ui_python=build/textual-env/bin/python
+            task_library=build/native/libd2fa_transfer.so
+          fi
+          "$task_ui_python" -m pip install '.[transfer]'
+          "$task_ui_python" native/tools/check_textual.py --library "$task_library" --count 5
       - name: Retain non-test developer binary and notices
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

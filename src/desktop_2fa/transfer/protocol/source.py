@@ -72,23 +72,35 @@ def _fresh_id(seen: set[str]) -> str:
     raise IdentifierError()
 
 
-def build_offer(entries: Sequence[TotpEntry]) -> Offer:
+def _record(entry: TotpEntry) -> dict[str, object]:
+    return {
+        "item_id": "0" * 32,
+        "kind": "totp",
+        "issuer": entry.issuer,
+        "account": entry.account_name,
+        "secret": _source_secret(entry.secret),
+        "algorithm": entry.algorithm,
+        "digits": entry.digits,
+        "period": entry.period,
+    }
+
+
+def entry_issue(entry: TotpEntry) -> ErrorCode | None:
+    """Report outgoing eligibility without allocating IDs or changing the source."""
+    try:
+        parse_account(_record(entry))
+    except ProtocolError as error:
+        return error.code
+    return None
+
+
+def _records(entries: Sequence[TotpEntry]) -> list[dict[str, object]]:
     if not 1 <= len(entries) <= MAX_ACCOUNTS:
         reject(ErrorCode.LIMIT_EXCEEDED)
     records: list[dict[str, object]] = []
     bad: list[tuple[int, ErrorCode]] = []
     for position, entry in enumerate(entries):
-        secret = _source_secret(entry.secret)
-        record: dict[str, object] = {
-            "item_id": "0" * 32,
-            "kind": "totp",
-            "issuer": entry.issuer,
-            "account": entry.account_name,
-            "secret": secret,
-            "algorithm": entry.algorithm,
-            "digits": entry.digits,
-            "period": entry.period,
-        }
+        record = _record(entry)
         # Use the wire validator, without modifying any source entry or ID state.
         failure: ErrorCode | None = None
         try:
@@ -116,6 +128,16 @@ def build_offer(entries: Sequence[TotpEntry]) -> Offer:
         seen_names[name] = position
     if duplicates:
         raise SelectionError(ErrorCode.DUPLICATE_IN_BATCH, tuple(sorted(duplicates)))
+    return records
+
+
+def validate_entries(entries: Sequence[TotpEntry]) -> None:
+    """Check a proposed batch without generating identifiers or serializing it."""
+    _records(entries)
+
+
+def build_offer(entries: Sequence[TotpEntry]) -> Offer:
+    records = _records(entries)
     generated: set[str] = set()
     for record in records:
         record["item_id"] = _fresh_id(generated)
