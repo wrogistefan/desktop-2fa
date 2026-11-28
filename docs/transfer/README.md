@@ -1,9 +1,10 @@
 # Selected-account transfer to Watch
 
-Status: experimental transfer foundations, 2026-11-28. Desktop has an opt-in
-UI-independent LAN/session owner, but no end-user transfer flow or transfer CLI.
-Textual integration, binary packaging and paired acceptance remain pending;
-no real-secret acceptance is claimed.
+Status: experimental transfer integration, 2026-11-28. Desktop has an opt-in
+Textual configurator backed by the UI-independent LAN/session owner; there is no
+transfer CLI. The configurator fails closed without the private installed native
+component. Binary packaging and paired acceptance remain pending; no real-secret
+acceptance is claimed. See [Textual behavior and limits](textual.md).
 
 The product direction is one-way addition of selected TOTP accounts through the
 existing Textual interface. Desktop accounts stay intact. No synchronization,

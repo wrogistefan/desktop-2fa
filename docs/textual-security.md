@@ -50,6 +50,53 @@ presentation layer, not a new trust boundary against a compromised host.
   cannot restore codes after a lock, filter/selection change or new generation.
   If a slow clipboard operation crosses expiry it asks the user to copy again.
 
+## Experimental selected-account transfer
+
+The Watch configurator uses copied unlocked-vault rows or an app-owned temporary
+list, never a vault password/path. Temporary provisioning accepts manual TOTP
+parameters or a masked URI, uses strict outgoing eligibility and rejects duplicate
+names/decoded keys. It neither creates a vault nor saves/autosaves a temporary
+source. Filtered table selections retain their original row identity; source
+edits are disabled while an immutable OFFER belongs to a session. Existing
+unsupported vault rows remain unchanged and are shown as ineligible.
+
+Local name/interface previews use literal rendering and visible escapes for
+Unicode control/formatting characters, including allowed directional isolates.
+Literal backslashes are escaped too, so a literal escape sequence cannot pose as
+an escaped mark. Long ineligible legacy names have an explicitly truncated
+preview; no wire name is truncated or repaired. Wire Cc/U+202D/U+202E rejection
+is unchanged. No secret or generated TOTP is displayed to confirm a transfer.
+
+No network starts at ordinary startup or source entry. Explicit start requires
+selection validation, a user-selected OS IPv4 and the private installed native
+component. Optional providers are lazy, and missing components fail with static
+messages while ordinary vault/TOTP operation stays available. There is no
+PATH/environment/development-binary search, runtime build/download or alternative
+cryptography. Packaging/platform and shared-core acceptance are separate gates.
+
+The UI does not parse wire messages or implement TLS. Code input is masked and
+enabled only by the controller's post-PAKE_A callback. Only grouping spaces are
+removed; eight ASCII digits and leading zeros are preserved. Secret fields clear
+on submission/end/lock, including an unconsumed mutable code result. Prompt,
+status and worker callbacks are scoped to screen/session/generation identities;
+late callbacks cannot restore a locked or superseded view. Native loading and
+crypto run in joined workers. Cleanup owners remain retained after a screen is
+closed, and another transfer is refused until old cleanup finishes.
+
+Network/progress events do not renew app input inactivity or set app-wide busy.
+Exactly five minutes without input clears a temporary source even at the root
+screen with no vault; network traffic cannot bypass that guard. Local lock closes
+output and clears source/widgets without waiting for native work; app quit and
+external/fatal shutdown also join cleanup. A blocked native call cannot be killed
+by Python. Existing file writes still finish under the original busy policy.
+
+Only controller-validated receipts produce saved counts. Review is not proof of
+saving, CANCEL is only a request, and UNKNOWN is not proof of no earlier save.
+The screen preserves the possibility of addition after an uncertain result and
+offers explicit identical retry/status controls in the allowed phases. These
+headless tests and preview captures do not establish Watch consent/storage,
+physical LAN behavior or readiness for real secrets.
+
 ## Residual risks
 
 An unlocked UI holds decrypted entries in Python objects. Manual/automatic locking and

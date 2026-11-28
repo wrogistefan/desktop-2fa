@@ -21,6 +21,8 @@ from textual.widgets import (
 from desktop_2fa.cli.errors import describe_error
 from desktop_2fa.totp.generator import generate
 from desktop_2fa.ui_textual.forms import OperationForm
+from desktop_2fa.ui_textual.transfer_screen import TransferScreen
+from desktop_2fa.ui_textual.transfer_source import Source
 from desktop_2fa.utils.base32 import InvalidSecret
 from desktop_2fa.vault import Vault
 from desktop_2fa.vault.models import TotpEntry
@@ -44,6 +46,7 @@ class D2FAApp(App[object]):
         Binding("ctrl+l", "lock", "Lock", priority=True),
         Binding("ctrl+n", "add", "Add account"),
         Binding("ctrl+b", "backup", "Backup"),
+        Binding("ctrl+t", "transfer", "Watch transfer"),
         Binding("ctrl+q", "quit", "Quit", priority=True),
     ]
 
@@ -69,6 +72,9 @@ class D2FAApp(App[object]):
         self._last_activity = time.monotonic()
         self._displayed_code: DisplayedCode | None = None
         self._visible_indices: list[int] = []
+        self._temporary_transfer: Source | None = None
+        self._transfer_screen: TransferScreen | None = None
+        self._transfer_notice = ""
         # Optional CLI authentication finishes before the UI event loop starts.
         # The password is never stored in the app.
         if password is not None:
@@ -161,6 +167,8 @@ class D2FAApp(App[object]):
                     yield Button("Export", id="export")
                     yield Button("Backup", id="backup")
                     yield Button("Password", id="change-password")
+                with Horizontal(classes="toolbar"):
+                    yield Button("Watch transfer", id="watch-transfer")
             yield Label(
                 "Encrypted on disk / Offline / Auto-lock: 5 min / Ctrl+L to lock",
                 id="privacy",
@@ -190,16 +198,61 @@ class D2FAApp(App[object]):
         await super().on_event(event)
 
     async def _check_inactivity(self, now: float | None = None) -> None:
-        if not self.screen_stack or not self.main_screen.query("#workspace"):
+        if (
+            not self.is_running
+            or not self.screen_stack
+            or not self.main_screen.query("#workspace")
+        ):
             return
-        if self.busy or (self.vault is None and len(self.screen_stack) == 1):
+        if self.busy or (
+            self.vault is None
+            and self._temporary_transfer is None
+            and len(self.screen_stack) == 1
+        ):
             return
         now = time.monotonic() if now is None else now
         if now >= self._last_activity + self.AUTO_LOCK_SECONDS:
+            had_temporary = self._temporary_transfer is not None
             await self.action_lock()
+            if not self.screen_stack or not self.main_screen.query("#message"):
+                return
             self.main_screen.query_one("#message", Label).update(
                 "Vault locked after 5 minutes of inactivity."
+                + (" Temporary transfer data cleared." if had_temporary else "")
+                + (f" {self._transfer_notice}" if self._transfer_notice else "")
             )
+
+    def temporary_transfer_source(self) -> Source:
+        if self._temporary_transfer is None:
+            self._temporary_transfer = Source()
+            self._last_activity = time.monotonic()
+            self._update_controls()
+        return self._temporary_transfer
+
+    async def action_transfer(self) -> None:
+        if self.busy or not self.screen_stack or len(self.screen_stack) > 1:
+            return
+        if (
+            self._transfer_screen is not None
+            and not self._transfer_screen.cleanup_finished
+        ):
+            self.main_screen.query_one("#message", Label).update(
+                "Previous transfer cleanup is still running."
+            )
+            return
+        self._last_activity = time.monotonic()
+        self._displayed_code = None
+        self._clear_code()
+        self._transfer_screen = TransferScreen(self)
+        await self.push_screen(self._transfer_screen)
+
+    def _clear_transfer(self) -> None:
+        if self._transfer_screen is not None:
+            self._transfer_notice = self._transfer_screen.outcome_notice
+            self._transfer_screen.clear_secrets()
+        if self._temporary_transfer is not None:
+            self._temporary_transfer.clear()
+            self._temporary_transfer = None
 
     def _update_controls(self) -> None:
         if not self.screen_stack or not self.main_screen.query("#add"):
@@ -210,10 +263,12 @@ class D2FAApp(App[object]):
             "export",
             "backup",
             "change-password",
-            "lock",
             "search",
         ):
             self.main_screen.query_one(f"#{identifier}").disabled = not unlocked
+        self.main_screen.query_one("#lock").disabled = not (
+            unlocked or self._temporary_transfer is not None
+        )
         for identifier in ("rename", "remove", "generate", "copy", "copy-only"):
             self.main_screen.query_one(f"#{identifier}").disabled = (
                 self.selected_index is None
@@ -419,18 +474,28 @@ class D2FAApp(App[object]):
     async def action_lock(self) -> None:
         if self.busy or not self.screen_stack:
             return
+        self._clear_transfer()
+        self._displayed_code = None
+        self.vault = None
+        self.error = None
+        self._clear_code()
         while len(self.screen_stack) > 1:
             if isinstance(self.screen, OperationForm):
                 self.screen.clear_secrets()
             await self.pop_screen()
-        self._displayed_code = None
-        self.vault = None
-        self.error = None
+        if (
+            not self.is_running
+            or not self.screen_stack
+            or not self.main_screen.query("#workspace")
+        ):
+            return
         self.main_screen.query_one("#search", Input).value = ""
         await self._refresh_accounts()
-        self.main_screen.query_one("#message", Label).update(
-            "Vault locked. Unlock to view accounts."
-        )
+        if self.screen_stack and self.main_screen.query("#message"):
+            self.main_screen.query_one("#message", Label).update(
+                "Vault locked. Unlock to view accounts."
+                + (f" {self._transfer_notice}" if self._transfer_notice else "")
+            )
 
     async def open_form(self, operation: str) -> None:
         if self.busy or not self.screen_stack or len(self.screen_stack) > 1:
@@ -448,17 +513,32 @@ class D2FAApp(App[object]):
     async def action_quit(self) -> None:
         # Do not abandon a write between its publication and UI completion.
         if not self.busy:
+            self._clear_transfer()
             if isinstance(self.screen, OperationForm):
                 self.screen.clear_secrets()
             self._displayed_code = None
             self.vault = None
-            self.exit()
+            if self._transfer_screen is not None:
+                await self._transfer_screen.join()
+            self.exit(message=self._transfer_notice or None)
+
+    async def on_unmount(self) -> None:
+        # App shutdown also covers fatal exit / external exit. Screen teardown
+        # closes output immediately; joining here does not delay a local lock.
+        self._clear_transfer()
+        self.vault = None
+        self._displayed_code = None
+        if self._transfer_screen is not None:
+            await self._transfer_screen.join()
 
     def _fatal_error(self) -> None:
         # Textual's default traceback includes local variables, which may hold
         # passwords, provisioning input or decrypted entries. Keep that output
         # behind the same sanitized boundary as CLI failures. run_test still
         # re-raises the stored exception for synthetic regression tests.
+        self._clear_transfer()
+        self.vault = None
+        self._displayed_code = None
         self.exit(
             return_code=1,
             message="Unexpected UI error. Restart the interface and unlock the vault again.",
@@ -468,7 +548,9 @@ class D2FAApp(App[object]):
         if not self.screen_stack or not self.main_screen.query("#workspace"):
             return
         identifier = event.button.id
-        if identifier == "lock":
+        if identifier == "watch-transfer":
+            await self.action_transfer()
+        elif identifier == "lock":
             await self.action_lock()
         elif identifier in {"generate", "copy", "copy-only"}:
             index = self.selected_index

@@ -1,0 +1,14 @@
+{
+  "captures": [
+    "10-transfer-selection.svg",
+    "11-transfer-temporary.svg"
+  ],
+  "synthetic_only": true,
+  "networking": "NOT RUN: interface enumeration stubbed; native load forbidden",
+  "vault_io": "NOT RUN: vault load/save forbidden",
+  "limitations": [
+    "Headless Textual preview/input only",
+    "No Watch consent/storage, native or physical peer evidence",
+    "No compiler-free distribution or real-secret readiness claim"
+  ]
+}

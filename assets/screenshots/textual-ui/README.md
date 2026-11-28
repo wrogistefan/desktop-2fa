@@ -40,3 +40,19 @@ terminal's no-color preference. The tool rewrites only its named capture outputs
 Headless tests and captures do not prove native clipboard behavior, native TTY
 rendering or macOS/Linux behavior. See the [UI guide](../../../docs/user_manual.md#textual-terminal-ui)
 and [threat analysis](../../../docs/textual-security.md).
+
+## Experimental transfer preview checkpoint
+
+[10-transfer-selection.svg](10-transfer-selection.svg) shows actual Textual row
+selection, outgoing eligibility and escaped-name preview.
+[11-transfer-temporary.svg](11-transfer-temporary.svg) shows masked temporary
+provisioning input. These are separate unreleased captures; the original nine
+captures/report above are preserved. [transfer-report.json](transfer-report.json)
+records their limits. No Watch peer, native library, network or vault I/O is used;
+these images do not demonstrate successful transmission or consent/storage.
+Local browser renders are also available as [selection PNG](10-transfer-selection.png)
+and [temporary-input PNG](11-transfer-temporary.png).
+
+```powershell
+.venv/Scripts/python.exe -m scripts.capture_transfer --output assets/screenshots/textual-ui
+```

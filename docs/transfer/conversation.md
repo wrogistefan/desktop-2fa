@@ -61,7 +61,7 @@ loopback gate composes initial PAKE/TLS, this model/actor/stream, HELLO/READY, a
 network startup. It does not exercise Watch UI/consent/storage or real accounts.
 
 The [outer LAN owner](lifecycle.md) composes listener/discovery/manual mode and
-the coordinated initial/RESUME/termination lifecycle. Textual sources and five-minute input idle
-cleanup remain T06; packaging, shared-core/JNI corrections and physical/adversarial
+the coordinated initial/RESUME/termination lifecycle. The [Textual configurator](textual.md)
+supplies source and input-idle ownership; packaging, shared-core/JNI corrections and physical/adversarial
 paired evidence remain open. The existing close-notify problem is not resolved
 or covered by the controlled abrupt-loss tests.

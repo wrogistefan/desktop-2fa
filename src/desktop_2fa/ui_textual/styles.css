@@ -26,7 +26,7 @@ Button { min-width: 10; margin-right: 1; background: #21262d; border: tall #3036
 Button.-primary { background: #1f6feb; border: tall #388bfd; }
 Button.-error { background: #45242a; border: tall #8b3036; }
 Button:focus { text-style: bold; border: tall #58a6ff; }
-#tools { height: 7; margin-top: 1; }
+#tools { height: 10; margin-top: 1; }
 .toolbar { height: 3; }
 #privacy { color: #8b949e; height: 1; margin-top: 1; }
 OperationForm { align: center middle; background: #000000 65%; }
@@ -37,3 +37,11 @@ OperationForm { align: center middle; background: #000000 65%; }
 #dialog Checkbox { height: auto; margin-bottom: 1; }
 #form-error { color: #ffa657; }
 .dialog-actions { height: 3; margin-top: 1; }
+TransferScreen { align: center middle; background: #000000 65%; }
+#transfer-dialog { width: 100; max-width: 98%; height: 95%; border: round #388bfd; background: #10161f; padding: 1 2; }
+#transfer-dialog Label { width: 100%; height: auto; }
+#transfer-title { color: #58a6ff; text-style: bold; }
+#transfer-rows { height: 12; }
+#transfer-editor { height: auto; }
+#transfer-error { color: #ffa657; }
+#transfer-preview { color: #7ee787; }
