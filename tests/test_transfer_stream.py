@@ -405,28 +405,33 @@ def test_second_writer_does_not_replace_pending_buffer() -> None:
     asyncio.run(run())
 
 
-def test_slow_fragments_do_not_renew_complete_frame_deadline() -> None:
+def test_slow_fragments_do_not_renew_complete_frame_deadline(monkeypatch) -> None:
     async def run() -> None:
         stream, native, connection, deadline = setup()
-        deadline = asyncio.get_running_loop().time() + 0.03
+        clock = asyncio.get_running_loop().time()
+        elapsed = [0.0]
+        deadline = clock + 60
+        # Advance only the stream's validation clock, not asyncio's scheduler.
+        # Six individually timely fragments exhaust the original frame budget.
+        monkeypatch.setattr(
+            stream, "_loop", SimpleNamespace(time=lambda: clock + elapsed[0])
+        )
+        receive = connection.receive
 
-        async def fragments() -> None:
-            for value in frame(HELLO):
-                if connection.closed:
-                    return
-                connection.incoming.put_nowait(bytes([value]))
-                await asyncio.sleep(0.005)
+        async def fragment(*, deadline: float) -> bytes:
+            value = await receive(deadline=deadline)
+            elapsed[0] += 10
+            return value
 
-        producer = asyncio.create_task(fragments())
-        try:
-            with pytest.raises(StreamError) as error:
-                await stream.read_frame(deadline=deadline)
-            assert error.value.reason == Failure.TRANSPORT
-            assert connection.closed
-            assert all(value == deadline for value in connection.deadlines)
-        finally:
-            producer.cancel()
-            await asyncio.gather(producer, return_exceptions=True)
+        monkeypatch.setattr(connection, "receive", fragment)
+        for value in frame(HELLO):
+            connection.incoming.put_nowait(bytes([value]))
+        with pytest.raises(StreamError) as error:
+            await stream.read_frame(deadline=deadline)
+        assert error.value.reason == Failure.TRANSPORT
+        assert connection.closed
+        assert len(connection.deadlines) == 6
+        assert all(value == deadline for value in connection.deadlines)
 
     asyncio.run(run())
 

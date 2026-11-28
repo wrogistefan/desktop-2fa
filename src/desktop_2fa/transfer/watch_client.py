@@ -229,7 +229,7 @@ class Conversation:
                     timeout=max(0, deadline - self._loop.time()),
                     return_when=asyncio.FIRST_COMPLETED,
                 )
-                if stopped in done or self.session.phase == Phase.ENDED:
+                if stopped in done or self._stopped.is_set():
                     break
                 # Local controls precede queued network callbacks at a boundary.
                 for task in (control, reading, writing):
