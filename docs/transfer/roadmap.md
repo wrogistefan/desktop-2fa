@@ -3,8 +3,12 @@
 Status: T00 merged in PR #96 (`4b9f34b`); T01 merged in PR #97 (`998d928`);
 T02 merged in PR #98 (`c2c01b7`); T04 merged in PR #100 (`e50d225`).
 T03 has the CFFI foundation in PR #99 (`3b6c369`), with shared-core acceptance
-gates still open. T05 has raw TCP in PR #101 (`599fa88`) and the separate
-[discovery foundation](discovery.md); native/session orchestration is pending.
+gates still open. T05 has raw TCP in PR #101 (`599fa88`), discovery in PR #102
+(`83e6c9b`), initial authentication in PR #103 (`1d72fb0`), application streaming
+in PR #104 (`c240b64`) and incoming RESUME in PR #105 (`e340fbb`). Serialized
+conversation is reviewed in PR #106; the [LAN session owner](lifecycle.md)
+composes these layers in the following checkpoint. Neither checkpoint activates
+an end-user flow or completes shared-core/paired acceptance.
 T06/T07 and the parent remain open. No
 release/publication or repository-setting change is included. Tasks below are
 small review units; split further when a change cannot be reviewed independently.

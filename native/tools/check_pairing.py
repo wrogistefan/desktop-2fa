@@ -43,6 +43,52 @@ async def watch_tls(alice, reader, writer) -> None:
         )
 
 
+async def watch_pairing(alice, reader, writer, *, sid, wid, callback=None) -> None:
+    async def send(kind: str, **values: object) -> None:
+        payload = encode_message(
+            {"v": 1, "type": kind, **values}, sender="watch", preflight=True
+        )
+        # Fragment the prefix deliberately, without renewing deadlines.
+        packet = frame(payload, limit=2048)
+        for chunk in (packet[:1], packet[1:3], packet[3:]):
+            writer.write(chunk)
+            await writer.drain()
+
+    async def receive():
+        length = int.from_bytes(await reader.readexactly(4), "big")
+        require(1 <= length <= 2048)
+        return parse_preflight(await reader.readexactly(length), sender="desktop")
+
+    await send("START", profile=PROFILE, expected_sid=sid, wid=wid)
+    challenge = await receive()
+    require(challenge.kind == "CHALLENGE" and challenge.data()["sid"] == sid)
+    await asyncio.to_thread(
+        alice.create, 0, bytes.fromhex(sid), bytes.fromhex(wid), b"00123456"
+    )
+    message = await asyncio.to_thread(alice.array, 2, "message", 32)
+    require(message is not None)
+    await send(
+        "PAKE_A",
+        sid=sid,
+        wid=wid,
+        message=base64.b64encode(message).decode("ascii"),
+    )
+    second = await receive()
+    require(second.kind == "PAKE_B")
+    require(
+        await asyncio.to_thread(
+            alice.integer,
+            3,
+            "finish",
+            base64.b64decode(second.data()["message"]),
+        )
+        == 1
+    )
+    await watch_tls(alice, reader, writer)
+    if callback is not None:
+        await callback(alice, reader, writer)
+
+
 async def exchange(
     library: NativeLibrary, desktop_callback=None, watch_callback=None, expires_at=None
 ) -> None:
@@ -59,53 +105,9 @@ async def exchange(
             )
 
             async def watch() -> None:
-                async def send(kind: str, **values: object) -> None:
-                    payload = encode_message(
-                        {"v": 1, "type": kind, **values}, sender="watch", preflight=True
-                    )
-                    # Fragment the prefix deliberately, without renewing deadlines.
-                    packet = frame(payload, limit=2048)
-                    for chunk in (packet[:1], packet[1:3], packet[3:]):
-                        writer.write(chunk)
-                        await writer.drain()
-
-                async def receive():
-                    length = int.from_bytes(await reader.readexactly(4), "big")
-                    require(1 <= length <= 2048)
-                    return parse_preflight(
-                        await reader.readexactly(length), sender="desktop"
-                    )
-
-                await send("START", profile=PROFILE, expected_sid=sid, wid=wid)
-                challenge = await receive()
-                require(
-                    challenge.kind == "CHALLENGE" and challenge.data()["sid"] == sid
+                await watch_pairing(
+                    alice, reader, writer, sid=sid, wid=wid, callback=watch_callback
                 )
-                await asyncio.to_thread(
-                    alice.create, 0, bytes.fromhex(sid), bytes.fromhex(wid), b"00123456"
-                )
-                message = await asyncio.to_thread(alice.array, 2, "message", 32)
-                require(message is not None)
-                await send(
-                    "PAKE_A",
-                    sid=sid,
-                    wid=wid,
-                    message=base64.b64encode(message).decode("ascii"),
-                )
-                second = await receive()
-                require(second.kind == "PAKE_B")
-                require(
-                    await asyncio.to_thread(
-                        alice.integer,
-                        3,
-                        "finish",
-                        base64.b64decode(second.data()["message"]),
-                    )
-                    == 1
-                )
-                await watch_tls(alice, reader, writer)
-                if watch_callback is not None:
-                    await watch_callback(alice, reader, writer)
 
             async def desktop() -> None:
                 async def code(prompt):
