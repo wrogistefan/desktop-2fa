@@ -178,24 +178,55 @@ def test_tls_failure_closes_transferred_credential_without_restarting_pake(
     asyncio.run(run())
 
 
-def test_concurrent_candidates_cannot_share_one_retained_context() -> None:
+def test_concurrent_candidates_cannot_share_one_retained_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     async def run() -> None:
         previous, channel, first, expiry = setup()
         second = Connection()
         second.frames = [incoming("RESUME", profile=PROFILE, sid=SID, wid=WID)]
-        results = await asyncio.gather(
-            authenticate_resume(
-                first, previous=previous, expires_at=expiry, accept=lambda: True
+        waiting = 0
+        both_waiting, release = asyncio.Event(), asyncio.Event()
+        accepts = []
+
+        def accept() -> bool:
+            accepts.append(True)
+            return True
+
+        def delayed(original):
+            async def read(**kwargs):
+                nonlocal waiting
+                waiting += 1
+                if waiting == 2:
+                    both_waiting.set()
+                await release.wait()
+                return await original(**kwargs)
+
+            return read
+
+        monkeypatch.setattr(first, "read_preflight", delayed(first.read_preflight))
+        monkeypatch.setattr(second, "read_preflight", delayed(second.read_preflight))
+        tasks = [
+            asyncio.create_task(
+                authenticate_resume(
+                    first, previous=previous, expires_at=expiry, accept=accept
+                )
             ),
-            authenticate_resume(
-                second, previous=previous, expires_at=expiry, accept=lambda: True
+            asyncio.create_task(
+                authenticate_resume(
+                    second, previous=previous, expires_at=expiry, accept=accept
+                )
             ),
-            return_exceptions=True,
-        )
+        ]
+        async with asyncio.timeout(2):
+            await both_waiting.wait()
+        release.set()
+        results = await asyncio.gather(*tasks, return_exceptions=True)
         owners = [value for value in results if isinstance(value, Authenticated)]
         assert len(owners) == 1
         assert sum(isinstance(value, PairingError) for value in results) == 1
         assert channel.events.count("start") == 1 and previous.channel is None
+        assert len(accepts) == 1
         await owners[0].aclose()
 
     asyncio.run(run())

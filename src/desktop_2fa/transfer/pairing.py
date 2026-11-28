@@ -287,6 +287,8 @@ async def authenticate_resume(
         ):
             raise PairingError()
         deadline = min(expires_at, loop.time() + 15)
+        if previous.channel is None or not _deadline(deadline, loop):
+            raise PairingError()
         if (
             accept() is not True
             or previous.channel is None
