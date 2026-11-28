@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Experimental authenticated native frame stream with bounded read/write
+  backpressure, exact payload preservation and stable pending-write retries.
+  Session/controller ownership, RESUME and Textual integration remain pending.
 - Initial incoming transfer authentication owner with bound START/PAKE ordering,
   post-PAKE_A code prompt, absolute budgets and sequential native workers through
   full TLS; no account frames, automatic retry or Textual activation.
@@ -16,16 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Native orchestration, Textual integration and paired acceptance remain open.
 - Opt-in IPv4 TCP transfer foundation with one reserved participant, bounded
   preflight/raw I/O, absolute deadlines, lossless handoff and cancellation cleanup.
-  Discovery, native pumping and the transfer UI remain pending; T05 stays open.
+  This foundation alone does not enable end-user transfer; T05 stays open.
 - Pure transfer-session event/effect policy with monotonic deadlines, stale
   callback identities, matching receipt outcomes, STATUS before identical retry
   and cancellation uncertainty. No networking, UI or vault writes are enabled.
 - Experimental opt-in CFFI Desktop owner with authenticated-I/O state gates,
   bounded native buffers, stable pending-write retries and synthetic host checks.
-  No listener/UI, binary distribution or completed T03 acceptance is claimed.
+  End-user UI, binary distribution and completed T03 acceptance remain pending.
 - Pinned unchanged shared Watch transfer native sources with SHA-256 provenance,
   clean-source and exact C ABI/export guards, license notices and separate host
-  build/sanitizer CI. No Desktop runtime loading or end-user binary packaging.
+  build/sanitizer CI. This source/build boundary adds no end-user binary package.
 - Experimental UI-independent transfer v1 codecs, bounded framing and immutable
   selected-account OFFER preparation, with pinned synthetic Watch vectors.
   No listener, transfer UI/CLI or vault format change is enabled.

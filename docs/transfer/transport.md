@@ -58,7 +58,10 @@ authentication check. Only the shared native owner may produce/consume TLS
 chunks. The future controller must gate all application I/O on the native full
 TLS/profile result, stream larger application frames through bounded chunks,
 drain output, preserve pending native-write buffers and honor T04 identities.
-Raw transport availability is never permission to send plaintext accounts.
+The [initial authentication owner](pairing.md) and [application stream](stream.md)
+provide these native/socket primitives; their session/controller integration
+remains required. Raw transport availability is never permission to send
+plaintext accounts.
 
 ## Cleanup and remaining integration
 
@@ -73,8 +76,8 @@ own outer tasks; this layer cannot own native workers/UI callbacks.
 The separate [initial authentication owner](pairing.md) provides bound initial
 START/CHALLENGE/PAKE ordering, post-PAKE_A code submission and sequential native
 workers through full TLS, with 5s startup, 180s entry and 15s PAKE/TLS budgets.
-T05 still needs controller ownership of discovery/manual mode, application
-native/socket pumping, authenticated session effects, retained-credential RESUME
+T05 still needs controller ownership of discovery/manual mode and the application
+stream, authenticated session effects, retained-credential RESUME
 and complete teardown. It must enforce T04 complete-frame/write deadlines
 inside I/O. Do not substitute generic per-read timeouts or renew them per byte.
 The current raw primitives do not choose those policy durations themselves.

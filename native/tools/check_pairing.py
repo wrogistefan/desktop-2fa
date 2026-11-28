@@ -22,7 +22,9 @@ from desktop_2fa.transfer.protocol.messages import (  # noqa: E402
 from desktop_2fa.transfer.transport import Listener  # noqa: E402
 
 
-async def exchange(library: NativeLibrary) -> None:
+async def exchange(
+    library: NativeLibrary, desktop_callback=None, watch_callback=None
+) -> None:
     sid, wid = "1" * 32, "2" * 32
     alice = Alice(library)
     reader = writer = None
@@ -90,6 +92,8 @@ async def exchange(library: NativeLibrary) -> None:
                         writer.write(data)
                         await writer.drain()
                     if done:
+                        if watch_callback is not None:
+                            await watch_callback(alice, reader, writer)
                         return
                     data = await reader.read(16384)
                     require(data)
@@ -112,7 +116,11 @@ async def exchange(library: NativeLibrary) -> None:
                 )
                 # No app data is emitted by authenticate(). Native I/O is open
                 # only now; the shared adapter's separate gate tests markers.
-                await owner.aclose()
+                try:
+                    if desktop_callback is not None:
+                        await desktop_callback(owner)
+                finally:
+                    await owner.aclose()
 
             tasks = [asyncio.create_task(watch()), asyncio.create_task(desktop())]
             try:
