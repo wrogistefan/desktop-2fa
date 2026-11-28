@@ -109,6 +109,11 @@ session. Transfer network activity must not set app `busy` for the session:
 transfer lock bypass. Heartbeats/progress are not user input. Preserve existing
 five-minute policy; Lock/quit closes the listener/advertisement, clears widgets
 and ends the credential. A local source edit requires ending the frozen transfer.
+The current root-screen guard also skips inactivity when `vault is None`.
+T06 must replace that guard with explicit sensitive-session ownership: a
+temporary list/code/transfer counts even without an unlocked vault or modal.
+Start its idle clock on explicit entry, clear the temporary source on idle Lock
+and test root-screen operation without a vault, including the exact deadline.
 
 UI outcomes must distinguish confirmed not saved (e.g. matching CANCELLED for
 an initial pending offer), saved (matching RESULT), and unknown. A disconnect,

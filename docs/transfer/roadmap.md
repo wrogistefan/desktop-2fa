@@ -111,8 +111,11 @@ roadmap #13 and open #27/#30/#37 for relevant existing dependencies.
 - Acceptance: explicit row identity/multi-selection/eligibility; responsive UI,
   no protocol logic in screens, no vault changes/autosave/temp persistence;
   five-minute input idle policy preserved, Lock/quit destroys transfer resources.
+  Temporary-source sessions must also expire and clear their data on the root
+  screen with no unlocked vault; update the existing no-vault inactivity guard.
 - Tests/docs: headless both-source flows, filter/selection, masking/late events,
   no packet-renewed idle lock, not-saved/saved/unknown wording, synthetic captures;
+  cover the exact idle boundary for the no-vault/root-screen temporary source;
   update manual, Textual security and changelog.
 - Existing users: existing entry points and CLI unchanged; existing vault source
   stays intact, configurator creates none, no restart recovery promise.

@@ -33,3 +33,20 @@ builds/interoperability, Watch Gradle tests/builds, real networking, device or
 paired-app acceptance. PR CI results must be reviewed separately for its exact
 head; this report does not claim those future results. No user vault was opened,
 no personal Watch was used and no release was published.
+
+## Pre-merge review follow-up
+
+Reviewed CI for PR #96 head `407eee4050b23bb50d2acb80be846d17feedbe6f`:
+[CI run 46106200577](https://github.com/wrogistefan/desktop-2fa/actions/runs/46106200577)
+passed Quality, all nine OS/Python test jobs, Package, all six CLI-minimum jobs
+and CI gate. Publication was correctly skipped for a PR. CodeQL and Kilo passed;
+Sourcery completed with two documentation findings. These are CI results for
+that head, not local full-suite execution or transfer acceptance.
+
+The current `_check_inactivity` guard in `ui_textual/app.py` confirms that the
+future temporary-source flow needs an explicit sensitive-session guard even
+without an unlocked vault on the root screen. Architecture and T06 now require
+that implementation and its exact-boundary regression; no such flow exists yet
+to repair in this documentation PR. Final follow-up-head CI/review must be
+checked on the PR before merging; record the exact result there to avoid a
+self-invalidating commit that changes merely to describe its own CI.
