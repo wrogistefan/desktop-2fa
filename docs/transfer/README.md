@@ -39,5 +39,8 @@ Code and passing CI do not establish readiness for real secrets.
 The [pure Desktop session policy](session.md) documents the implemented T04
 event/effect boundary, outcome semantics and pending orchestration obligations.
 
+The [initial authentication owner](pairing.md) covers bounded START/PAKE/native
+TLS ordering and worker cleanup, without account frames (T05, partial).
+
 The [opt-in TCP foundation](transport.md) records the partial T05 listener,
 bounded I/O, cleanup guarantees and remaining discovery/native orchestration.

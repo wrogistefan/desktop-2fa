@@ -297,6 +297,13 @@ possible OFFER write, requires matching RESULT before success, and uses STATUS
 before explicit identical retry. It does not authenticate channels or replace
 transport deadlines, native cleanup or Textual inactivity enforcement.
 
+The [initial authentication owner](transfer/pairing.md) enables its code callback
+only after bound PAKE_A, runs native operations sequentially in workers and
+returns only after full native TLS/profile authentication. Cancellation closes
+the socket immediately and joins in-flight native work before handle cleanup;
+Python cannot forcibly stop a blocked native call. This initial-attempt layer
+does not send accounts or implement RESUME/application orchestration.
+
 The [opt-in TCP foundation](transfer/transport.md) binds only an explicitly
 selected IPv4, reserves one participant and bounds preflight/native chunks and
 I/O deadlines. It is not an authentication layer; no transfer UI or startup

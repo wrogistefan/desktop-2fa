@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Initial incoming transfer authentication owner with bound START/PAKE ordering,
+  post-PAKE_A code prompt, absolute budgets and sequential native workers through
+  full TLS; no account frames, automatic retry or Textual activation.
 - Opt-in IPv4 TCP transfer foundation with one reserved participant, bounded
   preflight/raw I/O, absolute deadlines, lossless handoff and cancellation cleanup.
   Discovery, native pumping and the transfer UI remain pending; T05 stays open.
