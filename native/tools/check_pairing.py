@@ -6,13 +6,14 @@ import argparse
 import asyncio
 import base64
 import sys
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from check_adapter import Alice, require  # noqa: E402
 
 from desktop_2fa.transfer.native import NativeLibrary  # noqa: E402
-from desktop_2fa.transfer.pairing import authenticate  # noqa: E402
+from desktop_2fa.transfer.pairing import _worker, authenticate  # noqa: E402
 from desktop_2fa.transfer.protocol.codec import PROFILE  # noqa: E402
 from desktop_2fa.transfer.protocol.framing import frame  # noqa: E402
 from desktop_2fa.transfer.protocol.messages import (  # noqa: E402
@@ -22,13 +23,18 @@ from desktop_2fa.transfer.protocol.messages import (  # noqa: E402
 from desktop_2fa.transfer.transport import Listener  # noqa: E402
 
 
+async def peer_work(operation, *args):
+    """Join a synthetic peer operation before cancellation can free its handle."""
+    return await _worker(partial(operation, *args))
+
+
 async def watch_tls(alice, reader, writer) -> None:
-    require(await asyncio.to_thread(alice.integer, 4, "tls_start") == 1)
+    require(await peer_work(alice.integer, 4, "tls_start") == 1)
     while True:
-        done = await asyncio.to_thread(alice.integer, 5, "tls_step")
+        done = await peer_work(alice.integer, 5, "tls_step")
         require(done in (0, 1))
         while True:
-            data = await asyncio.to_thread(alice.array, 7, "tls_drain", 16384)
+            data = await peer_work(alice.array, 7, "tls_drain", 16384)
             require(data is not None)
             if not data:
                 break
@@ -38,9 +44,7 @@ async def watch_tls(alice, reader, writer) -> None:
             return
         data = await reader.read(16384)
         require(data)
-        require(
-            await asyncio.to_thread(alice.integer, 16, "tls_feed", data) == len(data)
-        )
+        require(await peer_work(alice.integer, 16, "tls_feed", data) == len(data))
 
 
 async def watch_pairing(alice, reader, writer, *, sid, wid, callback=None) -> None:
@@ -62,10 +66,10 @@ async def watch_pairing(alice, reader, writer, *, sid, wid, callback=None) -> No
     await send("START", profile=PROFILE, expected_sid=sid, wid=wid)
     challenge = await receive()
     require(challenge.kind == "CHALLENGE" and challenge.data()["sid"] == sid)
-    await asyncio.to_thread(
+    await peer_work(
         alice.create, 0, bytes.fromhex(sid), bytes.fromhex(wid), b"00123456"
     )
-    message = await asyncio.to_thread(alice.array, 2, "message", 32)
+    message = await peer_work(alice.array, 2, "message", 32)
     require(message is not None)
     await send(
         "PAKE_A",
@@ -76,7 +80,7 @@ async def watch_pairing(alice, reader, writer, *, sid, wid, callback=None) -> No
     second = await receive()
     require(second.kind == "PAKE_B")
     require(
-        await asyncio.to_thread(
+        await peer_work(
             alice.integer,
             3,
             "finish",
@@ -142,7 +146,7 @@ async def exchange(
                     task.cancel()
                 await asyncio.gather(*tasks, return_exceptions=True)
         finally:
-            await asyncio.to_thread(alice.close)
+            await peer_work(alice.close)
             if writer is not None:
                 writer.close()
                 await writer.wait_closed()

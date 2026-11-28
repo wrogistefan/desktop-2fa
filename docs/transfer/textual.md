@@ -57,6 +57,12 @@ erasure of widget/event/runtime copies.
 
 Headless scenarios use synthetic entries and an injected controller, not a
 cryptographic/Watch peer. Existing real-CABI lifecycle gates separately cover
-the backend. [Selection/input captures](../../assets/screenshots/textual-ui/README.md)
+the backend. A separate production-CABI loopback tool composes the actual
+Textual screen, both sources, masked code, native PAKE/full TLS and matching
+synthetic OFFER/RESULT; it injects only the trusted test-library/interface
+providers, never an authentication/controller substitute. Native CI exercises
+this in a separate UI environment without changing the hash-pinned native test
+environment. It still does not model Watch consent/storage.
+[Selection/input captures](../../assets/screenshots/textual-ui/README.md)
 also forbid native/network/vault I/O. Neither evidence proves the real Watch
 receiver, consent, storage, compiler-free installation or device timing.
