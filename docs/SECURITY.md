@@ -281,3 +281,13 @@ operations retain the existing vault revision and publication guards, including
 post-publication uncertainty. No file format, crypto parameter, networking or
 migration change is introduced. See the [UI threat analysis](textual-security.md)
 and [user guide](user_manual.md#textual-terminal-ui).
+
+## Experimental transfer adapter boundary
+
+The [CFFI owner](../native/adapter.md) accepts only an explicitly selected trusted
+native library. It gates application bytes on full native TLS authentication,
+serializes handle ownership and clears controlled temporary buffers. This is not
+guaranteed Python memory erasure or a binary authenticity check. Session deadlines
+and Lock/cancellation enforcement remain required integration work; the adapter
+is not enabled by ordinary CLI/Textual startup. Shared-core reconnect/JNI review
+gates remain open before T03 acceptance or any use with real secrets.

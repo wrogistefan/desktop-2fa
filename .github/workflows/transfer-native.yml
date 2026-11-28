@@ -3,9 +3,9 @@ name: Transfer native boundary
 on:
   push:
     branches: [main]
-    paths: ["native/**", "tests/test_transfer_native_source.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
+    paths: ["native/**", "src/desktop_2fa/transfer/native.py", "tests/test_transfer_native*.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
   pull_request:
-    paths: ["native/**", "tests/test_transfer_native_source.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
+    paths: ["native/**", "src/desktop_2fa/transfer/native.py", "tests/test_transfer_native*.py", ".github/workflows/transfer-native.yml", ".gitattributes"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,6 +43,10 @@ jobs:
         with:
           version: 2.16.03
           from-source: "false"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          java-version: "17"
+          distribution: temurin
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: wrogistefan/desktop-2fa-watch
@@ -55,17 +59,41 @@ jobs:
           set -euo pipefail
           python -m pip install --require-hashes -r native/requirements-ci.txt
           python native/tools/verify.py --watch-source build/watch-source
-          python -m pytest -q tests/test_transfer_native_source.py
+          python -m pytest -q tests/test_transfer_native_source.py tests/test_transfer_native.py
+      - name: Build pinned Kotlin host peer
+        working-directory: build/watch-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            ./gradlew.bat -p native/poc/kotlin jar --no-daemon
+          else
+            bash ./gradlew -p native/poc/kotlin jar --no-daemon
+          fi
       - name: Configure Windows host test build
         if: runner.os == 'Windows'
-        run: cmake -S native/transfer -B build/native -G "Visual Studio 17 2022" -A x64 -DD2FA_BORINGSSL_SOURCE="${{ github.workspace }}/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=OFF
+        run: cmake -S native/transfer -B build/native -G "Visual Studio 17 2022" -A x64 -DD2FA_BORINGSSL_SOURCE="${{ github.workspace }}/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=ON
       - name: Configure Unix host test build
         if: runner.os != 'Windows'
-        run: cmake -S native/transfer -B build/native -G Ninja -DD2FA_BORINGSSL_SOURCE="$PWD/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=OFF -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S native/transfer -B build/native -G Ninja -DD2FA_BORINGSSL_SOURCE="$PWD/build/boringssl-source" -DD2FA_TEST_API=ON -DD2FA_JNI=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build shared core tests
         run: cmake --build build/native --config Release --target d2fa_core_test --parallel 2
       - name: Run shared core tests
         run: ctest --test-dir build/native -C Release --output-on-failure
+      - name: Exercise Desktop adapter against Kotlin JNI peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            task_library=build/native/Release/d2fa_transfer.dll
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            task_library=build/native/libd2fa_transfer.dylib
+          else
+            task_library=build/native/libd2fa_transfer.so
+          fi
+          python native/tools/check_adapter.py --library "$task_library" --count 1000 \
+            --watch-source build/watch-source \
+            --jar build/watch-source/native/poc/kotlin/build/libs/d2fa-native-interop-poc.jar
       - name: Configure non-test core
         run: cmake -S native/transfer -B build/native -DD2FA_TEST_API=OFF -DD2FA_JNI=OFF
       - name: Build production-configuration core

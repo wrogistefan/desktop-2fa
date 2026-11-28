@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Experimental opt-in CFFI Desktop owner with authenticated-I/O state gates,
+  bounded native buffers, stable pending-write retries and synthetic host checks.
+  No listener/UI, binary distribution or completed T03 acceptance is claimed.
 - Pinned unchanged shared Watch transfer native sources with SHA-256 provenance,
   clean-source and exact C ABI/export guards, license notices and separate host
   build/sanitizer CI. No Desktop runtime loading or end-user binary packaging.
