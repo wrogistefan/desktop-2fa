@@ -40,6 +40,7 @@ d2fa = "desktop_2fa.cli.main:app"
 
 
 [project.optional-dependencies]
+transfer = ["cffi>=2.0.0,<3"]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0.0",

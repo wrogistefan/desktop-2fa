@@ -1,7 +1,7 @@
 # Shared transfer native source boundary (T02)
 
 Experimental developer builds only. Nothing imports/loads this library from the
-Desktop application yet. No listener, CFFI adapter, UI, vault migration or new
+Desktop application yet. No listener, transfer UI, vault migration or new
 CLI command is enabled. Ordinary Python vault/TOTP operation needs no native
 checkout/compiler. End-user binary distribution and compiler-free installation
 remain T07; Python/JNI integration is T03.
@@ -73,7 +73,7 @@ must include `core.h`, the non-test binary, both project notices and the exact
 pinned BoringSSL LICENSE. Never upload test-key binaries, runtime data or dumps.
 No release/PyPI publication is part of this task.
 
-Handles are process-local and serialized. The future CFFI owner must close every
+Handles are process-local and serialized. The CFFI owner/caller must close every
 handle on termination, retain only native imported credentials for authenticated
 reconnect within original session limits, and reject application I/O until full
 TLS/profile verification. The native context clears controlled buffers where
@@ -139,3 +139,8 @@ avoids that ambiguity. These tests never change the real Watch checkout.
 Subprocess calls are shell-free with argument-preservation regressions; only
 specific audit rules at the reviewed calls are annotated. The Android Kotlin
 disconnect declaration stays a separate Watch dependency as described above.
+
+## Python adapter
+
+The experimental [CFFI owner and verification guide](adapter.md) describes
+explicit developer loading, bounded I/O and the remaining T03 acceptance gates.

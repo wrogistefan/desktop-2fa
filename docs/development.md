@@ -54,3 +54,9 @@ to exercise the 0.11.0 Textual UI with temporary synthetic data and save SVG scr
 plus a JSON report. PNG rendering uses the existing local-browser renderer.
 See [capture instructions and limits](../assets/screenshots/textual-ui/README.md).
 This tool never accesses the default vault or system clipboard.
+
+## Transfer adapter development
+
+See the [experimental CFFI owner](../native/adapter.md) for explicit trusted-binary
+loading and synthetic host tests. No compiler is required for normal vault/TOTP
+use; transfer binaries are not yet distributed to end users.
