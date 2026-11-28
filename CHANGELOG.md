@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+
+- Record the unmodified Watch transfer v0.3 contract with pinned provenance,
+  controlled updates, Desktop architecture/threat model, Textual integration,
+  compatibility, test gates and implementation roadmap. No transfer runtime,
+  CLI command or vault migration is introduced.
+
 ## [0.11.0] - 2026-11-11
 
 ### Added
