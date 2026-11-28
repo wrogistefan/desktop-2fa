@@ -7,19 +7,24 @@ import sys
 from pathlib import Path
 
 
+def require(condition) -> None:
+    if not condition:
+        raise RuntimeError("Installed wheel isolation/coexistence gate failed")
+
+
 def openssl_check() -> None:
     import ssl
 
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-    assert (
+    require(
         ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).minimum_version
         >= ssl.TLSVersion.TLSv1_2
     )
     # Synthetic-only key/nonce/data, no vault, socket or persisted ciphertext.
     cipher = AESGCM(bytes(range(32)))
     encrypted = cipher.encrypt(bytes(range(12)), b"synthetic-coexistence", b"test")
-    assert (
+    require(
         cipher.decrypt(bytes(range(12)), encrypted, b"test") == b"synthetic-coexistence"
     )
 
@@ -35,16 +40,16 @@ def main() -> None:
     from desktop_2fa.transfer.availability import load_installed
 
     prefix = Path(sys.prefix).resolve()
-    assert sys.prefix != sys.base_prefix
-    assert Path(desktop_2fa.__file__).resolve().is_relative_to(prefix)
+    require(sys.prefix != sys.base_prefix)
+    require(Path(desktop_2fa.__file__).resolve().is_relative_to(prefix))
     wheel = importlib.metadata.distribution("desktop-2fa").read_text("WHEEL")
-    assert wheel is not None and "Root-Is-Purelib: false" in wheel
-    assert "Tag: py3-none-" in wheel and "-any" not in wheel
+    require(wheel is not None and "Root-Is-Purelib: false" in wheel)
+    require(wheel is not None and "Tag: py3-none-" in wheel and "-any" not in wheel)
     if args.order == "openssl-first":
         openssl_check()
     library = load_installed()
     openssl_check()
-    assert library is not None
+    require(library is not None)
     # Only the copied synthetic peer helpers are added, never package sources.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.argv = ["check_textual.py", "--installed", "--count", str(args.count)]
