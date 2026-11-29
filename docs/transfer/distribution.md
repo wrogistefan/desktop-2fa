@@ -57,6 +57,9 @@ Checks detect packaging mistakes, not arbitrary binary provenance or compromise
 of the build machine, artifact and metadata together. Only trusted reviewed
 inputs are allowed; no signing, reproducibility or writable-install integrity
 claim is made. Inspection artifacts expire after three days and never publish.
-Until final CI passes, installed checks are **prepared, not passing evidence**.
+Installed checks passed on all three hosts at PR #109 head `f499f06` and PR #110
+head `0c72182`; exact runs and the post-merge retry are recorded in the
+[acceptance ledger](acceptance-ledger.md). These results qualify those tested
+host/interpreter combinations only, not every platform accepted by a wheel tag.
 T07 and paired acceptance remain open for adversarial/composition review,
 shared-core/Watch corrections, receiver/consent/storage and physical T0–T12 gates.

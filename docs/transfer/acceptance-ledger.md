@@ -1,16 +1,26 @@
 # Transfer acceptance ledger
 
-Checkpoint: 2026-11-28, Desktop PR #108 merged as `084d715`; Watch/core pin
+Checkpoint: 2026-11-29, Desktop PR #110 merged as `f0ed635`; Watch/core pin
 `ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7`, BoringSSL
 `594a44291086dcc7cef06cabec4c0b47afd674c0`. No Watch code/device was changed.
 Rows refer to the exact T0–T12 requirements in the copied v0.3 contract, not the
 Desktop roadmap task numbers. PARTIAL never means aggregate acceptance passed.
 
-The final PR #108 head `9373205` passed
-[ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46180361353)
-(all nine OS/Python jobs) and
-[native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46180361373)
-(Windows Server 2022 x64, macOS 15 ARM64, Ubuntu 24.04 x64, Python 3.11, JDK17).
+Verified checkpoints (PR runs below identify the reviewed head, rather than the
+later squash commit):
+
+| Checkpoint | Reviewed head / merge | Passing evidence |
+| --- | --- | --- |
+| PR #109 host wheels | `f499f06` / `196e2be` | [Ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46182726483), [native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46182726538): installed host wheels outside checkout, both OpenSSL import orders |
+| PR #110 hostile authentication | `0c72182` / `f0ed635` | [Ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46200310052), [native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46200310173): 13 hostile cases x 5 repetitions per host, existing installed-wheel and sanitizer gates |
+| Post-merge main | `f0ed635` | [Ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/46201104299), [native CI attempt 2](https://github.com/wrogistefan/desktop-2fa/actions/runs/46201104215/attempts/2) |
+
+Ordinary CI covers all nine OS/Python jobs. Native hosts are Windows Server 2022
+x64, macOS 15 ARM64 and Ubuntu 24.04 x64, Python 3.11, JDK17. Post-merge native
+attempt 1 failed while downloading the Kotlin Gradle dependency: Maven returned
+HTTP 429 before native tests. Rerunning the failed Ubuntu job passed; the other
+successful jobs were retained. This is not evidence of a product regression or
+a change to Watch sources/pins.
 Commands and exact dependency pins are in
 [the workflow](../../.github/workflows/transfer-native.yml). Hosted-runner
 toolchains/dependencies may change; this is a record of those runs, not a
@@ -22,18 +32,17 @@ reproducible-build or independent security-audit claim.
 | T1 upstream/sanitizers | PASS for the pinned host checkpoint: enabled `crypto_test`/`ssl_test`, wrapper ASan/UBSan with leak detection on Linux | Repeat after every core/pin/toolchain change; no device-sanitizer claim |
 | T2 1000 CFFI/JNI exchanges | PASS for the host PoC: 1000 per host, test-only K comparison, fresh IDs, full TLS and synthetic marker | Host PoC is not the Android product binding or physical receiver |
 | T3 bytes/roles/zeros | PARTIAL: leading zeros and wrong-role/context cases in real gates, strict ASCII UI input | Complete UTF-8/NUL/context mutation matrix on both product endpoints |
-| T4 incorrect/tampered authentication | PARTIAL: real wrong-code/context/role cases fail; Python pre-auth application gates tested | All altered points/importer/sid/wid/PSK attacks, including real composed peer paths |
+| T4 incorrect/tampered authentication | PARTIAL: PR #110 real composed wrong-code/role/native-context, zero-point and altered-PAKE cases fail; Python pre-auth application gates tested | Complete altered-point/importer/PSK campaign; both product endpoints |
 | T5 forbidden TLS modes | NOT RUN as a complete adversarial profile matrix; successful full TLS is not rejection evidence | Malicious certificate/TLS1.2/no-PSK/ALPN/0-RTT/psk_ke peers |
 | T6 MITM/replay/mixing | PARTIAL: strict IDs, frozen bytes, generations and stale-callback tests | Real MITM proxy, replay and concurrent-session mixing campaign |
 | T7 reconnect/restart | PARTIAL: real abrupt-disconnect fresh TLS, RESUME/STATUS/RESULT and unit retry policy | Graceful close_notify currently destroys credential; Watch JNI/product binding fixes and durable restart receiver gates |
 | T8 attempts/expiry | PARTIAL: controlled monotonic session/review/code/frame/idle bounds and cancellation/late callbacks | Product Watch manual-attempt policy and complete paired state timing |
-| T9 hostile framing/input | PARTIAL: strict JSON/UTF-8/Base32/Base64/length/depth/duplicate/fragments, native source and owner tests | Complete composed native-point and allocation/adversarial campaign |
-| T10 platforms/install/device | PARTIAL: three-host source gates; optional installed-wheel gate prepared in T07 | Final installed-artifact evidence, supported libc/CRT/deployment/Python matrix, real Wear OS without phone/ADB/Internet |
+| T9 hostile framing/input | PARTIAL: strict JSON/UTF-8/Base32/Base64/length/depth/duplicate/fragments, PR #110 composed malformed-TLS/disconnect and owner-cleanup cases | Complete composed native-point and allocation/adversarial campaign |
+| T10 platforms/install/device | PARTIAL: three-host source and outside-checkout installed-wheel gates passed at the checkpoints above | Supported libc/CRT/deployment/Python matrix beyond the tested hosts, portable Linux, real Wear OS without phone/ADB/Internet |
 | T11 save interruption | PARTIAL: Desktop validates receipts and preserves UNKNOWN, same-byte retry and untouched sources | Actual Watch consent/atomic storage/receipt restart, interruption during save and paired transactional retry |
-| T12 packaging/logs/lifecycle | PARTIAL: production exports/notices, synthetic keylog/no-vault-I/O checks, joined teardown, both-source real native Textual flows | Final installed gates, adversarial leakage/composition review, release packaging decision and physical lifecycle acceptance |
+| T12 packaging/logs/lifecycle | PARTIAL: production exports/notices, synthetic keylog/no-vault-I/O checks, joined teardown, both-source installed native Textual flows and OpenSSL coexistence passed | Adversarial leakage/composition review, release packaging decision and physical lifecycle acceptance |
 
-The new [host-wheel checks](distribution.md) are prepared until a final-head
-workflow passes; PR/issue results must identify that exact head/run. Linux tags
+The [host-wheel checks](distribution.md) passed for the exact heads/runs above. Linux tags
 are host-only, not manylinux/musllinux. macOS uses an explicit deployment target;
 other architectures and interpreter combinations are not inferred from pip tags.
 
@@ -58,8 +67,8 @@ claim that every hostile point is rejected immediately by the crypto library.
 Successful synthetic handshakes bracket each repetition to detect a broken
 environment. No accounts, vaults or application payloads are involved.
 
-The native workflow now schedules five repetitions on each host. These additions
-are prepared CI checks until an exact-head workflow passes. T3/T4/T6/T9 remain
+The native workflow ran five repetitions on each host at PR #110 head `0c72182`
+and post-merge main `f0ed635` (see the runs above). T3/T4/T6/T9 remain
 PARTIAL: this is no complete malicious TLS profile, MITM proxy, concurrent-session
 campaign, memory-erasure proof or independent cryptographic review. T5 and the
 physical stage remain open. No shared core, protocol or vault format is changed.
@@ -71,6 +80,41 @@ protocol/transport pytest: 243 passed. Ruff, Black (`--workers 1`, 124 files),
 `mypy src`, source-manifest verification and pinned actionlint passed. The
 additional whole-suite pytest run was interrupted and has no aggregate result.
 These local results do not establish macOS/Linux or physical Watch acceptance.
+
+Follow-up local Windows run (2026-11-29): whole-suite pytest completed with
+1590 passed, 8 skipped and one failure, `test_generator_publishes_complete_snapshot`.
+The failure was `WinError 5` on a synthetic directory rename under the sandbox.
+All three fixture-generator tests passed outside the sandbox (0.13s); no fixture
+was regenerated or code changed to suppress the error. This is not an aggregate
+local whole-suite pass. The nine hosted OS/Python jobs above passed independently.
+
+Completed-transcript replay, concurrent-session mixing and additional hostile
+TLS-profile tests are deferred outside the current validation scope.
+No such acceptance is inferred from PR #110. Watch source, binding and pin
+changes remain outside the authorized Desktop-only scope.
+
+## Desktop-only follow-up — 2026-11-29
+
+With no production or test code changes, the existing installation/availability
+suite passed **18 tests**, followed by **38 headless source/UI tests**:
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q tests/test_transfer_availability.py tests/test_transfer_wheel.py
+.venv/Scripts/python.exe -m pytest -q tests/test_ui_transfer.py tests/test_ui_transfer_source.py
+```
+
+The UI suite uses a fake controller, not a cryptographic peer or Watch. It checks
+native absence, the five-minute temporary-source input-idle boundary, lock/quit,
+joined teardown and late callbacks without vault writes. These results do not
+extend native, replay or physical-device acceptance.
+
+An additional offline smoke built the ordinary `py3-none-any` wheel and installed
+it with `pip --no-index --no-deps --target` into a temporary directory outside
+checkout. Isolated Python loaded Desktop from that target, CLI version/help/add
+help passed, and the installed loader rejected the absent native component.
+This reused the existing virtual environment's dependencies; it was not a fresh
+dependency-environment or compiler-free native-wheel qualification. No vault,
+native handshake, external download or Watch change was involved.
 
 ## Separate prepared physical stage — NOT RUN
 

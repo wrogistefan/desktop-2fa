@@ -10,8 +10,11 @@ conversation merged in PR #106 (`17ad5ee`); the [LAN session owner](lifecycle.md
 merged in PR #107 (`6435248`). The [experimental Textual checkpoint](textual.md)
 merged in PR #108 (`084d715`) with source selection and input-idle cleanup.
 Experimental [host-wheel assembly and installed gates](distribution.md) merged
-in PR #109 (`196e2be`). The next T07 slice adds synthetic hostile loopback
-authentication checks; see the acceptance ledger for their limited scope.
+in PR #109 (`196e2be`). Synthetic hostile loopback authentication checks merged
+in PR #110 (`f0ed635`); three-host gates passed, including the post-merge retry
+after a Maven HTTP 429 download failure. See the [acceptance ledger](acceptance-ledger.md)
+for exact runs and their limited scope. Further replay/session-mixing and hostile
+TLS-profile testing is deferred outside the current validation scope.
 Shared-core corrections and paired acceptance remain open.
 T06/T07 and the parent remain open. No
 release/publication or repository-setting change is included. Tasks below are
