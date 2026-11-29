@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- Update transfer T07 evidence with verified PR #109/#110 and post-merge CI
+  results, platform limits and deferred acceptance work. No runtime change.
 - Record the unmodified Watch transfer v0.3 contract with pinned provenance,
   controlled updates, Desktop architecture/threat model, Textual integration,
   compatibility, test gates and implementation roadmap. No transfer runtime,
