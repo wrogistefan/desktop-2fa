@@ -273,6 +273,12 @@ report. For general questions and support, contact
 This document covers the 0.11.0 storage model and Textual UI
 behavior below. Review the source and installed version for a particular release.
 
+## Desktop GUI worker (development)
+
+The optional desktop GUI background create/unlock adapter is documented in
+[GUI vault worker security](gui-vault-security.md). It is not yet connected to
+production forms; no change to the CLI/Textual session or crypto is introduced.
+
 ## Textual session (0.11.0)
 
 The terminal interface now supports account/vault operations with per-operation

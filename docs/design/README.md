@@ -1,8 +1,8 @@
 # GUI foundation proposals — issue #114
 
-Status: sidebar (A) is the maintainer's preferred direction. Five-language scope
-and automatic Windows-language selection with manual override are approved.
-Palette, typography, icons and remaining visual details are still proposals.
+Status: sidebar (A), dark palette, blue accents, Segoe UI and spacing are approved.
+Five-language scope and automatic Windows-language selection with manual override
+are approved. Icons and remaining operation states still need review.
 This work directly contributes to Desktop-2FA v1.0 Windows usability.
 
 Open [the local interactive mockup](gui-foundation.html) in a browser. It has no

@@ -1,0 +1,175 @@
+"""Local vault work off the Qt event loop, with explicit result ownership."""
+
+from enum import Enum
+from pathlib import Path
+from typing import Literal
+
+from PySide6.QtCore import QObject, QThread, Signal, Slot
+
+from desktop_2fa.vault import Vault
+from desktop_2fa.vault.vault import (
+    CorruptedVault,
+    ExportRefused,
+    InvalidPassword,
+    PermissionDenied,
+    UnsupportedFormat,
+    VaultConflict,
+    VaultDurabilityError,
+    VaultIOError,
+    VaultNotFound,
+)
+
+
+class VaultFailure(Enum):
+    """Fixed identifiers only; never raw exceptions, passwords or file paths."""
+
+    AUTHENTICATION = "authentication"
+    FORMAT = "format"
+    NOT_FOUND = "not_found"
+    PERMISSION = "permission"
+    DESTINATION_EXISTS = "destination_exists"
+    CONFLICT = "conflict"
+    UNCERTAIN_WRITE = "uncertain_write"
+    IO = "io"
+    INVALID_INPUT = "invalid_input"
+    UNEXPECTED = "unexpected"
+
+
+class _VaultWork(QThread):
+    def __init__(
+        self,
+        owner: QObject,
+        operation: Literal["create", "unlock"],
+        path: Path,
+        password: str,
+        generation: int,
+    ) -> None:
+        super().__init__(owner)
+        self.operation = operation
+        self.path = path
+        self.generation = generation
+        self._password = password
+        self.result: Vault | None = None
+        self.failure: VaultFailure | None = None
+
+    def run(self) -> None:
+        try:
+            if self.operation == "create":
+                vault = Vault()
+                # Atomic create-only publication; never replace an existing file.
+                vault.save(self.path, self._password, overwrite=False)
+                self.result = vault
+            else:
+                self.result = Vault.load(self.path, self._password)
+        except InvalidPassword:
+            self.failure = VaultFailure.AUTHENTICATION
+        except (UnsupportedFormat, CorruptedVault):
+            self.failure = VaultFailure.FORMAT
+        except VaultNotFound:
+            self.failure = VaultFailure.NOT_FOUND
+        except PermissionDenied:
+            self.failure = VaultFailure.PERMISSION
+        except ExportRefused:
+            self.failure = VaultFailure.DESTINATION_EXISTS
+        except VaultConflict:
+            self.failure = VaultFailure.CONFLICT
+        except VaultDurabilityError:
+            self.failure = VaultFailure.UNCERTAIN_WRITE
+        except (VaultIOError, OSError):
+            self.failure = VaultFailure.IO
+        except (ValueError, TypeError):
+            self.failure = VaultFailure.INVALID_INPUT
+        except Exception:
+            # Do not log exception details or transmit them through Qt signals.
+            self.failure = VaultFailure.UNEXPECTED
+        finally:
+            self._password = ""  # Release reference; Python cannot guarantee erasure.
+
+
+class VaultSession(QObject):
+    """One operation at a time; passwords are never retained in an open session.
+
+    Call from the owning GUI thread. Before deleting this owner or quitting Qt,
+    call shutdown(). If False, defer close until ready_to_close is emitted.
+    Lock/close invalidates an in-flight result but cannot cancel native KDF/I/O;
+    a create already in progress may still publish its requested new file.
+    """
+
+    changed = Signal()
+    ready_to_close = Signal()
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self.vault: Vault | None = None
+        self.path: Path | None = None
+        self.failure: VaultFailure | None = None
+        self._worker: _VaultWork | None = None
+        self._generation = 0
+        self._closing = False
+
+    @property
+    def busy(self) -> bool:
+        return self._worker is not None
+
+    @property
+    def closing(self) -> bool:
+        return self._closing
+
+    def _check_thread(self) -> None:
+        if QThread.currentThread() != self.thread():
+            raise RuntimeError("Vault session requires its owning GUI thread")
+
+    def create(self, path: Path, password: str) -> None:
+        self._start("create", path, password)
+
+    def unlock(self, path: Path, password: str) -> None:
+        self._start("unlock", path, password)
+
+    def _start(
+        self, operation: Literal["create", "unlock"], path: Path, password: str
+    ) -> None:
+        self._check_thread()
+        if self.busy or self._closing:
+            raise RuntimeError("Vault session is busy or closing")
+        if not isinstance(password, str):
+            raise TypeError("Password must be a string")
+        if not password:
+            raise ValueError("Password must not be empty")
+        self._generation += 1
+        self.vault, self.path, self.failure = None, None, None
+        worker = _VaultWork(self, operation, path, password, self._generation)
+        worker.finished.connect(self._finished)
+        self._worker = worker
+        worker.start()
+        self.changed.emit()
+
+    def lock(self) -> None:
+        self._check_thread()
+        self._generation += 1
+        self.vault, self.path, self.failure = None, None, None
+        self.changed.emit()
+
+    def shutdown(self) -> bool:
+        self._check_thread()
+        self._closing = True
+        self.lock()
+        return not self.busy
+
+    @Slot()
+    def _finished(self) -> None:
+        worker = self._worker
+        if worker is None:
+            return
+        # finished is queued to this object's GUI thread; run() has returned.
+        # Join the final thread teardown before allowing owner destruction.
+        worker.wait()
+        self._worker = None
+        if worker.generation == self._generation and not self._closing:
+            self.vault = worker.result
+            self.path = worker.path if worker.result is not None else None
+            self.failure = worker.failure
+        worker.result = None
+        worker.deleteLater()
+        self.changed.emit()
+        if self._closing:
+            self.ready_to_close.emit()

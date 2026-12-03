@@ -42,4 +42,4 @@ jobs:
       - run: python -m pip install ".[dev,gui]"
       - run: python scripts/compile_gui_translations.py
       - run: git diff --exit-code -- src/desktop_2fa/app/translations
-      - run: python -m pytest -q tests/test_gui_language.py tests/test_windows_language.py tests/test_gui_localization.py tests/test_gui_spike.py tests/test_gui_translation_tools.py tests/test_gui_optional_import.py tests/test_gui_shell.py
+      - run: python -m pytest -q tests/test_gui_language.py tests/test_windows_language.py tests/test_gui_localization.py tests/test_gui_spike.py tests/test_gui_translation_tools.py tests/test_gui_optional_import.py tests/test_gui_shell.py tests/test_gui_vault_session.py
