@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Recover GUI session state and release the password reference when starting
+  a vault worker raises an exception.
+
+- Keep GUI language/startup error notices visible through queued retranslation;
+  a successful language change clears the earlier error.
+
+- Use source English when the optional translation resource package is missing.
+
+- Handle diagnostic GUI probe report-write failures, preserve timeout failure
+  through worker completion and defer repeated close requests without duplicate
+  signal connections.
+
 - Enable Return and keypad Enter activation of the focused synthetic-check button
   in the Windows GUI packaging probe, with optional Qt keyboard regressions.
 
