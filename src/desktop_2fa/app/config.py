@@ -1,10 +1,22 @@
 """Configuration utilities for the Desktop 2FA GUI application."""
 
-from pathlib import Path
+from __future__ import annotations
 
-from PySide6.QtCore import QSettings
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .language import resolve_language
+
+if TYPE_CHECKING:
+    from PySide6.QtCore import QSettings
+
+
+def _qt_settings_type() -> type[QSettings]:
+    # Keep the historical module importable for CLI-only installations.
+    from PySide6.QtCore import QSettings
+
+    settings_type: type[QSettings] = QSettings
+    return settings_type
 
 
 class GuiPreferencesError(RuntimeError):
@@ -18,19 +30,20 @@ class GuiPreferences:
         self.path = path
 
     def _settings(self) -> QSettings:
+        settings_type = _qt_settings_type()
         if self.path is None:
-            settings = QSettings(
-                QSettings.Format.IniFormat,
-                QSettings.Scope.UserScope,
+            settings = settings_type(
+                settings_type.Format.IniFormat,
+                settings_type.Scope.UserScope,
                 "Desktop-2FA",
                 "Desktop-2FA",
             )
         else:
-            settings = QSettings(str(self.path), QSettings.Format.IniFormat)
+            settings = settings_type(str(self.path), settings_type.Format.IniFormat)
         settings.setFallbacksEnabled(False)
         settings.setAtomicSyncRequired(True)
         settings.sync()
-        if settings.status() != QSettings.Status.NoError:
+        if settings.status() != settings_type.Status.NoError:
             raise GuiPreferencesError("Could not read GUI preferences")
         return settings
 
@@ -51,5 +64,5 @@ class GuiPreferences:
         settings = self._settings()
         settings.setValue("ui/language", preference)
         settings.sync()
-        if settings.status() != QSettings.Status.NoError:
+        if settings.status() != _qt_settings_type().Status.NoError:
             raise GuiPreferencesError("Could not save GUI language preference")

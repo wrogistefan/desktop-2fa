@@ -87,7 +87,7 @@ def test_qsettings_write_status_failure_is_reported(tmp_path, monkeypatch):
             return super().status()
 
     path = tmp_path / "gui.ini"
-    monkeypatch.setattr(config, "QSettings", DeniedSettings)
+    monkeypatch.setattr(config, "_qt_settings_type", lambda: DeniedSettings)
     with pytest.raises(
         config.GuiPreferencesError, match="Could not save GUI language preference"
     ):
