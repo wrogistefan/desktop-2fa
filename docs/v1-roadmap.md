@@ -1,0 +1,165 @@
+# Desktop-2FA v1.0 — Windows release roadmap
+
+Status: scope and implementation order approved by the maintainer on 2026-12-03.
+Implementation and release validation are pending. Track delivery in
+[GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
+
+## Milestone
+
+Title: **Desktop-2FA v1.0 — Windows desktop release**
+
+Deliver an offline desktop authenticator for non-technical Windows users,
+installed without Python. Priorities: GUI, Windows packaging and installer,
+release readiness, documentation/onboarding, then future extensibility.
+No release date is committed.
+
+Every task must answer: does this move Desktop-2FA closer to a usable Windows
+v1.0 release? Otherwise defer it to a later milestone.
+
+Watch communication, pairing, transfer, synchronization, mobile integration,
+cross-device communication and networking are future work on separate branches.
+Existing modules are not removed or developed as part of this milestone.
+
+## Baseline and compatibility
+
+Repository baseline: 0.11.0, commit `d625a70`. CLI/Textual already provide many
+account and vault workflows; `src/desktop_2fa/app/` contains placeholders rather
+than a complete desktop GUI. QR decoding, standalone Windows packaging and an
+installer are missing. Existing CI validates Python distributions.
+
+Reuse the existing vault, TOTP engine and validation. Argon2id, AES-256-GCM,
+cryptographic parameters, vault format and security architecture remain unchanged.
+No vault migration is planned. Preserve CLI contracts, path selection, historical
+fixture support, account resolution and all TOTP parameters. GUI work must retain
+the existing password authentication and session protections.
+
+Textual currently imports transfer functionality. The GUI entry point and Windows
+artifact must be checked for unwanted transfer dependencies and network behavior;
+this is packaging scope, not authorization to redesign transfer.
+
+## Delivery order
+
+Each row is a tracked task with a proposed branch. An issue may need several
+small PRs; split further if review scope grows. PRs close issues only after
+their acceptance criteria are met.
+All rows are pending unless their status explicitly says otherwise.
+
+| Stage | Branch | Deliverable / acceptance evidence | Status |
+| --- | --- | --- | --- |
+| M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
+| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Pending |
+| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
+| M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
+| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
+| M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
+| M1 | `feat/gui-add-account` | Validated manual account creation | Pending |
+| M1 | `feat/gui-edit-account` | Agreed editing scope and confirmed deletion; preserve TOTP parameters | Pending |
+| M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Pending |
+| M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Pending |
+| M1 | `feat/gui-settings-about` | Agreed settings and About screens | Pending |
+| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | Pending |
+| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | Pending |
+| M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |
+| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |
+| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |
+| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | Pending |
+
+The early packaging spike precedes full GUI implementation to expose distribution
+risks. Final EXE/installer work follows stable user workflows. Error handling,
+security checks and documentation are required in each feature PR; their later
+rows consolidate and verify them rather than postponing them.
+
+## GitHub task tracking
+
+Planning is tracked by [PR #112](https://github.com/wrogistefan/desktop-2fa/pull/112).
+Implementation issues belong to milestone #5; dependency links are recorded in
+each issue. All implementation tasks are initially open and unverified.
+
+| Proposed branch | Issue |
+| --- | --- |
+| `spike/windows-gui` | [#113](https://github.com/wrogistefan/desktop-2fa/issues/113) |
+| `design/gui-foundation` | [#114](https://github.com/wrogistefan/desktop-2fa/issues/114) |
+| `feat/gui-shell` | [#115](https://github.com/wrogistefan/desktop-2fa/issues/115) |
+| `feat/gui-vault` | [#116](https://github.com/wrogistefan/desktop-2fa/issues/116) |
+| `feat/gui-accounts` | [#117](https://github.com/wrogistefan/desktop-2fa/issues/117) |
+| `feat/gui-add-account` | [#118](https://github.com/wrogistefan/desktop-2fa/issues/118) |
+| `feat/gui-edit-account` | [#119](https://github.com/wrogistefan/desktop-2fa/issues/119) |
+| `feat/gui-qr-import` | [#120](https://github.com/wrogistefan/desktop-2fa/issues/120) |
+| `feat/gui-backup-restore` | [#121](https://github.com/wrogistefan/desktop-2fa/issues/121) |
+| `feat/gui-settings-about` | [#122](https://github.com/wrogistefan/desktop-2fa/issues/122) |
+| `fix/gui-session-errors` | [#123](https://github.com/wrogistefan/desktop-2fa/issues/123) |
+| `build/windows-executable` | [#124](https://github.com/wrogistefan/desktop-2fa/issues/124) |
+| `build/windows-installer` | [#125](https://github.com/wrogistefan/desktop-2fa/issues/125) |
+| `ci/windows-release` | [#126](https://github.com/wrogistefan/desktop-2fa/issues/126) |
+| `docs/windows-onboarding` | [#127](https://github.com/wrogistefan/desktop-2fa/issues/127) |
+| `release/v1-rc` | [#128](https://github.com/wrogistefan/desktop-2fa/issues/128) |
+
+Existing transfer issues remain outside v1.0; this plan does not close or
+reclassify their technical acceptance criteria.
+
+## Decisions requiring maintainer consultation
+
+Important technical decisions require consultation before implementation.
+All GUI visual decisions belong to the maintainer. Routine work within an
+approved decision can proceed without repeated approval.
+
+| Decision | Status / next action |
+| --- | --- |
+| v1.0 scope and small-PR delivery order | Approved 2026-12-03 |
+| GUI framework and packaging tools | Open; compare options, licenses, accessibility, testability and frozen distribution |
+| GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
+| Supported Windows versions and CPU architectures | Open; settle before validating the packaging spike |
+| UI language(s) and onboarding copy | Open; consult before finalizing screens |
+| Editable account fields | Open; define separately from existing rename behavior |
+| QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |
+| GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
+| Installer scope, upgrade behavior and code signing | Open; discuss user privileges, costs and distribution implications |
+| Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |
+
+## Risks and verification
+
+- Restore or failed writes must not silently replace existing user data. Test
+  wrong passwords, corrupted inputs, occupied destinations and I/O failures in
+  temporary directories with synthetic data.
+- Argon2 and file operations must run outside the GUI event loop. Verify busy,
+  cancellation, lock and close behavior, including late worker results.
+- GUI/clipboard/QR processing adds secret-handling surfaces. Review threats and
+  update the relevant security documentation without changing cryptography or
+  claiming guaranteed memory erasure.
+- Frozen dependencies may behave differently from source execution. Test the
+  installed artifact on a clean Windows environment without Python, including
+  native dependencies, non-ASCII paths and offline operation.
+- Installer upgrades/uninstall must preserve vaults. Signing and SmartScreen
+  behavior require explicit evaluation, not promises based on local tests.
+
+For code changes run appropriate tests, Ruff, Black and source mypy in the existing
+virtual environment. Run the full regression suite for vault, crypto or TOTP
+changes; the final release must pass existing tests and GUI tests. Do not modify
+historical binary fixtures to suppress failures. Record exact commands, artifact
+versions, results and platform limitations. Tests do not establish security.
+
+## Release acceptance checklist
+
+- [ ] Install on supported Windows without Python; launch from normal shortcuts.
+- [ ] Create and unlock a vault; wrong passwords and damaged files fail safely.
+- [ ] Add manually and import TOTP from the agreed QR sources.
+- [ ] View/search accounts, generate codes, edit and delete accounts.
+- [ ] Export encrypted backup and restore it with clear replacement warnings.
+- [ ] Consistent GUI navigation, onboarding, errors, Settings and About.
+- [ ] Existing crypto/security architecture and vault compatibility preserved.
+- [ ] Existing regression tests and relevant quality/GUI checks pass.
+- [ ] Standalone EXE, installer, icon and version metadata verified.
+- [ ] Install/upgrade/uninstall preserve user vaults; offline operation verified.
+- [ ] Windows release pipeline validates the exact distributed artifacts.
+- [ ] Documentation, installation guide, screenshots and changelog updated.
+- [ ] Release checklist contains evidence and no unresolved release blockers.
+- [ ] Maintainer explicitly authorizes publication.
+
+## Progress updates
+
+Update this roadmap in each milestone PR with completed rows, decision outcomes,
+validation evidence and remaining blockers. Link the GitHub milestone and PRs
+when available. Do not mark planned or unexecuted checks as passed.
+
+2026-12-03: repository review completed; scope/order approved; roadmap recorded.
+No application changes or baseline test campaign performed in this planning step.

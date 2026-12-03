@@ -10,6 +10,7 @@ synthetic data; choose a temporary vault with `--vault` when trying them.
 - [CLI UX contract](ux.md) and [presentation/output](cli-ux.md)
 - [External adapter scope](import_adapters.md) (Python helpers, not CLI modes)
 - [Development tools](development.md)
+- [Desktop-2FA v1.0 Windows release roadmap](v1-roadmap.md)
 - [Selected-account LAN transfer design and roadmap](transfer/README.md) (not implemented)
 - [CI graph, tested runtimes and publication gates](ci.md)
 - [Repository inventory](repository_inventory.md)
