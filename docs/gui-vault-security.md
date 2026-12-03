@@ -56,6 +56,11 @@ Local Windows/Python 3.13: 23 focused regressions passed. Ruff, targeted Black,
 mypy and workflow lint passed. A full regression run has been started; its
 result will be recorded separately, rather than inferred from focused tests.
 
+Draft delivery: [PR #137](https://github.com/wrogistefan/desktop-2fa/pull/137),
+stacked on #136. GUI checks passed on Windows/Python 3.11 and 3.13 for code
+commit `33a6409`: [CI run](https://github.com/wrogistefan/desktop-2fa/actions/runs/47164397592).
+This is not evidence that the full release gate or manual GUI acceptance passed.
+
 Part 2 must integrate approved forms, password policy, manual/idle locking,
 secret-field clearing, language switching, safe close deferral and actionable
 localized errors. It must not expose an unlocked GUI without those protections.
