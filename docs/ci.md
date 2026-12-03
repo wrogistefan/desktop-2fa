@@ -4,6 +4,13 @@ One workflow owns Quality, Tests, Package, the aggregate **CI gate**, and tag
 publication. Pull requests/main pushes validate code; `v*` tags use the same
 graph. CodeQL remains GitHub default setup, outside this workflow.
 
+A separate `GUI localization` workflow installs the optional GUI extra on Windows
+runners/Python 3.11 and 3.13, checks TS/QM regeneration and runs focused language,
+settings/catalog and keyboard regressions. It also triggers for matching paths on
+stacked PRs. It is not yet a dependency of the existing aggregate release gate;
+the Windows release pipeline task must settle final GUI release enforcement.
+These runner checks do not replace clean Windows 11 acceptance without Python.
+
 - Quality runs Ruff, Black, source mypy and pinned upstream actionlint. Python
   3.11 is the common minimum for runtime, Black, Ruff and mypy configuration.
   Run `python scripts/check_workflows.py` locally with network access to fetch

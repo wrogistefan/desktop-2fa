@@ -30,12 +30,10 @@ preferred design direction; other visual decisions remain subject to review.
 - Ship translation resources with the application and use them offline. No
   translation service, language download or other network feature is authorized.
 
-## Decisions still to consult
+## Approved implementation direction and remaining review
 
-- English fallback for unsupported Windows language is approved. Catalog format,
-  preference storage and activation behavior remain implementation decisions.
-- Localization mechanism/catalog format, preference storage and language-change
-  activation (live or on restart) require a concrete implementation proposal.
+- English fallback, Qt TS/QM with QTranslator, separate QSettings INI preferences
+  and live retranslation without restart/re-unlock are approved by the maintainer.
 - Final translations and typography need review; Segoe UI alone does not prove
   correct Japanese glyph coverage. Verify installed font fallback on Windows 11.
 
@@ -72,7 +70,7 @@ input, default fallback and return to automatic. Ruff, changed-file Black and
 source mypy passed. No full regression suite was rerun for this isolated GUI
 policy helper. This does not complete #131 or provide translated screens.
 
-### Concrete proposal awaiting maintainer consultation
+### Approved mechanisms
 
 - Use Qt's standard `QTranslator` with TS source catalogs and compiled QM files,
   bundled offline with the application. Qt provides plural-selection support;
@@ -89,7 +87,92 @@ policy helper. This does not complete #131 or provide translated screens.
   not to generalize Qt behavior to all machines. Adapter tests must inject
   synthetic API responses, handle failed/changed buffer sizes and verify an
   explicit unavailable-detection result that can use the approved English fallback.
-  No direct Windows adapter has been implemented in this slice.
+  The adapter is implemented separately in `app/windows_language.py`, PR #134.
+
+## Qt integration slice
+
+`app/config.py` stores only the language preference through QSettings INI format,
+UserScope, organization/application `Desktop-2FA`. On Windows this resolves under
+`%APPDATA%\Desktop-2FA\Desktop-2FA.ini`; it is separate from the existing CLI TOML
+and vault. Tests and the technical preview supply explicit temporary paths.
+No migration of existing CLI settings or vaults is performed. Malformed settings
+are reported explicitly, not overwritten with defaults. Failed writes are errors;
+the translation controller removes its candidate translator and keeps the previous
+active language/state. QSettings provides persistence mechanics, not encryption;
+never add passwords, keys, URIs or codes to these preferences.
+
+`app/localization.py` owns the installed QTranslator and the backing QM bytes,
+uses only bundled catalogs and exposes explicit detection/catalog-fallback flags.
+Missing/corrupt catalogs retain English source text instead of producing a blank
+screen. Widgets retranslate existing labels on LanguageChange; they must not
+rebuild input fields or alter session/authentication state. The live test checks
+synthetic unsaved text, cursor and focus; actual locked/unlocked vault flows still
+need integration tests when those screens exist.
+
+Five initial TS/QM catalogs contain 14 seed messages each, including a numerus
+message. These are working translations, not the completed v1.0 screen copy or
+native-language review. Extend all five catalogs as each GUI feature lands.
+TS sources and generated, platform-independent QM resources are versioned;
+`scripts/compile_gui_translations.py` rebuilds them offline using pinned Qt tools.
+Catalog tests check completeness, placeholders, TS/QM agreement for ordinary
+messages and compiled Polish/Japanese plural behavior.
+
+The optional `gui` extra installs PySide6 Essentials; normal CLI installation
+does not acquire a mandatory Qt dependency. `.github/workflows/gui-localization.yml`
+installs this extra and runs focused checks on Windows runners with Python 3.11
+and 3.13, including regeneration consistency. This additional workflow does not
+change the existing release gate or authorize publication. Its remote results
+must be checked separately; local Windows 3.13 is not CI/matrix evidence.
+
+### Technical preview and evidence
+
+```powershell
+.venv/Scripts/python.exe -m pip install ".[dev,gui]"
+.venv/Scripts/python.exe scripts/compile_gui_translations.py
+.venv/Scripts/python.exe scripts/gui_language_preview.py
+./scripts/build_gui_language_preview.ps1
+```
+
+The build additionally needs PyInstaller from `scripts/gui-spike-requirements.txt`.
+The preview uses temporary language preferences by default. An explicit
+`--settings <test-INI-path>` allows persistence checks across restarts without
+using default application settings. It is a neutral technical window, not the
+approved product layout. No vault or clipboard is accessed. A `--smoke-report`
+path runs through all five languages and reports only pass/fail and language IDs.
+
+Local validation: 61 focused tests passed (policy, Windows adapter, Qt settings,
+catalogs and existing probe keyboard cases). Ruff, targeted Black, mypy for source
+and new Python scripts, wheel build, source smoke and pinned actionlint passed.
+Another 44 existing wheel-boundary/release-check tests passed after adding the
+optional dependency and catalog resources. The final EXE smoke exited 0 after
+switching through all five catalogs and checking test-INI persistence and input
+preservation. This is local Windows 11/Python 3.13 evidence, not clean-machine proof.
+An initial repeat test run could not access the shared pytest temporary directory;
+the successful run used a fresh workspace-owned `build/gui-languages/pytest-final-1`
+and disabled pytest cache. Black CLI worker processes stalled in the sandbox;
+the standard targeted check succeeded outside it. Existing untracked
+`native/tools/check_replay.py` was left unchanged.
+
+All five catalogs loaded from the wheel ZIP rather than the checkout. The native
+Windows adapter also succeeded in a local read-only probe. The full regression
+suite was not rerun: crypto, vault storage, TOTP and CLI implementations are
+unchanged. Clean-machine language-preview execution, complete screen translations,
+human translation review, Narrator and full scaling/font checks remain pending.
+
+Native Qt/Windows rendering of the Japanese preview was visually inspected and
+the seed labels rendered as glyphs on this host. The offscreen Qt renderer showed
+boxes even for Latin text; offscreen behavior tests must not be used as evidence
+of native font rendering. Neither observation establishes font coverage on every
+Windows installation or correctness of the translations.
+
+Local technical output:
+`dist/gui-languages/Desktop2FA-Languages/Desktop2FA-Languages.exe`, SHA-256
+`442AAB53E5BE58155E6734D157C706A783A02075A213E21A5CC304F73E2B901B`.
+Copy the whole application folder, or use
+`dist/gui-languages/Desktop2FA-Languages-win11-x64.zip`, SHA-256
+`22372476CEED252D42C9F96CB9C32E1BD5169360BBCE18ADB3DDECA8E4FC373A`.
+Artifacts are local and unpublished. Default Qt plugin collection still requires
+production minimization and license inventory as documented for the first probe.
 
 Sources: [Qt translations](https://doc.qt.io/qtforpython-6.8/tutorials/basictutorial/translations.html),
 [QSettings](https://doc.qt.io/qt-6/qsettings.html),

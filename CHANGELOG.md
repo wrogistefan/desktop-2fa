@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Optional GUI language foundation: Windows display-language detection, separate
+  non-secret QSettings preferences, live Qt retranslation and five offline seed
+  catalogs, with a technical language preview and focused CI. Full desktop screen
+  translations and end-user GUI remain in development.
 - GUI language selection policy for English, Polish, German, Italian and Japanese:
   manual choice, ordered supported UI preference, then English fallback. This
   helper does not yet detect Windows language, persist settings or translate screens.
