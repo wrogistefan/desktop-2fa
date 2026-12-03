@@ -1,8 +1,8 @@
 # CI and release gates
 
 One workflow owns Quality, Tests, Package, the aggregate **CI gate**, and tag
-publication. Pull requests/main pushes validate code; `v*` tags use the same
-graph. CodeQL remains GitHub default setup, outside this workflow.
+publication. Pull requests/main pushes select validation by changed paths; `v*`
+tags always use the full graph. CodeQL remains GitHub default setup, outside this workflow.
 
 A separate `GUI localization` workflow installs the optional GUI extra on Windows
 runners/Python 3.11 and 3.13, checks TS/QM regeneration and runs focused language,
@@ -20,7 +20,7 @@ These runner checks do not replace clean Windows 11 acceptance without Python.
   combinations), without fail-fast cancellation. These are the declared tested
   versions. Metadata remains `>=3.11`; newer Python versions may install but
   are best effort until added to the matrix. The formerly duplicate macOS job
-  is removed. Start with this full matrix; narrow only with reviewed evidence.
+  is removed. This full matrix applies to shared-code changes and release tags.
 - Coverage is collected once on Linux/3.11 and uploaded as evidence. There is
   no arbitrary percentage gate; record the measured baseline for the exact run.
 - Package builds wheel/sdist, checks metadata, rejects tag/version mismatch and
@@ -33,8 +33,8 @@ These runner checks do not replace clean Windows 11 acceptance without Python.
   8.0.0 or the current Click release on Python 3.11/3.12/3.13. `pip check` and
   `scripts/smoke_cli.py` verify both entry points, subcommand help and synthetic
   CLI create/add/list/code operations outside the checkout without logging codes.
-- `CI gate` rejects missing, failed, cancelled or skipped Quality/Tests/Package/CLI-minimum
-  results. Publication requires the successful gate and Package job, downloads
+- `CI gate` rejects missing, failed, cancelled or unexpectedly skipped results
+  according to the selected scope below. Publication requires the successful gate and Package job, downloads
   the already checked distributions, and does not rebuild. Publishing still
   uses the existing `PYPI_TOKEN` secret; no credential migration is included.
 - Permissions are read-only for repository contents; unused global
@@ -80,3 +80,32 @@ upgrade it. Other dependencies resolve normally: this is a CLI boundary check,
 not a claim to test every dependency at its historical minimum. Exact resolved
 versions are printed by the smoke script. Current Click testing is deliberately
 unbounded to detect future incompatibilities before release.
+
+
+## Validation scopes for Desktop-2FA v1.0
+
+The required `CI gate` runs for every PR targeting main; the workflow itself has
+no path filter. A dependency-free selector compares both sides of the change
+(with rename detection disabled, so moves include the old and new paths).
+
+- Documentation only: diff whitespace checks. Markdown/reStructuredText qualify
+  at repository root, under `docs/`, or as conventional README files outside
+  the GUI and `.github/`. GUI Markdown assets select GUI tests; other unknown
+  Markdown resources select full validation. No Python dependency installation,
+  OS matrix, wheel build, or CLI boundary matrix.
+- GUI only, optionally with documentation: quality checks and focused Qt tests
+  on Windows with Python 3.11 and 3.13. No macOS GUI testing.
+- Shared code, dependencies, CI configuration, unknown paths, empty/unavailable
+  diffs, and all release tags: full existing core/CLI OS and Python matrix,
+  package validation, CLI dependency boundaries, plus Windows GUI checks.
+
+The gate requires exactly the expected successes and skips for the selected
+plan. Failed selection, cancellations, missing jobs and unexpected skips block
+merging. Release tags cannot use a reduced plan. Release tag/version validation
+and publication of the previously validated package are unchanged.
+
+GUI localization checks are integrated into the main workflow; there is no
+separate automatic GUI workflow. Translation compilation and catalog consistency
+are checked by the Windows GUI jobs.
+Native transfer checks retain their separate existing path filters; no transfer
+implementation is part of this milestone.
