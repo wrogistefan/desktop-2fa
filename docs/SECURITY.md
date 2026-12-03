@@ -275,7 +275,7 @@ behavior below. Review the source and installed version for a particular release
 
 ## Desktop GUI worker (development)
 
-The account-list draft generates codes through the unchanged TOTP engine and
+The account-list preview generates codes through the unchanged TOTP engine and
 does not write vault data. Explicit Copy uses a worker. Locking clears displayed
 rows and invalidates pending UI callbacks, but cannot undo a clipboard call
 already in progress or erase Windows clipboard history. See the [account-list
