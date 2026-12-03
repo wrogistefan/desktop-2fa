@@ -55,6 +55,22 @@ plus a JSON report. PNG rendering uses the existing local-browser renderer.
 See [capture instructions and limits](../assets/screenshots/textual-ui/README.md).
 This tool never accesses the default vault or system clipboard.
 
+## GUI language foundation (v1.0 development)
+
+Install the optional GUI development dependencies with
+`.venv/Scripts/python.exe -m pip install ".[dev,gui]"`. Run
+`.venv/Scripts/python.exe scripts/compile_gui_translations.py` after editing the
+five TS catalogs; commit matching QM resources. Run the GUI language tests with
+Qt installed so optional tests execute rather than skip. No GUI dependency is
+required for ordinary CLI use.
+
+`scripts/gui_language_preview.py` is a neutral technical preview with temporary
+non-secret settings by default, not the production GUI. The Windows build script
+`scripts/build_gui_language_preview.ps1` also needs the pinned PyInstaller tools
+from `scripts/gui-spike-requirements.txt`. See
+[localization requirements and evidence](design/localization.md) for behavior,
+synthetic test paths and current limits.
+
 ## Transfer adapter development
 
 See the [experimental CFFI owner](../native/adapter.md) for explicit trusted-binary

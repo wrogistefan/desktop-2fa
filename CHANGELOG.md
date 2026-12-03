@@ -8,9 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Use source English when the optional translation resource package is missing.
+
 - Scope CI to changed paths: documentation uses lightweight diff checks, GUI
   tests run on Windows, and shared code and release tags retain full validation.
   The required gate rejects results inconsistent with the selected scope.
+  Shared-code PRs use seven OS/Python combinations; main pushes and release tags
+  retain all nine combinations.
 
 - Handle diagnostic GUI probe report-write failures, preserve timeout failure
   through worker completion and defer repeated close requests without duplicate
@@ -21,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Optional GUI language foundation: Windows display-language detection, separate
+  non-secret QSettings preferences, live Qt retranslation and five offline seed
+  catalogs, with a technical language preview and focused CI. Full desktop screen
+  translations and end-user GUI remain in development.
 - GUI language selection policy for English, Polish, German, Italian and Japanese:
   manual choice, ordered supported UI preference, then English fallback. This
   helper does not yet detect Windows language, persist settings or translate screens.

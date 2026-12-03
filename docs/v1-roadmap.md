@@ -49,7 +49,9 @@ All rows are pending unless their status explicitly says otherwise.
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
-| M1 | `feat/gui-localization` | Offline five-language infrastructure, Windows UI-language detection and persistent manual override | Pure selection policy implemented (26 tests); Qt/settings mechanism under consultation |
+| M1 | `feat/gui-localization` | Pure language-selection policy | Implemented; PR #132; 26 policy tests |
+| M1 | `feat/windows-ui-language` | Read ordered Windows display-language preferences | Implemented; PR #134; 7 synthetic adapter tests and native read-only probe |
+| M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 65 focused + 44 package/release tests; GUI CI 3.11/3.13 passed; full GUI/translation review pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
@@ -93,6 +95,8 @@ each issue. All implementation tasks are initially open and unverified.
 | `spike/windows-gui` | [#113](https://github.com/wrogistefan/desktop-2fa/issues/113) |
 | `design/gui-foundation` | [#114](https://github.com/wrogistefan/desktop-2fa/issues/114) |
 | `feat/gui-localization` | [#131](https://github.com/wrogistefan/desktop-2fa/issues/131) |
+| `feat/windows-ui-language` | [#131](https://github.com/wrogistefan/desktop-2fa/issues/131) |
+| `feat/gui-localization-qt` | [#131](https://github.com/wrogistefan/desktop-2fa/issues/131) |
 | `feat/gui-shell` | [#115](https://github.com/wrogistefan/desktop-2fa/issues/115) |
 | `feat/gui-vault` | [#116](https://github.com/wrogistefan/desktop-2fa/issues/116) |
 | `feat/gui-accounts` | [#117](https://github.com/wrogistefan/desktop-2fa/issues/117) |
@@ -124,6 +128,7 @@ approved decision can proceed without repeated approval.
 | GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
 | Supported Windows versions and CPU architectures | Windows 11 x64 approved 2026-12-03; Windows 10 and ARM64 outside v1.0 declared support |
 | UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; final translations pending |
+| Localization implementation | Qt TS/QM, QTranslator, separate QSettings INI and live language changes approved; no restart/re-unlock |
 | Editable account fields | Open; define separately from existing rename behavior |
 | QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |
 | GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
