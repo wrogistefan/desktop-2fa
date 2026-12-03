@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Handle diagnostic GUI probe report-write failures, preserve timeout failure
+  through worker completion and defer repeated close requests without duplicate
+  signal connections.
+
 - Enable Return and keypad Enter activation of the focused synthetic-check button
   in the Windows GUI packaging probe, with optional Qt keyboard regressions.
 
