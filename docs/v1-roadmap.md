@@ -49,7 +49,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
-| M1 | `feat/gui-localization` | Offline five-language infrastructure, Windows UI-language detection and persistent manual override | Requirements approved; implementation decisions pending |
+| M1 | `feat/gui-localization` | Offline five-language infrastructure, Windows UI-language detection and persistent manual override | Pure selection policy implemented (26 tests); Qt/settings mechanism under consultation |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
