@@ -52,6 +52,8 @@ class Window(QWidget):
         self.ticks = 0
         self.finished = False
         self.success = False
+        self.timed_out = False
+        self.close_pending = False
         self.setWindowTitle("Desktop-2FA — technical packaging probe")
         self.resize(520, 220)
         layout = QVBoxLayout(self)
@@ -83,6 +85,7 @@ class Window(QWidget):
             return
         self.finished = False
         self.success = False
+        self.timed_out = False
         self.ticks = 0
         self.button.setEnabled(False)
         self.status.setText("Checking synthetic data in a background thread…")
@@ -102,34 +105,39 @@ class Window(QWidget):
             "Synthetic check passed." if self.success else "Check failed."
         )
         if self.report is not None:
-            self.finish(self.success and self.ticks > 0)
+            self.finish(not self.timed_out and self.success and self.ticks > 0)
+        elif self.close_pending:
+            self.close()
 
     def finish(self, success: bool) -> None:
         if self.report is not None:
-            self.report.write_text(
-                json.dumps(
-                    {
-                        "passed": success,
-                        "worker_completed": self.finished,
-                        "event_loop_ticks": self.ticks,
-                        "frozen": bool(getattr(sys, "frozen", False)),
-                        "python": sys.version.split()[0],
-                        "scope": "synthetic local probe; not clean-Windows evidence",
-                    },
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
+            try:
+                self.report.write_text(
+                    json.dumps(
+                        {
+                            "passed": success,
+                            "worker_completed": self.finished,
+                            "event_loop_ticks": self.ticks,
+                            "frozen": bool(getattr(sys, "frozen", False)),
+                            "python": sys.version.split()[0],
+                            "scope": "synthetic local probe; not clean-Windows evidence",
+                        },
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+            except OSError:
+                # Never print raw paths or platform exception details.
+                print("Could not write synthetic probe report.", file=sys.stderr)
+                success = False
         QApplication.exit(0 if success else 1)
 
     def timeout(self) -> None:
+        self.timed_out = True
         if self.worker.isRunning():
             self.status.setText(
                 "Probe timed out; waiting for background work before exit."
             )
-            self.worker.completed.disconnect(self.completed)
-            self.worker.finished.disconnect(self.thread_finished)
-            self.worker.finished.connect(lambda: self.finish(False))
         else:
             self.finish(False)
 
@@ -143,7 +151,7 @@ class Window(QWidget):
                 self.status.setText(
                     "Waiting for synthetic background work before close…"
                 )
-                self.worker.finished.connect(self.close)
+                self.close_pending = True
             else:
                 super().closeEvent(event)
 
