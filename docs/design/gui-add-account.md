@@ -52,9 +52,31 @@ forms and the write-authentication/revision rules used by Textual.
 
 ## Verification and delivery
 
-Local focused verification: 201 GUI tests passed, including 31 new manual-add
-cases. Ruff, source mypy and PowerShell build-script parsing passed. Full
-regression and final frozen-build verification are in progress.
+Verification on Windows 11/Python 3.13, 2026-12-04:
+
+- 201 focused GUI tests passed, including 31 new manual-add cases.
+- Full regression: 1824 passed, 8 skipped in 705.19 seconds. The existing zxcvbn
+  deprecation warning remains. No failed test is omitted from this result.
+- Ruff, tracked-file Black (152 Python files), source mypy (64 files), actionlint,
+  PowerShell parsing and `git diff --check` passed.
+- [CI for d7cf1de](https://github.com/wrogistefan/desktop-2fa/actions/runs/47229728670)
+  passed Quality, Windows GUI/Python 3.11 and 3.13, and the required CI gate.
+- PyInstaller onedir build succeeded. The actual EXE created its native window
+  and closed normally with exit code 0. This is a startup/close smoke check,
+  not a claim that the frozen add workflow or a clean machine was tested.
+- All ten packaged TS/QM files match this branch, and all 29 collected application
+  source modules originate from this checkout, including the new form module.
+
+Application code is c8725f5; the corrected build is d7cf1de. Later evidence-only
+updates do not change the tested application or compiled catalogs.
+
+Packaging caught two issues before delivery: automatic resource collection used
+the other editable checkout, and relative add-data paths were interpreted from
+the generated spec directory. The build now resolves its catalog directory to an
+absolute path in the current checkout. The final payload was compared byte for
+byte with those source resources. The earlier diagnostic builds are not the
+delivered preview. Qt plugin minimization and license inventory remain release
+work; bundled libraries are not a claim that network features were implemented.
 Tests use temporary files, synthetic credentials and public RFC key material.
 No real user vault is needed.
 
@@ -68,3 +90,13 @@ Output: `dist/gui-add-account/Desktop2FA-AddAccount/Desktop2FA-AddAccount.exe`.
 Keep the entire folder together. This is a development preview; installer, final
 icon/version metadata, accessibility and final clean-machine release acceptance
 remain Windows-release work. No networking or cross-device features are added.
+
+
+Local delivery: `dist/gui-add-account/Desktop2FA-AddAccount-win11-x64.zip`,
+including the entire app folder and `TEST-PL.txt` with synthetic test instructions.
+The maintainer's final frozen-flow/host report is pending.
+
+SHA-256:
+
+- EXE: `82ad1def38d73d76f9e2ea421accdf7b55ba4cf272c8b281d986ba4f856903c5`.
+- ZIP: `a546506208a98a628c576e8f9227544602f9fbee8397a1ce8de47298a4d54217`.
