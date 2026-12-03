@@ -46,7 +46,7 @@ All rows are pending unless their status explicitly says otherwise.
 
 | Stage | Branch | Deliverable / acceptance evidence | Status |
 | --- | --- | --- | --- |
-| M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
+| M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
 | M1 | `feat/gui-localization` | Offline five-language infrastructure, Windows UI-language detection and persistent manual override | Requirements approved; implementation decisions pending |
