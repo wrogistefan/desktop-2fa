@@ -39,6 +39,18 @@ def select_scope(paths: list[str], *, release: bool = False) -> str:
     return "gui" if "gui" in scopes else "docs"
 
 
+def validation_matrix(*, pull_request: bool) -> dict[str, list[dict[str, str]]]:
+    """Keep every declared combination for main/tags; PRs use minimum macOS."""
+    return {
+        "include": [
+            {"os": os_name, "python": version}
+            for os_name in ("ubuntu-latest", "macos-latest", "windows-latest")
+            for version in ("3.11", "3.12", "3.13")
+            if not (pull_request and os_name == "macos-latest" and version != "3.11")
+        ]
+    }
+
+
 def validate_selected_gate(needs: dict, scope: str, *, release: bool = False) -> None:
     if scope not in {"docs", "gui", "full"} or (release and scope != "full"):
         raise ValueError("Invalid validation scope")
@@ -90,6 +102,11 @@ def main() -> None:
             scope = "full"
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         stream.write(f"scope={scope}\n")
+        matrix = validation_matrix(
+            pull_request=os.getenv("GITHUB_EVENT_NAME") == "pull_request"
+            and not release
+        )
+        stream.write(f"test_matrix={json.dumps(matrix)}\n")
     print(f"Validation scope: {scope}")
 
 
