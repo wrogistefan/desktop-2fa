@@ -1,0 +1,81 @@
+"""Select validation conservatively; unknown files always require full CI."""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+
+def select_scope(paths: list[str], *, release: bool = False) -> str:
+    if release or not paths:
+        return "full"
+    scopes = set()
+    for name in paths:
+        path = Path(name)
+        if (
+            path.suffix.lower() in {".md", ".rst"} and not name.startswith(".github/")
+        ) or (
+            name.startswith("docs/")
+            and path.suffix.lower() in {".html", ".css", ".png", ".jpg", ".svg"}
+        ):
+            scopes.add("docs")
+        elif (
+            name.startswith("src/desktop_2fa/app/")
+            or (name.startswith("tests/test_gui") and name.endswith(".py"))
+            or name == "tests/test_windows_language.py"
+            or (name.startswith("scripts/") and "gui" in path.name)
+        ):
+            scopes.add("gui")
+        else:
+            return "full"
+    return "gui" if "gui" in scopes else "docs"
+
+
+def validate_selected_gate(needs: dict, scope: str, *, release: bool = False) -> None:
+    if scope not in {"docs", "gui", "full"} or (release and scope != "full"):
+        raise ValueError("Invalid validation scope")
+    expected = {"changes": "success", "docs": "success"}
+    for job in ("quality", "tests", "package", "cli-minimum", "gui"):
+        required = (scope == "full") or (scope == "gui" and job in {"quality", "gui"})
+        expected[job] = "success" if required else "skipped"
+    if set(needs) != set(expected) or any(
+        needs[name].get("result") != result for name, result in expected.items()
+    ):
+        raise ValueError("Validation results do not match the selected CI plan")
+
+
+def main() -> None:
+    release = os.getenv("GITHUB_REF_TYPE") == "tag"
+    if os.getenv("NEEDS_JSON"):
+        needs = json.loads(os.environ["NEEDS_JSON"])
+        scope = needs.get("changes", {}).get("outputs", {}).get("scope", "")
+        validate_selected_gate(needs, scope, release=release)
+        return
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    base = event.get("pull_request", {}).get("base", {}).get("sha") or event.get(
+        "before"
+    )
+    head = (
+        event.get("pull_request", {}).get("head", {}).get("sha")
+        or os.environ["GITHUB_SHA"]
+    )
+    scope = "full"
+    if base and set(base) != {"0"} and not release:
+        try:
+            # No rename detection: both the deleted and added paths must be classified.
+            result = subprocess.run(
+                ["git", "diff", "--no-renames", "--name-only", "-z", base, head, "--"],
+                check=True,
+                capture_output=True,
+            )
+            paths = result.stdout.decode("utf-8").rstrip("\0").split("\0")
+            scope = select_scope(paths)
+        except (subprocess.CalledProcessError, UnicodeDecodeError):
+            scope = "full"
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+        stream.write(f"scope={scope}\n")
+    print(f"Validation scope: {scope}")
+
+
+if __name__ == "__main__":
+    main()
