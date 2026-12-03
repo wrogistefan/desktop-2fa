@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Recover GUI session state and release the password reference when starting
+  a vault worker raises an exception.
+
 - Keep GUI language/startup error notices visible through queued retranslation;
   a successful language change clears the earlier error.
 

@@ -1,5 +1,10 @@
 # GUI vault worker — #116, part 1
 
+Integration review hardening: a Python exception while starting the worker now
+releases its password reference, clears busy state and reports the existing
+fixed unexpected-error identifier. Synthetic create/unlock regressions verify
+that neither file access nor secret diagnostics occur and that retry succeeds.
+
 This increment directly supports Desktop-2FA v1.0 create/unlock flows. It adds a
 Qt background session adapter, not new cryptography or a storage format.
 The current application window does not instantiate it yet; GUI forms and file
