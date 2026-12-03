@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Recover GUI session state and release the password reference when starting
+  a vault worker raises an exception.
+
 - Keep GUI language/startup error notices visible through queued retranslation;
   a successful language change clears the earlier error.
 
@@ -28,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   in the Windows GUI packaging probe, with optional Qt keyboard regressions.
 
 ### Added
+
+- Development: background Qt create/unlock session adapter with create-only
+  publication, fixed error identifiers and stale-result rejection after lock
+  or shutdown. Form integration remains separate; crypto and vault format are unchanged.
 
 - Development: native Qt GUI shell with sidebar navigation and live language
   settings; vault operations and final release packaging remain separate tasks.

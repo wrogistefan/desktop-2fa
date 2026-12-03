@@ -48,11 +48,12 @@ All rows are pending unless their status explicitly says otherwise.
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
-| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
+| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A, colors, Segoe UI and spacing approved; icons and missing states pending |
 | M1 | `feat/gui-localization` | Pure language-selection policy | Implemented; PR #132; 26 policy tests |
 | M1 | `feat/windows-ui-language` | Read ordered Windows display-language preferences | Implemented; PR #134; 7 synthetic adapter tests and native read-only probe |
 | M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 65 focused + 44 package/release tests; GUI CI 3.11/3.13 passed; full GUI/translation review pending |
-| M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
+| M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | PR #136; 71 GUI + 44 package tests; GUI CI passed; manual acceptance pending |
+| M1 | `feat/gui-vault-worker` | #116, part 1: background create/unlock and result/session ownership | PR #137; 23 local regressions and Windows GUI CI 3.11/3.13 passed; full-suite verification in progress; forms not integrated |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
 | M1 | `feat/gui-add-account` | Validated manual account creation | Pending |
@@ -80,7 +81,8 @@ approval of product visuals; technical choices were approved separately. This
 work does not close issue #113 until the prototype acceptance evidence is complete.
 
 GUI proposals are available in [the design review](design/README.md).
-Sidebar A is the preferred direction; other visual details await approval.
+Sidebar A, dark palette, blue accents, Segoe UI and spacing are approved;
+icons and missing operation states await review.
 English, Polish, German, Italian and Japanese with automatic Windows UI-language
 selection and manual override are required for v1.0. See
 [localization requirements](design/localization.md). Build this infrastructure
