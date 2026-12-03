@@ -39,7 +39,9 @@ this is packaging scope, not authorization to redesign transfer.
 
 ## Delivery order
 
-Each row is one proposed branch/PR. Split further if review scope grows.
+Each row is a tracked task with a proposed branch. An issue may need several
+small PRs; split further if review scope grows. PRs close issues only after
+their acceptance criteria are met.
 All rows are pending unless their status explicitly says otherwise.
 
 | Stage | Branch | Deliverable / acceptance evidence | Status |
@@ -66,6 +68,34 @@ The early packaging spike precedes full GUI implementation to expose distributio
 risks. Final EXE/installer work follows stable user workflows. Error handling,
 security checks and documentation are required in each feature PR; their later
 rows consolidate and verify them rather than postponing them.
+
+## GitHub task tracking
+
+Planning is tracked by [PR #112](https://github.com/wrogistefan/desktop-2fa/pull/112).
+Implementation issues belong to milestone #5; dependency links are recorded in
+each issue. All implementation tasks are initially open and unverified.
+
+| Proposed branch | Issue |
+| --- | --- |
+| `spike/windows-gui` | [#113](https://github.com/wrogistefan/desktop-2fa/issues/113) |
+| `design/gui-foundation` | [#114](https://github.com/wrogistefan/desktop-2fa/issues/114) |
+| `feat/gui-shell` | [#115](https://github.com/wrogistefan/desktop-2fa/issues/115) |
+| `feat/gui-vault` | [#116](https://github.com/wrogistefan/desktop-2fa/issues/116) |
+| `feat/gui-accounts` | [#117](https://github.com/wrogistefan/desktop-2fa/issues/117) |
+| `feat/gui-add-account` | [#118](https://github.com/wrogistefan/desktop-2fa/issues/118) |
+| `feat/gui-edit-account` | [#119](https://github.com/wrogistefan/desktop-2fa/issues/119) |
+| `feat/gui-qr-import` | [#120](https://github.com/wrogistefan/desktop-2fa/issues/120) |
+| `feat/gui-backup-restore` | [#121](https://github.com/wrogistefan/desktop-2fa/issues/121) |
+| `feat/gui-settings-about` | [#122](https://github.com/wrogistefan/desktop-2fa/issues/122) |
+| `fix/gui-session-errors` | [#123](https://github.com/wrogistefan/desktop-2fa/issues/123) |
+| `build/windows-executable` | [#124](https://github.com/wrogistefan/desktop-2fa/issues/124) |
+| `build/windows-installer` | [#125](https://github.com/wrogistefan/desktop-2fa/issues/125) |
+| `ci/windows-release` | [#126](https://github.com/wrogistefan/desktop-2fa/issues/126) |
+| `docs/windows-onboarding` | [#127](https://github.com/wrogistefan/desktop-2fa/issues/127) |
+| `release/v1-rc` | [#128](https://github.com/wrogistefan/desktop-2fa/issues/128) |
+
+Existing transfer issues remain outside v1.0; this plan does not close or
+reclassify their technical acceptance criteria.
 
 ## Decisions requiring maintainer consultation
 
