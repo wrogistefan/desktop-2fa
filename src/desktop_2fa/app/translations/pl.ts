@@ -15,8 +15,33 @@
 <message numerus="yes"><source>%n account(s)</source><translation><numerusform>%n konto</numerusform><numerusform>%n konta</numerusform><numerusform>%n kont</numerusform></translation></message>
 <message><source>Could not read language preference.</source><translation>Nie udało się odczytać wyboru języka.</translation></message>
 <message><source>Could not change language.</source><translation>Nie udało się zmienić języka.</translation></message>
-<message><source>Vault locked</source><translation>Vault zablokowany</translation></message>
+<message><source>Vault locked</source><translation>Skarbiec zablokowany</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Odblokuj vault, aby kontynuować.</translation></message>
 <message><source>Development preview</source><translation>Wersja demonstracyjna</translation></message>
+<message><source>Create vault</source><translation>Utwórz skarbiec</translation></message>
+<message><source>Open existing vault</source><translation>Otwórz istniejący skarbiec</translation></message>
+<message><source>Unlock vault</source><translation>Odblokuj skarbiec</translation></message>
+<message><source>Password</source><translation>Hasło</translation></message>
+<message><source>Repeat password</source><translation>Powtórz hasło</translation></message>
+<message><source>Keep your password safe. It cannot be reset.</source><translation>Zachowaj hasło w bezpiecznym miejscu. Nie można go zresetować.</translation></message>
+<message><source>I accept using a weak password.</source><translation>Zgadzam się na użycie słabego hasła.</translation></message>
+<message><source>Back</source><translation>Wróć</translation></message>
+<message><source>Working…</source><translation>Przetwarzanie…</translation></message>
+<message><source>Vault unlocked</source><translation>Skarbiec odblokowany</translation></message>
+<message><source>Finishing the operation before closing…</source><translation>Kończenie operacji przed zamknięciem…</translation></message>
+<message><source>Passwords do not match.</source><translation>Hasła nie są identyczne.</translation></message>
+<message><source>Enter a non-empty password.</source><translation>Wpisz niepuste hasło.</translation></message>
+<message><source>Could not unlock the vault. Check the password and selected file.</source><translation>Nie udało się odblokować skarbca. Sprawdź hasło i wybrany plik.</translation></message>
+<message><source>This file is damaged or unsupported. Choose another vault.</source><translation>Plik jest uszkodzony lub nieobsługiwany. Wybierz inny skarbiec.</translation></message>
+<message><source>The selected file was not found. Choose it again.</source><translation>Nie znaleziono wybranego pliku. Wybierz go ponownie.</translation></message>
+<message><source>Could not access the file. Check permissions and available space.</source><translation>Nie można uzyskać dostępu do pliku. Sprawdź uprawnienia i wolne miejsce.</translation></message>
+<message><source>A file already exists there. Choose another name.</source><translation>Plik już istnieje. Wybierz inną nazwę.</translation></message>
+<message><source>The file changed or is in use. Select it again.</source><translation>Plik został zmieniony lub jest używany. Wybierz go ponownie.</translation></message>
+<message><source>The file may have been saved. Open it to check before trying again.</source><translation>Plik mógł zostać zapisany. Otwórz go i sprawdź przed ponowną próbą.</translation></message>
+<message><source>The operation failed. Try again.</source><translation>Operacja nie powiodła się. Spróbuj ponownie.</translation></message>
+<message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>Hasło jest słabe. Wybierz silniejsze lub potwierdź zgodę poniżej.</translation></message>
+<message><source>This password is too weak for your security settings.</source><translation>Hasło jest zbyt słabe dla Twoich ustawień bezpieczeństwa.</translation></message>
+<message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Nie udało się odczytać ustawień bezpieczeństwa. Sprawdź konfigurację przed ponowną próbą.</translation></message>
+<message><source>Vault files (*.bin);;All files (*)</source><translation>Pliki skarbca (*.bin);;Wszystkie pliki (*)</translation></message>
 </context>
 </TS>

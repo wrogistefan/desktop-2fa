@@ -18,5 +18,30 @@
 <message><source>Vault locked</source><translation>保管庫はロックされています</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>続行するには保管庫のロックを解除してください。</translation></message>
 <message><source>Development preview</source><translation>開発プレビュー</translation></message>
+<message><source>Create vault</source><translation>保管庫を作成</translation></message>
+<message><source>Open existing vault</source><translation>既存の保管庫を開く</translation></message>
+<message><source>Unlock vault</source><translation>保管庫のロックを解除</translation></message>
+<message><source>Password</source><translation>パスワード</translation></message>
+<message><source>Repeat password</source><translation>パスワードを再入力</translation></message>
+<message><source>Keep your password safe. It cannot be reset.</source><translation>パスワードを安全に保管してください。リセットはできません。</translation></message>
+<message><source>I accept using a weak password.</source><translation>弱いパスワードの使用に同意します。</translation></message>
+<message><source>Back</source><translation>戻る</translation></message>
+<message><source>Working…</source><translation>処理中…</translation></message>
+<message><source>Vault unlocked</source><translation>保管庫のロックが解除されました</translation></message>
+<message><source>Finishing the operation before closing…</source><translation>終了する前に処理を完了しています…</translation></message>
+<message><source>Passwords do not match.</source><translation>パスワードが一致しません。</translation></message>
+<message><source>Enter a non-empty password.</source><translation>パスワードを入力してください。</translation></message>
+<message><source>Could not unlock the vault. Check the password and selected file.</source><translation>保管庫のロックを解除できませんでした。パスワードと選択したファイルを確認してください。</translation></message>
+<message><source>This file is damaged or unsupported. Choose another vault.</source><translation>このファイルは破損しているか、未対応です。別の保管庫を選択してください。</translation></message>
+<message><source>The selected file was not found. Choose it again.</source><translation>選択したファイルが見つかりません。もう一度選択してください。</translation></message>
+<message><source>Could not access the file. Check permissions and available space.</source><translation>ファイルにアクセスできません。アクセス権限と空き容量を確認してください。</translation></message>
+<message><source>A file already exists there. Choose another name.</source><translation>同じ場所にファイルが既に存在します。別の名前を選択してください。</translation></message>
+<message><source>The file changed or is in use. Select it again.</source><translation>ファイルが変更されたか、使用中です。もう一度選択してください。</translation></message>
+<message><source>The file may have been saved. Open it to check before trying again.</source><translation>ファイルが保存された可能性があります。再試行する前に開いて確認してください。</translation></message>
+<message><source>The operation failed. Try again.</source><translation>処理に失敗しました。もう一度お試しください。</translation></message>
+<message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>このパスワードは弱いです。より強いものを選ぶか、下で同意してください。</translation></message>
+<message><source>This password is too weak for your security settings.</source><translation>このパスワードはセキュリティ設定の要件を満たしていません。</translation></message>
+<message><source>Could not read security settings. Check the configuration before trying again.</source><translation>セキュリティ設定を読み取れません。再試行する前に設定を確認してください。</translation></message>
+<message><source>Vault files (*.bin);;All files (*)</source><translation>保管庫ファイル (*.bin);;すべてのファイル (*)</translation></message>
 </context>
 </TS>

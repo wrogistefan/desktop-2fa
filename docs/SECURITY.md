@@ -275,9 +275,10 @@ behavior below. Review the source and installed version for a particular release
 
 ## Desktop GUI worker (development)
 
-The optional desktop GUI background create/unlock adapter is documented in
-[GUI vault worker security](gui-vault-security.md). It is not yet connected to
-production forms; no change to the CLI/Textual session or crypto is introduced.
+The optional desktop GUI create/unlock preview uses the existing Vault API with
+background work, masked/cleared password fields, manual/five-minute idle locking
+and deferred close. See [GUI vault security](gui-vault-security.md). This remains
+a development preview; CLI/Textual sessions and cryptography are unchanged.
 
 ## Textual session (0.11.0)
 

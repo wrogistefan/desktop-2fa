@@ -1,5 +1,6 @@
 """Local vault work off the Qt event loop, with explicit result ownership."""
 
+from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
 from typing import Literal
@@ -33,6 +34,9 @@ class VaultFailure(Enum):
     IO = "io"
     INVALID_INPUT = "invalid_input"
     UNEXPECTED = "unexpected"
+    WEAK_PASSWORD = "weak_password"
+    WEAK_REJECTED = "weak_rejected"
+    CONFIGURATION = "configuration"
 
 
 class _VaultWork(QThread):
@@ -43,18 +47,28 @@ class _VaultWork(QThread):
         path: Path,
         password: str,
         generation: int,
+        creation_policy: Callable[[str, bool], VaultFailure | None] | None,
+        allow_weak: bool,
     ) -> None:
         super().__init__(owner)
         self.operation = operation
         self.path = path
         self.generation = generation
         self._password = password
+        self._creation_policy = creation_policy
+        self._allow_weak = allow_weak
         self.result: Vault | None = None
         self.failure: VaultFailure | None = None
 
     def run(self) -> None:
         try:
             if self.operation == "create":
+                if self._creation_policy is not None:
+                    self.failure = self._creation_policy(
+                        self._password, self._allow_weak
+                    )
+                    if self.failure is not None:
+                        return
                 vault = Vault()
                 # Atomic create-only publication; never replace an existing file.
                 vault.save(self.path, self._password, overwrite=False)
@@ -98,7 +112,12 @@ class VaultSession(QObject):
     changed = Signal()
     ready_to_close = Signal()
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(
+        self,
+        parent: QObject | None = None,
+        *,
+        creation_policy: Callable[[str, bool], VaultFailure | None] | None = None,
+    ) -> None:
         super().__init__(parent)
         self.vault: Vault | None = None
         self.path: Path | None = None
@@ -106,6 +125,7 @@ class VaultSession(QObject):
         self._worker: _VaultWork | None = None
         self._generation = 0
         self._closing = False
+        self._creation_policy = creation_policy
 
     @property
     def busy(self) -> bool:
@@ -119,14 +139,19 @@ class VaultSession(QObject):
         if QThread.currentThread() != self.thread():
             raise RuntimeError("Vault session requires its owning GUI thread")
 
-    def create(self, path: Path, password: str) -> None:
-        self._start("create", path, password)
+    def create(self, path: Path, password: str, *, allow_weak: bool = False) -> None:
+        self._start("create", path, password, allow_weak=allow_weak)
 
     def unlock(self, path: Path, password: str) -> None:
         self._start("unlock", path, password)
 
     def _start(
-        self, operation: Literal["create", "unlock"], path: Path, password: str
+        self,
+        operation: Literal["create", "unlock"],
+        path: Path,
+        password: str,
+        *,
+        allow_weak: bool = False,
     ) -> None:
         self._check_thread()
         if self.busy or self._closing:
@@ -137,7 +162,15 @@ class VaultSession(QObject):
             raise ValueError("Password must not be empty")
         self._generation += 1
         self.vault, self.path, self.failure = None, None, None
-        worker = _VaultWork(self, operation, path, password, self._generation)
+        worker = _VaultWork(
+            self,
+            operation,
+            path,
+            password,
+            self._generation,
+            self._creation_policy,
+            allow_weak,
+        )
         worker.finished.connect(self._finished)
         self._worker = worker
         worker.start()

@@ -18,5 +18,30 @@
 <message><source>Vault locked</source><translation>Cassaforte bloccata</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Sblocca la cassaforte per continuare.</translation></message>
 <message><source>Development preview</source><translation>Anteprima di sviluppo</translation></message>
+<message><source>Create vault</source><translation>Crea cassaforte</translation></message>
+<message><source>Open existing vault</source><translation>Apri una cassaforte esistente</translation></message>
+<message><source>Unlock vault</source><translation>Sblocca cassaforte</translation></message>
+<message><source>Password</source><translation>Password</translation></message>
+<message><source>Repeat password</source><translation>Ripeti la password</translation></message>
+<message><source>Keep your password safe. It cannot be reset.</source><translation>Conserva la password al sicuro. Non può essere reimpostata.</translation></message>
+<message><source>I accept using a weak password.</source><translation>Accetto di usare una password debole.</translation></message>
+<message><source>Back</source><translation>Indietro</translation></message>
+<message><source>Working…</source><translation>Operazione in corso…</translation></message>
+<message><source>Vault unlocked</source><translation>Cassaforte sbloccata</translation></message>
+<message><source>Finishing the operation before closing…</source><translation>Completamento dell’operazione prima della chiusura…</translation></message>
+<message><source>Passwords do not match.</source><translation>Le password non coincidono.</translation></message>
+<message><source>Enter a non-empty password.</source><translation>Inserisci una password non vuota.</translation></message>
+<message><source>Could not unlock the vault. Check the password and selected file.</source><translation>Impossibile sbloccare la cassaforte. Controlla la password e il file selezionato.</translation></message>
+<message><source>This file is damaged or unsupported. Choose another vault.</source><translation>Il file è danneggiato o non supportato. Scegli un’altra cassaforte.</translation></message>
+<message><source>The selected file was not found. Choose it again.</source><translation>Il file selezionato non è stato trovato. Selezionalo di nuovo.</translation></message>
+<message><source>Could not access the file. Check permissions and available space.</source><translation>Impossibile accedere al file. Controlla i permessi e lo spazio disponibile.</translation></message>
+<message><source>A file already exists there. Choose another name.</source><translation>Esiste già un file. Scegli un altro nome.</translation></message>
+<message><source>The file changed or is in use. Select it again.</source><translation>Il file è stato modificato o è in uso. Selezionalo di nuovo.</translation></message>
+<message><source>The file may have been saved. Open it to check before trying again.</source><translation>Il file potrebbe essere stato salvato. Aprilo e controllalo prima di riprovare.</translation></message>
+<message><source>The operation failed. Try again.</source><translation>Operazione non riuscita. Riprova.</translation></message>
+<message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>La password è debole. Scegline una più sicura o conferma qui sotto.</translation></message>
+<message><source>This password is too weak for your security settings.</source><translation>La password è troppo debole per le tue impostazioni di sicurezza.</translation></message>
+<message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Impossibile leggere le impostazioni di sicurezza. Controlla la configurazione prima di riprovare.</translation></message>
+<message><source>Vault files (*.bin);;All files (*)</source><translation>File cassaforte (*.bin);;Tutti i file (*)</translation></message>
 </context>
 </TS>

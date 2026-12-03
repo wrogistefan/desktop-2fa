@@ -18,5 +18,30 @@
 <message><source>Vault locked</source><translation>Vault locked</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Unlock your vault to continue.</translation></message>
 <message><source>Development preview</source><translation>Development preview</translation></message>
+<message><source>Create vault</source><translation>Create vault</translation></message>
+<message><source>Open existing vault</source><translation>Open existing vault</translation></message>
+<message><source>Unlock vault</source><translation>Unlock vault</translation></message>
+<message><source>Password</source><translation>Password</translation></message>
+<message><source>Repeat password</source><translation>Repeat password</translation></message>
+<message><source>Keep your password safe. It cannot be reset.</source><translation>Keep your password safe. It cannot be reset.</translation></message>
+<message><source>I accept using a weak password.</source><translation>I accept using a weak password.</translation></message>
+<message><source>Back</source><translation>Back</translation></message>
+<message><source>Working…</source><translation>Working…</translation></message>
+<message><source>Vault unlocked</source><translation>Vault unlocked</translation></message>
+<message><source>Finishing the operation before closing…</source><translation>Finishing the operation before closing…</translation></message>
+<message><source>Passwords do not match.</source><translation>Passwords do not match.</translation></message>
+<message><source>Enter a non-empty password.</source><translation>Enter a non-empty password.</translation></message>
+<message><source>Could not unlock the vault. Check the password and selected file.</source><translation>Could not unlock the vault. Check the password and selected file.</translation></message>
+<message><source>This file is damaged or unsupported. Choose another vault.</source><translation>This file is damaged or unsupported. Choose another vault.</translation></message>
+<message><source>The selected file was not found. Choose it again.</source><translation>The selected file was not found. Choose it again.</translation></message>
+<message><source>Could not access the file. Check permissions and available space.</source><translation>Could not access the file. Check permissions and available space.</translation></message>
+<message><source>A file already exists there. Choose another name.</source><translation>A file already exists there. Choose another name.</translation></message>
+<message><source>The file changed or is in use. Select it again.</source><translation>The file changed or is in use. Select it again.</translation></message>
+<message><source>The file may have been saved. Open it to check before trying again.</source><translation>The file may have been saved. Open it to check before trying again.</translation></message>
+<message><source>The operation failed. Try again.</source><translation>The operation failed. Try again.</translation></message>
+<message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>This password is weak. Choose a stronger one or confirm below.</translation></message>
+<message><source>This password is too weak for your security settings.</source><translation>This password is too weak for your security settings.</translation></message>
+<message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Could not read security settings. Check the configuration before trying again.</translation></message>
+<message><source>Vault files (*.bin);;All files (*)</source><translation>Vault files (*.bin);;All files (*)</translation></message>
 </context>
 </TS>

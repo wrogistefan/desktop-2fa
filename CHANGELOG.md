@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Development: native GUI file selection, create/unlock forms, existing password
+  policy, manual/five-minute idle locking and deferred close. Five-language
+  labels and fixed error messages; no default vault is opened on startup.
+
 - Development: background Qt create/unlock session adapter with create-only
   publication, fixed error identifiers and stale-result rejection after lock
   or shutdown. Form integration remains separate; crypto and vault format are unchanged.
