@@ -1,5 +1,12 @@
 # Desktop shell — #115
 
+Integration review reproduced a language-save error disappearing after pending
+Qt LanguageChange events. Error source text is now retained and retranslated;
+a successful language selection clears it. Startup errors use the same path.
+The focused regression processes actual queued events; two additional cases
+cover startup-event persistence and clearing after success. The updated GUI
+set passes 76 tests, including the hardened probe tests inherited from #129.
+
 The maintainer approved layout A, its dark background, blue accents, Segoe UI
 and spacing. Icons and missing operation states still require separate review.
 

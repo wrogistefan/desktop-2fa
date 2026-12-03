@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Keep GUI language/startup error notices visible through queued retranslation;
+  a successful language change clears the earlier error.
+
 - Handle diagnostic GUI probe report-write failures, preserve timeout failure
   through worker completion and defer repeated close requests without duplicate
   signal connections.

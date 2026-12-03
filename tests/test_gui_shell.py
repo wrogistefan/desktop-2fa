@@ -63,16 +63,37 @@ def test_language_changes_in_place_and_persists(shell):
 
 
 def test_save_failure_keeps_previous_language_and_explains_error(shell, monkeypatch):
-    _, service, window = shell
+    app, service, window = shell
 
     def fail(preference):
         raise GuiPreferencesError("synthetic failure")
 
     monkeypatch.setattr(service.preferences, "save_language", fail)
     window.language_combo.setCurrentIndex(window.language_combo.findData("ja"))
+    app.processEvents()
     assert service.state.language == "en"
     assert window.language_combo.currentData() == "auto"
     assert window.notice.text() == "Could not save language preference."
+
+
+def test_successful_language_change_clears_previous_notice(shell):
+    app, _, window = shell
+    window.set_notice("Could not read language preference.")
+    app.processEvents()
+    assert window.notice.text() == "Could not read language preference."
+    window.language_combo.setCurrentIndex(window.language_combo.findData("pl"))
+    app.processEvents()
+    assert window.notice.text() == ""
+
+
+def test_startup_error_survives_language_events(shell):
+    from PySide6.QtCore import QEvent
+
+    app, _, window = shell
+    window.set_notice("Could not read language preference.")
+    app.sendEvent(window, QEvent(QEvent.Type.LanguageChange))
+    app.processEvents()
+    assert window.notice.text() == "Could not read language preference."
 
 
 def test_shell_import_does_not_load_vault_or_transfer():
