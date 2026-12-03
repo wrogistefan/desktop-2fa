@@ -28,6 +28,37 @@ from desktop_2fa.vault.vault import (
 PASSWORD = "SYNTHETIC test password, never a user credential"
 
 
+@pytest.mark.parametrize("operation", ["create", "unlock"])
+def test_thread_start_failure_releases_password_and_allows_retry(
+    session, tmp_path, monkeypatch, operation, capsys
+):
+    from desktop_2fa.app.vault_session import _VaultWork
+
+    _, owner = session
+    original_start = _VaultWork.start
+    failed_workers = []
+
+    def fail_start(worker):
+        failed_workers.append(worker)
+        raise RuntimeError("SYNTHETIC private thread diagnostic")
+
+    monkeypatch.setattr(_VaultWork, "start", fail_start)
+    path = tmp_path / "synthetic.bin"
+    getattr(owner, operation)(path, PASSWORD)
+    assert not owner.busy and owner.failure is VaultFailure.UNEXPECTED
+    assert owner.vault is None and owner.path is None and not path.exists()
+    assert failed_workers[0]._password == ""
+    output = capsys.readouterr()
+    assert not output.out and not output.err
+
+    monkeypatch.setattr(_VaultWork, "start", original_start)
+    monkeypatch.setattr(Vault, "save", lambda *args, **kwargs: None)
+    monkeypatch.setattr(Vault, "load", lambda *args, **kwargs: Vault())
+    getattr(owner, operation)(path, PASSWORD)
+    wait_until(lambda: not owner.busy)
+    assert owner.vault is not None and owner.failure is None
+
+
 def wait_until(predicate, timeout=15):
     deadline = time.monotonic() + timeout
     while not predicate() and time.monotonic() < deadline:

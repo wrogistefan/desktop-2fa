@@ -173,7 +173,13 @@ class VaultSession(QObject):
         )
         worker.finished.connect(self._finished)
         self._worker = worker
-        worker.start()
+        try:
+            worker.start()
+        except Exception:
+            self._worker = None
+            worker._password = ""
+            self.failure = VaultFailure.UNEXPECTED
+            worker.deleteLater()
         self.changed.emit()
 
     def lock(self) -> None:

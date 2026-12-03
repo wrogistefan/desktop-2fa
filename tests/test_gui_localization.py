@@ -143,6 +143,16 @@ def test_missing_catalog_keeps_english_ui_with_explicit_fallback(service, monkey
     assert translated("Accounts") == "Accounts"
 
 
+def test_missing_translation_package_uses_source_english(service, monkeypatch):
+    def missing(package):
+        raise ModuleNotFoundError("SYNTHETIC missing translation package")
+
+    monkeypatch.setattr(localization, "files", missing)
+    state = service.apply("ja", persist=False)
+    assert state.language == "en" and state.catalog_fallback
+    assert translated("Accounts") == "Accounts"
+
+
 def test_corrupt_or_missing_catalog_is_not_installed(tmp_path, monkeypatch):
     (tmp_path / "de.qm").write_bytes(b"synthetic invalid catalog")
     monkeypatch.setattr(localization, "files", lambda package: tmp_path)

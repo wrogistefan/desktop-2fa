@@ -35,6 +35,7 @@ class DesktopWindow(QMainWindow):
     def __init__(self, localization: Localization) -> None:
         super().__init__()
         self.localization = localization
+        self._notice_source = ""
         self.setWindowTitle("Desktop-2FA")
         self.setFont(QFont("Segoe UI", 11))
         self.resize(1100, 740)
@@ -144,13 +145,15 @@ class DesktopWindow(QMainWindow):
         try:
             self.localization.apply(self.language_combo.itemData(index))
         except (GuiPreferencesError, OSError):
-            self.retranslate()
-            self.notice.setText(text("Could not save language preference."))
+            self.set_notice("Could not save language preference.")
         except TranslationError:
-            self.retranslate()
-            self.notice.setText(text("Could not change language."))
+            self.set_notice("Could not change language.")
         else:
-            self.retranslate()
+            self.set_notice("")
+
+    def set_notice(self, source: str) -> None:
+        self._notice_source = source
+        self.retranslate()
 
     def retranslate(self) -> None:
         for button, heading, source in zip(
@@ -175,6 +178,7 @@ class DesktopWindow(QMainWindow):
             notice = "Windows language detection unavailable. English is shown."
         else:
             notice = ""
+        notice = self._notice_source or notice
         self.notice.setText(text(notice) if notice else "")
         self.about.setText("Desktop-2FA\n\n" + text("Development preview"))
 

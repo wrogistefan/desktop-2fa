@@ -15,7 +15,6 @@ def main() -> int:
     from .config import GuiPreferences, GuiPreferencesError
     from .localization import Localization, TranslationError
     from .vault_window import VaultWindow
-    from .window import text
 
     app = QApplication(sys.argv)
     localization = Localization(app, GuiPreferences())
@@ -27,7 +26,7 @@ def main() -> int:
     window = VaultWindow(localization)
     if startup_error:
         window.navigate(2)
-        window.notice.setText(text("Could not read language preference."))
+        window.set_notice("Could not read language preference.")
     window.show()
     try:
         return app.exec()
