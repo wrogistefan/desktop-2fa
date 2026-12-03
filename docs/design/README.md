@@ -49,9 +49,8 @@ review against actual exception behavior before implementation.
 
 ## Maintainer decisions requested
 
-1. A (sidebar) is preferred; refine this direction without treating all visuals
-   as approved. B remains an alternative reference.
-2. Approve/adjust proposed palette, Segoe UI typography, spacing and visual density.
+1. A (sidebar) is approved as the GUI foundation. B remains an alternative reference.
+2. The maintainer approved the dark palette, blue accents, Segoe UI and spacing.
 3. Approved v1.0 languages: English, Polish, German, Italian and Japanese. Follow
    Windows display-language preferences automatically, with a persistent manual
    override and a way to return to automatic mode. The mockup remains Polish;
@@ -61,7 +60,7 @@ See [localization requirements](localization.md). Localization infrastructure
 must precede production screen text, rather than being added only in Settings.
 
 Later design review must approve icons and all remaining states. A chosen layout
-alone does not complete #114. No production GUI is implemented in this branch.
+alone does not complete #114. The Qt shell is tracked separately in #115.
 
 ## Verification
 

@@ -1,0 +1,184 @@
+"""Approved desktop shell, without vault operations or secret data."""
+
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtGui import QFont, QKeyEvent
+from PySide6.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QScrollArea,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .config import GuiPreferencesError
+from .localization import Localization, TranslationError
+
+
+def text(source: str) -> str:
+    return QCoreApplication.translate("Desktop2FA", source)
+
+
+class NavigationButton(QPushButton):
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.click()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
+class DesktopWindow(QMainWindow):
+    def __init__(self, localization: Localization) -> None:
+        super().__init__()
+        self.localization = localization
+        self.setWindowTitle("Desktop-2FA")
+        self.setFont(QFont("Segoe UI", 11))
+        self.resize(1100, 740)
+        self.setMinimumSize(800, 560)
+        self.setStyleSheet("""
+            QWidget { background: #0d1117; color: #e6edf3; }
+            QWidget#sidebar { background: #161b22; }
+            QLabel { background: transparent; }
+            QLabel#brand { font-size: 22px; font-weight: 600; }
+            QLabel#heading { font-size: 28px; font-weight: 600; }
+            QLabel#status { color: #aab7c5; }
+            QPushButton { text-align: left; padding: 12px 16px;
+                border: 2px solid transparent; border-radius: 6px;
+                background: #161b22; }
+            QPushButton:hover { background: #21262d; }
+            QPushButton:checked { background: #1f6feb; color: white; }
+            QPushButton:focus, QComboBox:focus { border: 2px solid #58a6ff; }
+            QComboBox { padding: 10px; border: 2px solid #30363d;
+                border-radius: 6px; background: #161b22; }
+            QComboBox QAbstractItemView { background: #161b22;
+                selection-background-color: #1f6feb; }
+            QScrollArea { border: none; }
+        """)
+        root = QWidget()
+        self.setCentralWidget(root)
+        layout = QHBoxLayout(root)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        sidebar = QWidget()
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(224)
+        navigation = QVBoxLayout(sidebar)
+        navigation.setContentsMargins(20, 28, 20, 24)
+        navigation.setSpacing(12)
+        brand = QLabel("Desktop-2FA")
+        brand.setObjectName("brand")
+        navigation.addWidget(brand)
+        navigation.addSpacing(28)
+        self.pages = QStackedWidget()
+        self.buttons: list[NavigationButton] = []
+        self.headings: list[QLabel] = []
+        self.page_layouts: list[QVBoxLayout] = []
+        for index in range(4):
+            button = NavigationButton()
+            button.setCheckable(True)
+            button.clicked.connect(lambda checked=False, i=index: self.navigate(i))
+            navigation.addWidget(button)
+            self.buttons.append(button)
+            page = QWidget()
+            contents = QVBoxLayout(page)
+            contents.setContentsMargins(36, 32, 36, 32)
+            contents.setSpacing(24)
+            heading = QLabel()
+            heading.setObjectName("heading")
+            heading.setWordWrap(True)
+            contents.addWidget(heading)
+            self.headings.append(heading)
+            self.page_layouts.append(contents)
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setWidget(page)
+            self.pages.addWidget(scroll)
+        navigation.addStretch()
+        self.status = QLabel()
+        self.status.setObjectName("status")
+        self.status.setWordWrap(True)
+        navigation.addWidget(self.status)
+        layout.addWidget(sidebar)
+        layout.addWidget(self.pages, 1)
+        self.locked_labels = [QLabel(), QLabel()]
+        for i, label in enumerate(self.locked_labels):
+            label.setWordWrap(True)
+            self.page_layouts[i].addWidget(label)
+            self.page_layouts[i].addStretch()
+        self.language_label = QLabel()
+        self.language_combo = QComboBox()
+        for language_name, value in (
+            ("", "auto"),
+            ("English", "en"),
+            ("Polski", "pl"),
+            ("Deutsch", "de"),
+            ("Italiano", "it"),
+            ("日本語", "ja"),
+        ):
+            self.language_combo.addItem(language_name, value)
+        self.language_label.setBuddy(self.language_combo)
+        self.page_layouts[2].addWidget(self.language_label)
+        self.page_layouts[2].addWidget(self.language_combo)
+        self.notice = QLabel()
+        self.notice.setWordWrap(True)
+        self.page_layouts[2].addWidget(self.notice)
+        self.page_layouts[2].addStretch()
+        self.about = QLabel()
+        self.about.setWordWrap(True)
+        self.page_layouts[3].addWidget(self.about)
+        self.page_layouts[3].addStretch()
+        self.language_combo.currentIndexChanged.connect(self.change_language)
+        self.retranslate()
+        self.navigate(0)
+
+    def navigate(self, index: int) -> None:
+        self.pages.setCurrentIndex(index)
+        for i, button in enumerate(self.buttons):
+            button.setChecked(i == index)
+
+    def change_language(self, index: int) -> None:
+        try:
+            self.localization.apply(self.language_combo.itemData(index))
+        except (GuiPreferencesError, OSError):
+            self.retranslate()
+            self.notice.setText(text("Could not save language preference."))
+        except TranslationError:
+            self.retranslate()
+            self.notice.setText(text("Could not change language."))
+        else:
+            self.retranslate()
+
+    def retranslate(self) -> None:
+        for button, heading, source in zip(
+            self.buttons, self.headings, ("Accounts", "Backups", "Settings", "About")
+        ):
+            button.setText(text(source))
+            heading.setText(text(source))
+        self.status.setText(text("Vault locked"))
+        for label in self.locked_labels:
+            label.setText(text("Unlock your vault to continue."))
+        self.language_label.setText(text("Language"))
+        self.language_combo.blockSignals(True)
+        self.language_combo.setItemText(0, text("Automatic (Windows)"))
+        self.language_combo.setCurrentIndex(
+            self.language_combo.findData(self.localization.state.preference)
+        )
+        self.language_combo.blockSignals(False)
+        state = self.localization.state
+        if state.catalog_fallback:
+            notice = "Translations unavailable. English is shown."
+        elif state.detection_failed:
+            notice = "Windows language detection unavailable. English is shown."
+        else:
+            notice = ""
+        self.notice.setText(text(notice) if notice else "")
+        self.about.setText("Desktop-2FA\n\n" + text("Development preview"))
+
+    def changeEvent(self, event: QEvent) -> None:
+        if event.type() == QEvent.Type.LanguageChange and hasattr(self, "about"):
+            self.retranslate()
+        super().changeEvent(event)

@@ -38,6 +38,9 @@ dependencies = [
 desktop-2fa = "desktop_2fa.cli.main:app"
 d2fa = "desktop_2fa.cli.main:app"
 
+[project.gui-scripts]
+desktop-2fa-gui = "desktop_2fa.app.main:main"
+
 
 [project.optional-dependencies]
 gui = ["PySide6-Essentials==6.12.1"]

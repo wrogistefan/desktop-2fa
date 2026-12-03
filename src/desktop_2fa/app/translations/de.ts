@@ -15,5 +15,8 @@
 <message numerus="yes"><source>%n account(s)</source><translation><numerusform>%n Konto</numerusform><numerusform>%n Konten</numerusform></translation></message>
 <message><source>Could not read language preference.</source><translation>Die Spracheinstellung konnte nicht gelesen werden.</translation></message>
 <message><source>Could not change language.</source><translation>Die Sprache konnte nicht geändert werden.</translation></message>
+<message><source>Vault locked</source><translation>Tresor gesperrt</translation></message>
+<message><source>Unlock your vault to continue.</source><translation>Entsperren Sie Ihren Tresor, um fortzufahren.</translation></message>
+<message><source>Development preview</source><translation>Entwicklungsvorschau</translation></message>
 </context>
 </TS>

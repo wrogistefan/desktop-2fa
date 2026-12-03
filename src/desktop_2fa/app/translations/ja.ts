@@ -15,5 +15,8 @@
 <message numerus="yes"><source>%n account(s)</source><translation><numerusform>%n 件のアカウント</numerusform></translation></message>
 <message><source>Could not read language preference.</source><translation>言語設定を読み取れませんでした。</translation></message>
 <message><source>Could not change language.</source><translation>言語を変更できませんでした。</translation></message>
+<message><source>Vault locked</source><translation>保管庫はロックされています</translation></message>
+<message><source>Unlock your vault to continue.</source><translation>続行するには保管庫のロックを解除してください。</translation></message>
+<message><source>Development preview</source><translation>開発プレビュー</translation></message>
 </context>
 </TS>
