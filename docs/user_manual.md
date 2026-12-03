@@ -21,6 +21,16 @@ Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for des
 
 ## Quick Start
 
+### Windows GUI development preview
+
+The v1.0 desktop preview supports creating a vault, opening an existing file,
+password unlock, manual/idle lock and five interface languages. It is not the
+published 0.11.0 interface or a finished v1.0 release. Account lists/codes and
+backup/restore are separate upcoming GUI tasks. See the [preview guide and
+screenshots](design/gui-vault.md); keep the entire preview folder together.
+Create/open uses an explicitly selected file and never replaces an existing
+destination during creation. Keep your password safe: it cannot be reset.
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions

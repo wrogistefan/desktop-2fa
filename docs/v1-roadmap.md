@@ -53,8 +53,9 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/windows-ui-language` | Read ordered Windows display-language preferences | Implemented; PR #134; 7 synthetic adapter tests and native read-only probe |
 | M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 65 focused + 44 package/release tests; GUI CI 3.11/3.13 passed; full GUI/translation review pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | PR #136; 71 GUI + 44 package tests; GUI CI passed; manual acceptance pending |
-| M1 | `feat/gui-vault-worker` | #116, part 1: background create/unlock and result/session ownership | PR #137; 23 local regressions and Windows GUI CI 3.11/3.13 passed; full-suite verification in progress; forms not integrated |
-| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
+| M1 | `feat/gui-vault-worker` | #116, part 1: background create/unlock and result/session ownership | PR #137; 23 local regressions and Windows GUI CI passed; integrated full regression passed in #138 |
+| M1 | `feat/gui-vault-forms` | #116, part 2: approved file dialogs, create/unlock forms and session controls | PR #138; 107 GUI tests, full suite 1698 passed/8 skipped, GUI CI passed; maintainer confirmed create/lock/wrong-password/unlock; clean-host details and visual acceptance pending |
+| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Split into worker and forms PRs; final #116 acceptance pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
 | M1 | `feat/gui-add-account` | Validated manual account creation | Pending |
 | M1 | `feat/gui-edit-account` | Agreed editing scope and confirmed deletion; preserve TOTP parameters | Pending |

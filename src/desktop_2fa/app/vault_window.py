@@ -1,0 +1,322 @@
+"""Approved create/open forms and local session controls for the desktop GUI."""
+
+import time
+from pathlib import Path
+
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer
+from PySide6.QtGui import QCloseEvent
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QLabel,
+    QLineEdit,
+    QProgressBar,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .localization import Localization
+from .password_policy import check_creation_password
+from .vault_session import VaultFailure, VaultSession
+from .window import DesktopWindow, NavigationButton, text
+
+FAILURE_TEXT = {
+    VaultFailure.AUTHENTICATION: "Could not unlock the vault. Check the password and selected file.",
+    VaultFailure.FORMAT: "This file is damaged or unsupported. Choose another vault.",
+    VaultFailure.NOT_FOUND: "The selected file was not found. Choose it again.",
+    VaultFailure.PERMISSION: "Could not access the file. Check permissions and available space.",
+    VaultFailure.IO: "Could not access the file. Check permissions and available space.",
+    VaultFailure.DESTINATION_EXISTS: "A file already exists there. Choose another name.",
+    VaultFailure.CONFLICT: "The file changed or is in use. Select it again.",
+    VaultFailure.UNCERTAIN_WRITE: "The file may have been saved. Open it to check before trying again.",
+    VaultFailure.INVALID_INPUT: "Enter a non-empty password.",
+    VaultFailure.UNEXPECTED: "The operation failed. Try again.",
+    VaultFailure.WEAK_PASSWORD: "This password is weak. Choose a stronger one or confirm below.",
+    VaultFailure.WEAK_REJECTED: "This password is too weak for your security settings.",
+    VaultFailure.CONFIGURATION: "Could not read security settings. Check the configuration before trying again.",
+}
+
+
+class VaultWindow(DesktopWindow):
+    def __init__(
+        self, localization: Localization, session: VaultSession | None = None
+    ) -> None:
+        super().__init__(localization)
+        self.session = (
+            session
+            if session is not None
+            else VaultSession(self, creation_policy=check_creation_password)
+        )
+        self._selected: Path | None = None
+        self._create = False
+        self._error_source = ""
+        self._last_input = time.monotonic()
+        self._was_unlocked = False
+        self._form_pages = QStackedWidget()
+        self.page_layouts[0].insertWidget(1, self._form_pages, 1)
+        self.locked_labels[0].hide()
+        landing, form, unlocked = QWidget(), QWidget(), QWidget()
+        for page in (landing, form, unlocked):
+            self._form_pages.addWidget(page)
+        welcome = QVBoxLayout(landing)
+        welcome.setContentsMargins(0, 0, 0, 0)
+        self.create_button = NavigationButton()
+        self.create_button.setObjectName("primaryAction")
+        self.open_button = NavigationButton()
+        self.create_button.clicked.connect(lambda: self.choose_file(True))
+        self.open_button.clicked.connect(lambda: self.choose_file(False))
+        welcome.addWidget(self.create_button)
+        welcome.addWidget(self.open_button)
+        welcome.addStretch()
+        fields = QVBoxLayout(form)
+        fields.setContentsMargins(0, 0, 0, 0)
+        fields.setSpacing(16)
+        self.file_label = QLabel()
+        self.file_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.file_label.setWordWrap(True)
+        fields.addWidget(self.file_label)
+        self.password = QLineEdit()
+        self.confirm = QLineEdit()
+        self.password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.confirm.setEchoMode(QLineEdit.EchoMode.Password)
+        self.password_label, self.confirm_label = QLabel(), QLabel()
+        self.password_label.setBuddy(self.password)
+        self.confirm_label.setBuddy(self.confirm)
+        fields.addWidget(self.password_label)
+        fields.addWidget(self.password)
+        fields.addWidget(self.confirm_label)
+        fields.addWidget(self.confirm)
+        self.warning = QLabel()
+        self.warning.setWordWrap(True)
+        fields.addWidget(self.warning)
+        self.allow_weak = QCheckBox()
+        fields.addWidget(self.allow_weak)
+        self.error = QLabel()
+        self.error.setTextFormat(Qt.TextFormat.PlainText)
+        self.error.setWordWrap(True)
+        fields.addWidget(self.error)
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.setAccessibleName(text("Working…"))
+        fields.addWidget(self.progress)
+        self.submit = NavigationButton()
+        self.submit.setObjectName("primaryAction")
+        self.back = NavigationButton()
+        self.submit.clicked.connect(self.submit_form)
+        self.password.returnPressed.connect(self.submit_form)
+        self.confirm.returnPressed.connect(self.submit_form)
+        self.back.clicked.connect(self.cancel_form)
+        fields.addWidget(self.submit)
+        fields.addWidget(self.back)
+        fields.addStretch()
+        success = QVBoxLayout(unlocked)
+        success.setContentsMargins(0, 0, 0, 0)
+        self.success = QLabel()
+        self.success.setWordWrap(True)
+        success.addWidget(self.success)
+        success.addStretch()
+        self.lock_button = NavigationButton()
+        self.lock_button.clicked.connect(self.lock_session)
+        sidebar = self.status.parentWidget()
+        sidebar_layout = sidebar.layout() if sidebar is not None else None
+        if sidebar_layout is not None:
+            sidebar_layout.addWidget(self.lock_button)
+        self.session.changed.connect(self.session_changed)
+        self.session.ready_to_close.connect(self.close)
+        self._idle_timer = QTimer(self)
+        self._idle_timer.timeout.connect(self.check_idle)
+        self._idle_timer.start(1000)
+        application = QApplication.instance()
+        if application is not None:
+            application.installEventFilter(self)
+        self.setStyleSheet(self.styleSheet() + """
+            QLineEdit { padding: 10px; background: #161b22;
+                border: 2px solid #30363d; border-radius: 6px; }
+            QLineEdit:focus { border-color: #58a6ff; }
+            QPushButton:disabled { color: #aab7c5; }
+            QPushButton#primaryAction { background: #1f6feb; color: white; }
+        """)
+        self.session_changed()
+
+    def choose_file(self, create: bool) -> None:
+        if self.session.busy or self.session.closing:
+            return
+        if create:
+            selected, _ = QFileDialog.getSaveFileName(
+                self,
+                text("Create vault"),
+                "",
+                text("Vault files (*.bin);;All files (*)"),
+                options=QFileDialog.Option.DontConfirmOverwrite,
+            )
+        else:
+            selected, _ = QFileDialog.getOpenFileName(
+                self,
+                text("Open existing vault"),
+                "",
+                text("Vault files (*.bin);;All files (*)"),
+            )
+        if selected:
+            self.show_form(Path(selected), create=create)
+
+    def clear_inputs(self) -> None:
+        self.password.clear()
+        self.confirm.clear()
+        self.allow_weak.setChecked(False)
+
+    def show_form(self, path: Path, *, create: bool) -> None:
+        if self.session.busy or self.session.closing:
+            return
+        self.clear_inputs()
+        self._selected, self._create, self._error_source = path, create, ""
+        self.file_label.setText(str(path))
+        self._form_pages.setCurrentIndex(1)
+        self.retranslate()
+        self.password.setFocus()
+
+    def submit_form(self) -> None:
+        if self.session.busy or self.session.closing or self._selected is None:
+            return
+        password = self.password.text()
+        confirmed = password == self.confirm.text()
+        allow_weak = self.allow_weak.isChecked()
+        self.clear_inputs()
+        if not password or (self._create and not password.strip()):
+            self._error_source = "Enter a non-empty password."
+        elif self._create and not confirmed:
+            self._error_source = "Passwords do not match."
+        else:
+            self._error_source = ""
+            if self._create:
+                self.session.create(self._selected, password, allow_weak=allow_weak)
+            else:
+                self.session.unlock(self._selected, password)
+        password = ""
+        self.retranslate()
+
+    def cancel_form(self) -> None:
+        if self.session.busy:
+            return
+        self.clear_inputs()
+        self._selected, self._error_source = None, ""
+        self._form_pages.setCurrentIndex(0)
+        self.retranslate()
+
+    def lock_session(self) -> None:
+        self.clear_inputs()
+        self._selected, self._error_source = None, ""
+        self.session.lock()
+        self._form_pages.setCurrentIndex(0)
+        self.retranslate()
+
+    def session_changed(self) -> None:
+        unlocked = self.session.vault is not None
+        if unlocked:
+            if not self._was_unlocked:
+                self._last_input = time.monotonic()
+            self._form_pages.setCurrentIndex(2)
+        elif self.session.closing:
+            self.clear_inputs()
+        elif self.session.failure is not None:
+            self._error_source = FAILURE_TEXT[self.session.failure]
+        self._was_unlocked = unlocked
+        for control in (
+            self.create_button,
+            self.open_button,
+            self.submit,
+            self.back,
+            self.password,
+            self.confirm,
+            self.allow_weak,
+        ):
+            control.setEnabled(not self.session.busy and not self.session.closing)
+        self.lock_button.setEnabled(
+            (unlocked or self.session.busy) and not self.session.closing
+        )
+        self.progress.setVisible(self.session.busy)
+        self.retranslate()
+
+    def check_idle(self) -> None:
+        if (
+            self.session.vault is not None or self.session.busy
+        ) and time.monotonic() - self._last_input >= 300:
+            self.lock_session()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if (
+            hasattr(self, "session")
+            and isinstance(watched, QWidget)
+            and (watched is self or self.isAncestorOf(watched))
+            and event.type()
+            in (
+                QEvent.Type.KeyPress,
+                QEvent.Type.MouseButtonPress,
+                QEvent.Type.MouseMove,
+                QEvent.Type.Wheel,
+                QEvent.Type.TouchBegin,
+                QEvent.Type.InputMethod,
+            )
+        ):
+            self._last_input = time.monotonic()
+        return super().eventFilter(watched, event)
+
+    def navigate(self, index: int) -> None:
+        if hasattr(self, "password") and index != 0:
+            self.clear_inputs()
+        super().navigate(index)
+
+    def retranslate(self) -> None:
+        super().retranslate()
+        if not hasattr(self, "lock_button"):
+            return
+        self.create_button.setText(text("Create vault"))
+        self.open_button.setText(text("Open existing vault"))
+        self.password_label.setText(text("Password"))
+        self.confirm_label.setText(text("Repeat password"))
+        self.warning.setText(text("Keep your password safe. It cannot be reset."))
+        self.allow_weak.setText(text("I accept using a weak password."))
+        for control in (
+            self.confirm,
+            self.confirm_label,
+            self.warning,
+            self.allow_weak,
+        ):
+            control.setVisible(self._create)
+        self.submit.setText(text("Create vault" if self._create else "Unlock vault"))
+        self.back.setText(text("Back"))
+        self.lock_button.setText(text("Lock"))
+        self.error.setText(text(self._error_source) if self._error_source else "")
+        self.progress.setAccessibleName(text("Working…"))
+        if self.session.closing:
+            status = "Finishing the operation before closing…"
+        elif self.session.busy:
+            status = "Working…"
+        elif self.session.vault is not None:
+            status = "Vault unlocked"
+        else:
+            status = "Vault locked"
+        self.status.setText(text(status))
+        self.locked_labels[1].setVisible(self.session.vault is None)
+        if self._form_pages.currentIndex() == 1:
+            self.headings[0].setText(
+                text("Create vault" if self._create else "Unlock vault")
+            )
+        count = len(self.session.vault.entries) if self.session.vault is not None else 0
+        self.success.setText(
+            text("Vault unlocked")
+            + "\n"
+            + QApplication.translate("Desktop2FA", "%n account(s)", None, count)
+        )
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.clear_inputs()
+        if not self.session.shutdown():
+            event.ignore()
+            return
+        self._idle_timer.stop()
+        application = QApplication.instance()
+        if application is not None:
+            application.removeEventFilter(self)
+        super().closeEvent(event)

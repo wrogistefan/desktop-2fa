@@ -18,5 +18,30 @@
 <message><source>Vault locked</source><translation>Tresor gesperrt</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Entsperren Sie Ihren Tresor, um fortzufahren.</translation></message>
 <message><source>Development preview</source><translation>Entwicklungsvorschau</translation></message>
+<message><source>Create vault</source><translation>Tresor erstellen</translation></message>
+<message><source>Open existing vault</source><translation>Vorhandenen Tresor öffnen</translation></message>
+<message><source>Unlock vault</source><translation>Tresor entsperren</translation></message>
+<message><source>Password</source><translation>Passwort</translation></message>
+<message><source>Repeat password</source><translation>Passwort wiederholen</translation></message>
+<message><source>Keep your password safe. It cannot be reset.</source><translation>Bewahren Sie Ihr Passwort sicher auf. Es kann nicht zurückgesetzt werden.</translation></message>
+<message><source>I accept using a weak password.</source><translation>Ich akzeptiere die Verwendung eines schwachen Passworts.</translation></message>
+<message><source>Back</source><translation>Zurück</translation></message>
+<message><source>Working…</source><translation>Wird verarbeitet…</translation></message>
+<message><source>Vault unlocked</source><translation>Tresor entsperrt</translation></message>
+<message><source>Finishing the operation before closing…</source><translation>Vorgang wird vor dem Schließen abgeschlossen…</translation></message>
+<message><source>Passwords do not match.</source><translation>Die Passwörter stimmen nicht überein.</translation></message>
+<message><source>Enter a non-empty password.</source><translation>Geben Sie ein nicht leeres Passwort ein.</translation></message>
+<message><source>Could not unlock the vault. Check the password and selected file.</source><translation>Der Tresor konnte nicht entsperrt werden. Prüfen Sie Passwort und Datei.</translation></message>
+<message><source>This file is damaged or unsupported. Choose another vault.</source><translation>Diese Datei ist beschädigt oder wird nicht unterstützt. Wählen Sie einen anderen Tresor.</translation></message>
+<message><source>The selected file was not found. Choose it again.</source><translation>Die ausgewählte Datei wurde nicht gefunden. Wählen Sie sie erneut aus.</translation></message>
+<message><source>Could not access the file. Check permissions and available space.</source><translation>Zugriff auf die Datei nicht möglich. Prüfen Sie Berechtigungen und freien Speicherplatz.</translation></message>
+<message><source>A file already exists there. Choose another name.</source><translation>Dort existiert bereits eine Datei. Wählen Sie einen anderen Namen.</translation></message>
+<message><source>The file changed or is in use. Select it again.</source><translation>Die Datei wurde geändert oder wird verwendet. Wählen Sie sie erneut aus.</translation></message>
+<message><source>The file may have been saved. Open it to check before trying again.</source><translation>Die Datei wurde möglicherweise gespeichert. Öffnen und prüfen Sie sie vor einem erneuten Versuch.</translation></message>
+<message><source>The operation failed. Try again.</source><translation>Der Vorgang ist fehlgeschlagen. Versuchen Sie es erneut.</translation></message>
+<message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>Dieses Passwort ist schwach. Wählen Sie ein stärkeres oder bestätigen Sie unten.</translation></message>
+<message><source>This password is too weak for your security settings.</source><translation>Dieses Passwort ist für Ihre Sicherheitseinstellungen zu schwach.</translation></message>
+<message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Sicherheitseinstellungen konnten nicht gelesen werden. Prüfen Sie die Konfiguration vor einem erneuten Versuch.</translation></message>
+<message><source>Vault files (*.bin);;All files (*)</source><translation>Tresordateien (*.bin);;Alle Dateien (*)</translation></message>
 </context>
 </TS>

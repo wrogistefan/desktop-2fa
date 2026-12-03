@@ -6,9 +6,9 @@ fixed unexpected-error identifier. Synthetic create/unlock regressions verify
 that neither file access nor secret diagnostics occur and that retry succeeds.
 
 This increment directly supports Desktop-2FA v1.0 create/unlock flows. It adds a
-Qt background session adapter, not new cryptography or a storage format.
-The current application window does not instantiate it yet; GUI forms and file
-selection remain a separate increment pending maintainer decisions.
+Qt background session adapter, not new cryptography or a storage format. Part 1
+is delivered in #137. The next increment connects it to the approved create/open
+forms and file-selection flow; see [GUI vault preview](design/gui-vault.md).
 
 ## Compatibility and boundaries
 
@@ -20,10 +20,13 @@ or open a default vault. CLI/Textual behavior and all crypto parameters, model
 validation, size/type limits, revisions and publication guards are unchanged.
 No migration or Watch standard update is required.
 
-The caller must validate creation forms and apply the existing interactive
-password policy before submitting work. The adapter enforces non-empty
-passwords but does not replace that UI policy. It is not a user-facing API
-for bypassing password confirmation or strength checks.
+The desktop window validates non-empty matching new passwords and supplies a
+creation-policy callback, executed in the worker. It uses the existing zxcvbn
+score threshold of 3, explicit weak-password consent, and the existing
+`~/.config/d2fa/config.toml` `security.reject_weak_passwords` setting. Consent
+cannot override configured rejection. Malformed/unreadable settings fail closed.
+The shared evaluator is unchanged; raw feedback is never displayed or logged.
+The low-level session adapter is not a substitute for UI password validation.
 
 ## Lifetime and failure behavior
 
@@ -57,18 +60,28 @@ invalid/unsupported/missing files, occupied destinations, pre-publication I/O
 failure, post-publication uncertainty, late unlock/create after lock/shutdown,
 event-loop responsiveness, fixed errors and password-reference release.
 
-Local Windows/Python 3.13: 23 focused regressions passed. Ruff, targeted Black,
-mypy and workflow lint passed. A full regression run has been started; its
-result will be recorded separately, rather than inferred from focused tests.
+Local Windows/Python 3.13: 23 focused adapter regressions passed. The integrated
+forms increment passed all 107 focused GUI tests and a standard native full
+run (1698 passed, 8 skipped). Ruff, targeted Black, mypy and workflow lint passed.
+Exact evidence, earlier diagnostic failures and limitations are recorded in the
+[GUI vault guide](design/gui-vault.md); these tests do not establish security.
 
 Draft delivery: [PR #137](https://github.com/wrogistefan/desktop-2fa/pull/137),
 stacked on #136. GUI checks passed on Windows/Python 3.11 and 3.13 for code
 commit `33a6409`: [CI run](https://github.com/wrogistefan/desktop-2fa/actions/runs/47164397592).
 This is not evidence that the full release gate or manual GUI acceptance passed.
 
-Part 2 must integrate approved forms, password policy, manual/idle locking,
-secret-field clearing, language switching, safe close deferral and actionable
-localized errors. It must not expose an unlocked GUI without those protections.
+The integrated preview masks password/repeat fields and clears both on submission
+(including validation failure), Back, navigation away, lock and close. A language
+change updates labels in place and preserves active input; it does not authenticate
+the user or extend idle time. Explicit input updates a monotonic timer. Five
+minutes without input locks the session, including invalidating active work.
+Window close clears fields and waits for worker completion before destroying Qt
+objects. Only fixed localized errors are shown. Selecting a file never unlocks
+it automatically; startup never discovers or opens a default vault.
+
+Remaining verification includes native accessibility, OS display scaling and
+clean-machine acceptance; current tests do not establish security.
 Account mutations/export/backup remain separate tasks requiring their existing
 per-operation authentication and stale-write protections. No networking, pairing
 or transfer features are included.

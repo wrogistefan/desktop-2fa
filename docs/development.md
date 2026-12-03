@@ -71,6 +71,19 @@ from `scripts/gui-spike-requirements.txt`. See
 [localization requirements and evidence](design/localization.md) for behavior,
 synthetic test paths and current limits.
 
+## Native vault GUI (v1.0 development)
+
+With `.[dev,gui]` installed, launch the desktop preview using
+`.venv/Scripts/python.exe scripts/gui_shell.py` or the separate installed
+`desktop-2fa-gui` entry point. The current preview supports explicit file
+selection, create/unlock, language selection and session locking. It never opens
+the default CLI vault automatically. Account/code screens remain a later task.
+
+Use `scripts/build_gui_vault.ps1` with the pinned PyInstaller tools to build
+the unsigned onedir preview. See [flow, screenshots and acceptance limits](design/gui-vault.md)
+and [security/lifetime analysis](gui-vault-security.md). Tests must use temporary
+paths and synthetic credentials; do not test against a user's vault.
+
 ## Transfer adapter development
 
 See the [experimental CFFI owner](../native/adapter.md) for explicit trusted-binary
