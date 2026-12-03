@@ -199,6 +199,15 @@ class AccountsPanel(QWidget):
         )
         self.rebuild()
 
+    def reveal_entry(self, index: int) -> None:
+        """Show a newly saved entry even when earlier search/paging hid it."""
+        self.search.clear()
+        if index in self._matches:
+            self.change_page(self._matches.index(index) // PAGE_SIZE - self._page)
+            self.rows[index].copy.setFocus()
+            self._message = "Account added."
+            self.retranslate()
+
     def change_page(self, delta: int) -> None:
         target = self._page + delta
         if target < 0 or target * PAGE_SIZE >= len(self._matches):

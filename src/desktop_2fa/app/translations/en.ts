@@ -60,5 +60,23 @@
 <message><source>Previous</source><translation>Previous</translation></message>
 <message><source>Next</source><translation>Next</translation></message>
 <message><source>Page %1 of %2</source><translation>Page %1 of %2</translation></message>
+<message><source>Service</source><translation>Service</translation></message>
+<message><source>Account name</source><translation>Account name</translation></message>
+<message><source>TOTP key</source><translation>TOTP key</translation></message>
+<message><source>Algorithm</source><translation>Algorithm</translation></message>
+<message><source>Code digits</source><translation>Code digits</translation></message>
+<message><source>Period (seconds)</source><translation>Period (seconds)</translation></message>
+<message><source>Vault password to confirm saving</source><translation>Vault password to confirm saving</translation></message>
+<message><source>Advanced options</source><translation>Advanced options</translation></message>
+<message><source>Add account</source><translation>Add account</translation></message>
+<message><source>Cancel</source><translation>Cancel</translation></message>
+<message><source>Enter a service and account name.</source><translation>Enter a service and account name.</translation></message>
+<message><source>Choose supported TOTP parameters.</source><translation>Choose supported TOTP parameters.</translation></message>
+<message><source>Enter a positive period in seconds.</source><translation>Enter a positive period in seconds.</translation></message>
+<message><source>Enter a valid Base32 TOTP key.</source><translation>Enter a valid Base32 TOTP key.</translation></message>
+<message><source>An account with this name already exists.</source><translation>An account with this name already exists.</translation></message>
+<message><source>Incorrect vault password.</source><translation>Incorrect vault password.</translation></message>
+<message><source>Check the account fields and try again.</source><translation>Check the account fields and try again.</translation></message>
+<message><source>Account added.</source><translation>Account added.</translation></message>
 </context>
 </TS>

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from .accounts import AccountsPanel
+from .add_account import AddAccountForm
 from .localization import Localization
 from .password_policy import check_creation_password
 from .vault_session import VaultFailure, VaultSession
@@ -36,6 +37,7 @@ FAILURE_TEXT = {
     VaultFailure.UNEXPECTED: "The operation failed. Try again.",
     VaultFailure.WEAK_PASSWORD: "This password is weak. Choose a stronger one or confirm below.",
     VaultFailure.WEAK_REJECTED: "This password is too weak for your security settings.",
+    VaultFailure.DUPLICATE_ENTRY: "An account with this name already exists.",
     VaultFailure.CONFIGURATION: "Could not read security settings. Check the configuration before trying again.",
 }
 
@@ -55,6 +57,7 @@ class VaultWindow(DesktopWindow):
         self._error_source = ""
         self._last_input = time.monotonic()
         self._was_unlocked = False
+        self._adding = False
         self._form_pages = QStackedWidget()
         self.page_layouts[0].insertWidget(1, self._form_pages, 1)
         self.locked_labels[0].hide()
@@ -117,6 +120,14 @@ class VaultWindow(DesktopWindow):
         self.success = QLabel()
         self.success.setWordWrap(True)
         success.addWidget(self.success)
+        self.add_button = NavigationButton()
+        self.add_button.setObjectName("primaryAction")
+        self.add_button.clicked.connect(self.show_add_form)
+        success.addWidget(self.add_button)
+        self.add_form = AddAccountForm()
+        self._form_pages.addWidget(self.add_form)
+        self.add_form.save_requested.connect(self.submit_account)
+        self.add_form.cancelled.connect(self.cancel_add)
         self.accounts = AccountsPanel(unlocked)
         success.addWidget(self.accounts, 1)
         self.accounts.ready_to_close.connect(self.close)
@@ -143,6 +154,43 @@ class VaultWindow(DesktopWindow):
         """)
         self.session_changed()
 
+    def show_add_form(self) -> None:
+        if self.session.vault is None or self.session.busy or self.session.closing:
+            return
+        self.add_form.reset()
+        self._form_pages.setCurrentIndex(3)
+        self.retranslate()
+        self.add_form.issuer.setFocus()
+
+    def cancel_add(self) -> None:
+        if self.session.busy:
+            return
+        self.add_form.reset()
+        self._form_pages.setCurrentIndex(2 if self.session.vault is not None else 0)
+        self.retranslate()
+        self.add_button.setFocus()
+
+    def submit_account(self) -> None:
+        if self.session.vault is None or self.session.busy or self.session.closing:
+            return
+        password = self.add_form.password.text()
+        self.add_form.password.clear()
+        try:
+            entry = self.add_form.prepared()
+            if not password:
+                raise ValueError("Enter a non-empty password.")
+        except ValueError as error:
+            # prepare_manual_entry raises only fixed, non-secret messages.
+            self.add_form.error_source = str(error)
+            self.add_form.retranslate()
+        else:
+            self.add_form.clear_credentials()
+            self.add_form.error_source = ""
+            self._adding = True
+            self.session.add_account(entry, password)
+        finally:
+            password = ""
+
     def choose_file(self, create: bool) -> None:
         if self.session.busy or self.session.closing:
             return
@@ -168,6 +216,8 @@ class VaultWindow(DesktopWindow):
         self.password.clear()
         self.confirm.clear()
         self.allow_weak.setChecked(False)
+        if hasattr(self, "add_form"):
+            self.add_form.clear_credentials()
 
     def show_form(self, path: Path, *, create: bool) -> None:
         if self.session.busy or self.session.closing:
@@ -209,6 +259,8 @@ class VaultWindow(DesktopWindow):
 
     def lock_session(self) -> None:
         self.clear_inputs()
+        self.add_form.reset()
+        self._adding = False
         self._selected, self._error_source = None, ""
         self.session.lock()
         self._form_pages.setCurrentIndex(0)
@@ -217,15 +269,29 @@ class VaultWindow(DesktopWindow):
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
         self.accounts.set_vault(self.session.vault)
+        if self._adding and not self.session.busy:
+            self._adding = False
+            if self.session.failure is None and self.session.vault is not None:
+                self.add_form.reset()
+                self._form_pages.setCurrentIndex(2)
+                self.accounts.reveal_entry(len(self.session.vault.entries) - 1)
+            else:
+                failure = self.session.failure or VaultFailure.UNEXPECTED
+                self.add_form.error_source = {
+                    VaultFailure.AUTHENTICATION: "Incorrect vault password.",
+                    VaultFailure.INVALID_INPUT: "Check the account fields and try again.",
+                }.get(failure, FAILURE_TEXT[failure])
         if unlocked:
             if not self._was_unlocked:
                 self._last_input = time.monotonic()
-            self._form_pages.setCurrentIndex(2)
+            if self._form_pages.currentIndex() != 3 or not self._was_unlocked:
+                self._form_pages.setCurrentIndex(2)
         elif self.session.closing:
             self.clear_inputs()
         elif self.session.failure is not None:
             self._error_source = FAILURE_TEXT[self.session.failure]
         if not unlocked and self._was_unlocked:
+            self.add_form.reset()
             self._form_pages.setCurrentIndex(0)
         self._was_unlocked = unlocked
         for control in (
@@ -241,6 +307,11 @@ class VaultWindow(DesktopWindow):
         self.lock_button.setEnabled(
             (unlocked or self.session.busy) and not self.session.closing
         )
+        self.add_button.setEnabled(
+            unlocked and not self.session.busy and not self.session.closing
+        )
+        self.add_form.setEnabled(not self.session.busy and not self.session.closing)
+        self.add_form.progress.setVisible(self.session.busy)
         self.progress.setVisible(self.session.busy)
         self.retranslate()
 
@@ -271,12 +342,18 @@ class VaultWindow(DesktopWindow):
     def navigate(self, index: int) -> None:
         if hasattr(self, "password") and index != 0:
             self.clear_inputs()
+            if hasattr(self, "add_form"):
+                self.add_form.reset()
+                if self.session.vault is not None and not self.session.busy:
+                    self._form_pages.setCurrentIndex(2)
         super().navigate(index)
 
     def retranslate(self) -> None:
         super().retranslate()
         if not hasattr(self, "lock_button"):
             return
+        self.add_button.setText(text("Add account"))
+        self.add_form.retranslate()
         self.create_button.setText(text("Create vault"))
         self.open_button.setText(text("Open existing vault"))
         self.password_label.setText(text("Password"))
@@ -309,6 +386,8 @@ class VaultWindow(DesktopWindow):
             self.headings[0].setText(
                 text("Create vault" if self._create else "Unlock vault")
             )
+        elif self._form_pages.currentIndex() == 3:
+            self.headings[0].setText(text("Add account"))
         count = len(self.session.vault.entries) if self.session.vault is not None else 0
         self.success.setText(
             text("Vault unlocked")

@@ -60,5 +60,23 @@
 <message><source>Previous</source><translation>Precedente</translation></message>
 <message><source>Next</source><translation>Successiva</translation></message>
 <message><source>Page %1 of %2</source><translation>Pagina %1 di %2</translation></message>
+<message><source>Service</source><translation>Servizio</translation></message>
+<message><source>Account name</source><translation>Nome account</translation></message>
+<message><source>TOTP key</source><translation>Chiave TOTP</translation></message>
+<message><source>Algorithm</source><translation>Algoritmo</translation></message>
+<message><source>Code digits</source><translation>Cifre del codice</translation></message>
+<message><source>Period (seconds)</source><translation>Periodo (secondi)</translation></message>
+<message><source>Vault password to confirm saving</source><translation>Password del vault per confermare il salvataggio</translation></message>
+<message><source>Advanced options</source><translation>Opzioni avanzate</translation></message>
+<message><source>Add account</source><translation>Aggiungi account</translation></message>
+<message><source>Cancel</source><translation>Annulla</translation></message>
+<message><source>Enter a service and account name.</source><translation>Inserisci un servizio e un nome account.</translation></message>
+<message><source>Choose supported TOTP parameters.</source><translation>Seleziona parametri TOTP supportati.</translation></message>
+<message><source>Enter a positive period in seconds.</source><translation>Inserisci un periodo positivo in secondi.</translation></message>
+<message><source>Enter a valid Base32 TOTP key.</source><translation>Inserisci una chiave TOTP valida in formato Base32.</translation></message>
+<message><source>An account with this name already exists.</source><translation>Esiste già un account con questo nome.</translation></message>
+<message><source>Incorrect vault password.</source><translation>Password del vault errata.</translation></message>
+<message><source>Check the account fields and try again.</source><translation>Controlla i campi dell’account e riprova.</translation></message>
+<message><source>Account added.</source><translation>Account aggiunto.</translation></message>
 </context>
 </TS>

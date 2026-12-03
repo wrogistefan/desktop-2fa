@@ -60,5 +60,23 @@
 <message><source>Previous</source><translation>Poprzednia</translation></message>
 <message><source>Next</source><translation>Następna</translation></message>
 <message><source>Page %1 of %2</source><translation>Strona %1 z %2</translation></message>
+<message><source>Service</source><translation>Usługa</translation></message>
+<message><source>Account name</source><translation>Nazwa konta</translation></message>
+<message><source>TOTP key</source><translation>Klucz TOTP</translation></message>
+<message><source>Algorithm</source><translation>Algorytm</translation></message>
+<message><source>Code digits</source><translation>Liczba cyfr kodu</translation></message>
+<message><source>Period (seconds)</source><translation>Okres (sekundy)</translation></message>
+<message><source>Vault password to confirm saving</source><translation>Hasło skarbca potwierdzające zapis</translation></message>
+<message><source>Advanced options</source><translation>Zaawansowane</translation></message>
+<message><source>Add account</source><translation>Dodaj konto</translation></message>
+<message><source>Cancel</source><translation>Anuluj</translation></message>
+<message><source>Enter a service and account name.</source><translation>Wpisz usługę i nazwę konta.</translation></message>
+<message><source>Choose supported TOTP parameters.</source><translation>Wybierz obsługiwane parametry TOTP.</translation></message>
+<message><source>Enter a positive period in seconds.</source><translation>Wpisz dodatni okres w sekundach.</translation></message>
+<message><source>Enter a valid Base32 TOTP key.</source><translation>Wpisz poprawny klucz TOTP w formacie Base32.</translation></message>
+<message><source>An account with this name already exists.</source><translation>Konto o tej nazwie już istnieje.</translation></message>
+<message><source>Incorrect vault password.</source><translation>Niepoprawne hasło skarbca.</translation></message>
+<message><source>Check the account fields and try again.</source><translation>Sprawdź dane konta i spróbuj ponownie.</translation></message>
+<message><source>Account added.</source><translation>Konto dodane.</translation></message>
 </context>
 </TS>

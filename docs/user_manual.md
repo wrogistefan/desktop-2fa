@@ -27,8 +27,8 @@ The v1.0 desktop preview supports creating a vault, opening an existing file,
 password unlock, manual/idle lock and five interface languages. It is not the
 published 0.11.0 interface or a finished v1.0 release. The development account
 screen adds search, live codes and explicit Copy; see its [scope and current
-limits](design/gui-accounts.md). Manual account creation and backup/restore remain
-upcoming GUI tasks. See the [vault preview guide and
+limits](design/gui-accounts.md). Manual account creation is available in the new development preview;
+backup/restore remains an upcoming GUI task. See the [vault preview guide and
 screenshots](design/gui-vault.md); keep the entire preview folder together.
 Create/open uses an explicitly selected file and never replaces an existing
 destination during creation. Keep your password safe: it cannot be reset.
@@ -42,6 +42,19 @@ preview as your only copy of important accounts.
 Lists show up to 50 accounts per page. Use **Previous** and **Next** above the
 rows for larger lists. Search always covers every account, including other pages;
 changing the search returns to the first result page.
+
+### Add an account manually (development preview)
+
+Unlock your vault and choose **Add account** above the list. Enter the service,
+account name and the Base32 setup key provided by the service. In **Advanced
+options**, use the algorithm, digits and period specified by that service; the
+defaults are SHA1, six digits and 30 seconds. Enter your vault password to confirm
+saving, then choose **Add account**. The saved account appears on its list page.
+
+**Cancel** discards the form before saving. During a save, wait for the result;
+locking or closing cannot stop a file operation already in progress. If the file
+changed elsewhere or a message says it may have been saved, reopen the vault to
+check its state before trying again. An occupied account name is refused.
 
 ### Installation
 

@@ -82,6 +82,7 @@ it automatically; startup never discovers or opens a default vault.
 
 Remaining verification includes native accessibility, OS display scaling and
 clean-machine acceptance; current tests do not establish security.
-Account mutations/export/backup remain separate tasks requiring their existing
-per-operation authentication and stale-write protections. No networking, pairing
+Manual account creation now follows those existing per-operation authentication
+and stale-write protections; see [manual-account security review](design/gui-add-account.md#write-boundaries-and-threat-review).
+Editing/deletion and export/backup remain separate tasks. No networking, pairing
 or transfer features are included.
