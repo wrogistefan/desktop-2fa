@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- GUI language selection policy for English, Polish, German, Italian and Japanese:
+  manual choice, ordered supported UI preference, then English fallback. This
+  helper does not yet detect Windows language, persist settings or translate screens.
 - Windows GUI packaging probe for the v1.0 milestone: approved PySide6 Widgets
   and PyInstaller onedir evaluation with synthetic vault/TOTP checks. This is
   a development tool, not a released desktop GUI or Windows installer.
