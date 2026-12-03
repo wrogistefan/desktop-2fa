@@ -122,6 +122,20 @@ class AccountsPanel(QWidget):
         self.notice.setWordWrap(True)
         self.notice.setTextFormat(Qt.TextFormat.PlainText)
         contents.addWidget(self.notice)
+        self.pager = QWidget(self)
+        paging = QHBoxLayout(self.pager)
+        paging.setContentsMargins(0, 0, 0, 0)
+        self.previous = NavigationButton()
+        self.page_label = QLabel()
+        self.page_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.page_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.next = NavigationButton()
+        paging.addWidget(self.previous)
+        paging.addWidget(self.page_label, 1)
+        paging.addWidget(self.next)
+        contents.addWidget(self.pager)
+        self.previous.clicked.connect(lambda: self.change_page(-1))
+        self.next.clicked.connect(lambda: self.change_page(1))
         self.list_layout = QVBoxLayout()
         self.list_layout.setSpacing(12)
         contents.addLayout(self.list_layout)
@@ -218,6 +232,21 @@ class AccountsPanel(QWidget):
         self.retranslate()
 
     def retranslate(self) -> None:
+        page_count = (len(self._matches) + PAGE_SIZE - 1) // PAGE_SIZE
+        self.pager.setVisible(self._vault is not None and page_count > 1)
+        self.previous.setText(text("Previous"))
+        self.next.setText(text("Next"))
+        for button in (self.previous, self.next):
+            button.setMinimumWidth(
+                button.fontMetrics().horizontalAdvance(button.text()) + 40
+            )
+        self.previous.setEnabled(self._vault is not None and self._page > 0)
+        self.next.setEnabled(self._vault is not None and self._page + 1 < page_count)
+        self.page_label.setText(
+            text("Page %1 of %2")
+            .replace("%1", str(self._page + 1 if page_count else 0))
+            .replace("%2", str(page_count))
+        )
         self.search.setPlaceholderText(text("Search service or account"))
         self.search.setAccessibleName(text("Search service or account"))
         self.notice.setText(text(self._message) if self._message else "")
@@ -242,6 +271,9 @@ class AccountsPanel(QWidget):
                     account += " · " + text("Entry %1").replace("%1", str(index + 1))
                 row.account.setText(account)
                 row.copy.setText(text("Copy"))
+                row.copy.setMinimumWidth(
+                    row.copy.fontMetrics().horizontalAdvance(row.copy.text()) + 40
+                )
                 row.copy.setAccessibleName(
                     text("Copy code, entry %1").replace("%1", str(index + 1))
                 )

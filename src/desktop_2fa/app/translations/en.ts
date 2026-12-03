@@ -57,5 +57,8 @@
 <message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Copy failed. Clipboard unavailable. Try again.</translation></message>
 <message><source>Code changed while copying. Copy again.</source><translation>Code changed while copying. Copy again.</translation></message>
 <message><source>Copied. Clipboard history may retain the code.</source><translation>Copied. Clipboard history may retain the code.</translation></message>
+<message><source>Previous</source><translation>Previous</translation></message>
+<message><source>Next</source><translation>Next</translation></message>
+<message><source>Page %1 of %2</source><translation>Page %1 of %2</translation></message>
 </context>
 </TS>

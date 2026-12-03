@@ -57,5 +57,8 @@
 <message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Nie udało się skopiować. Schowek niedostępny. Spróbuj ponownie.</translation></message>
 <message><source>Code changed while copying. Copy again.</source><translation>Kod zmienił się podczas kopiowania. Skopiuj ponownie.</translation></message>
 <message><source>Copied. Clipboard history may retain the code.</source><translation>Skopiowano. Historia schowka może zachować kod.</translation></message>
+<message><source>Previous</source><translation>Poprzednia</translation></message>
+<message><source>Next</source><translation>Następna</translation></message>
+<message><source>Page %1 of %2</source><translation>Strona %1 z %2</translation></message>
 </context>
 </TS>

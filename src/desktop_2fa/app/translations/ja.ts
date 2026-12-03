@@ -57,5 +57,8 @@
 <message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>コピーできませんでした。クリップボードを利用できません。もう一度お試しください。</translation></message>
 <message><source>Code changed while copying. Copy again.</source><translation>コピー中にコードが変わりました。もう一度コピーしてください。</translation></message>
 <message><source>Copied. Clipboard history may retain the code.</source><translation>コピーしました。クリップボードの履歴にコードが残る場合があります。</translation></message>
+<message><source>Previous</source><translation>前へ</translation></message>
+<message><source>Next</source><translation>次へ</translation></message>
+<message><source>Page %1 of %2</source><translation>%2 ページ中 %1 ページ</translation></message>
 </context>
 </TS>

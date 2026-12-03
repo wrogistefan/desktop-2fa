@@ -11,16 +11,18 @@ left, and code, validity countdown and explicit Copy on the right. Locking
 removes the codes. Existing approved palette, sidebar and typography are reused;
 no new icon system is introduced.
 
-**Draft limitation:** rendering currently has a 50-row page bound. Search covers
-the entire vault. Visible page navigation awaits the maintainer's decision;
-without that decision this draft is not accepted for large vaults and #117
-must remain open. The internal paging method is tested but has no user-facing
-controls yet.
+The maintainer also approved pages of 50 accounts. Previous/Next and the current
+page number appear above the rows when results span multiple pages; unavailable
+directions are disabled. Search covers the entire vault and resets to page one.
+Language changes preserve the current page. Locking hides navigation and rows.
+Only the current page's account widgets are created.
 
 Native [Polish preview](gui-accounts-pl.png) uses public RFC test material and
 synthetic service/account names. Source captures in all five languages had no
 horizontal overflow at the minimum 800 × 560 window size. This does not establish
-manual visual, screen-reader or high-DPI acceptance.
+manual visual, screen-reader or high-DPI acceptance. The [pagination preview](gui-accounts-paging-pl.png)
+shows page two of a 51-account synthetic vault; five-language pagination captures
+also fit at the minimum window size.
 
 ## Behavior and compatibility
 
@@ -51,12 +53,14 @@ guarantee zeroization of strings or removal of operating-system copies.
 
 ## Verification
 
-Local Windows/Python 3.13: 155 tests passed across the GUI CI set, including 48
+Local Windows/Python 3.13: 162 tests passed across the GUI CI set, including 55
 new tests. The new tests use synthetic vault models, controlled time and stub
 clipboard functions: public RFC 6238 vectors; SHA1/SHA256/SHA512; 6/7/8 digits;
 30/45/60-second periods; boundaries; duplicate names; global search; invalid
 legacy entries; copy errors; stale callbacks; lock, close and clock changes.
 Return, keypad Enter and Space activate the focused Copy button.
+Pagination tests cover 0/1/50/51/100/101 entries, navigation bounds, global
+search, reset after filtering/locking and live translation preserving page/rows.
 One existing zxcvbn deprecation warning remains.
 
 During development, repeated test windows initially caused a Windows Qt access
@@ -81,11 +85,12 @@ frozen code display/copy, clean Windows, accessibility and final visual acceptan
 remain manual checks; source tests do not establish them.
 
 Local delivery: `dist/gui-accounts/Desktop2FA-Accounts-win11-x64.zip`, containing
-the whole EXE folder, `synthetic-demo.bin` and Polish demo instructions. The demo
+the whole EXE folder, `synthetic-demo-63.bin` and Polish demo instructions. The demo
 uses public RFC material and does not authenticate to any real service.
+Its 63 accounts allow testing both pages and searching for `demo-62` globally.
 Demo password: `DEMO ONLY - not real accounts - 7391`.
 
 SHA-256:
 
-- EXE: `BFD34760551F20D0AB33F911A5CABAF6D43B1205CCA5D966309470C653409266`.
-- ZIP: `BF7D9113830CFB507CD15650DC803C50DDCB353A1641E2BF28791FE5BC39430F`.
+- EXE: `EF880145AD1B80CB1AE928B2E65C5C2B662A98716E3FA0212FEBC93ED551AA3C`.
+- ZIP: `1C1202476A19109F21F636697C67E067998D5D2C9D5EFDD9B180FF5F74BF4985`.

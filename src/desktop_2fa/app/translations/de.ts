@@ -57,5 +57,8 @@
 <message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Kopieren fehlgeschlagen. Zwischenablage nicht verfügbar. Erneut versuchen.</translation></message>
 <message><source>Code changed while copying. Copy again.</source><translation>Code hat sich beim Kopieren geändert. Erneut kopieren.</translation></message>
 <message><source>Copied. Clipboard history may retain the code.</source><translation>Kopiert. Der Zwischenablageverlauf kann den Code speichern.</translation></message>
+<message><source>Previous</source><translation>Zurück</translation></message>
+<message><source>Next</source><translation>Weiter</translation></message>
+<message><source>Page %1 of %2</source><translation>Seite %1 von %2</translation></message>
 </context>
 </TS>

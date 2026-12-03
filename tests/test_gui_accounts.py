@@ -148,15 +148,55 @@ def test_search_covers_all_entries_and_page_never_creates_thousands_of_widgets(p
         )
     )
     assert list(widget.rows) == list(range(50))
+    assert widget.pager.isVisible()
+    assert not widget.previous.isEnabled() and widget.next.isEnabled()
+    assert widget.page_label.text() == "Page 1 of 2"
     generation = widget._generation
-    widget.change_page(1)
+    QTest.keyClick(widget.next, Qt.Key.Key_Return)
     assert list(widget.rows) == list(range(50, 63))
+    assert widget.previous.isEnabled() and not widget.next.isEnabled()
+    assert widget.page_label.text() == "Page 2 of 2"
+    widget.change_page(1)
+    assert widget._page == 1
     widget.copy_row(0, generation=generation)
     assert not copied and not widget.busy
     widget.search.setText("synthetic-62@")
     assert list(widget.rows) == [62] and widget._page == 0
+    assert not widget.pager.isVisible()
     widget.search.setText(RFC_KEY)
     assert not widget.rows  # Secrets are never search fields.
+
+
+@pytest.mark.parametrize("count", [0, 1, 50, 51, 100, 101])
+def test_paging_bounds_and_lock(panel, count):
+    _, widget, _, copied = panel
+    widget.set_vault(vault(*(entry() for _ in range(count))))
+    assert widget.pager.isVisible() == (count > 50)
+    widget.change_page(-1)
+    assert widget._page == 0
+    if count > 50:
+        widget.next.click()
+        widget.previous.click()
+        assert widget._page == 0 and list(widget.rows) == list(range(50))
+    widget.set_vault(None)
+    assert not widget.pager.isVisible() and not widget.rows and not copied
+
+
+def test_language_switch_preserves_page_and_translates_navigation(panel, tmp_path):
+    app, widget, _, copied = panel
+    service = Localization(app, GuiPreferences(tmp_path / "gui.ini"), lambda: ["en"])
+    widget.set_vault(vault(*(entry() for _ in range(51))))
+    widget.next.click()
+    row = widget.rows[50]
+    try:
+        service.apply("pl", persist=False)
+        widget.retranslate()
+        assert widget.previous.text() == "Poprzednia"
+        assert widget.next.text() == "Następna"
+        assert widget.page_label.text() == "Strona 2 z 2"
+        assert widget._page == 1 and widget.rows[50] is row and not copied
+    finally:
+        service.close()
 
 
 @pytest.mark.parametrize("secret", ["", "ß======"])

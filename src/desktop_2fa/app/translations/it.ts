@@ -57,5 +57,8 @@
 <message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Copia non riuscita. Appunti non disponibili. Riprova.</translation></message>
 <message><source>Code changed while copying. Copy again.</source><translation>Il codice è cambiato durante la copia. Copialo di nuovo.</translation></message>
 <message><source>Copied. Clipboard history may retain the code.</source><translation>Copiato. La cronologia degli appunti potrebbe conservare il codice.</translation></message>
+<message><source>Previous</source><translation>Precedente</translation></message>
+<message><source>Next</source><translation>Successiva</translation></message>
+<message><source>Page %1 of %2</source><translation>Pagina %1 di %2</translation></message>
 </context>
 </TS>

@@ -39,6 +39,10 @@ Check the validity countdown before pasting. Locking removes the codes from the
 window; it does not clear Windows clipboard history. Never use the development
 preview as your only copy of important accounts.
 
+Lists show up to 50 accounts per page. Use **Previous** and **Next** above the
+rows for larger lists. Search always covers every account, including other pages;
+changing the search returns to the first result page.
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions
