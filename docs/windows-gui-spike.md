@@ -2,8 +2,8 @@
 
 Tracking: [issue #113](https://github.com/wrogistefan/desktop-2fa/issues/113).
 Status: research and technology choice approved by the maintainer on 2026-12-03.
-Prototype implementation/build validation is in progress; clean-Windows
-acceptance remains pending.
+Prototype built and local source/frozen smoke checks passed; clean-Windows
+acceptance remains pending. See the [local evidence](#local-build-evidence).
 This document contributes directly to the v1.0 Windows release.
 
 ## Recommendation for consultation
@@ -135,6 +135,84 @@ Top-level tools are pinned in the requirements file. Transitive versions from
 the actual local environment are recorded in ignored
 `build/gui-spike/environment.txt`; this is not yet a locked/reproducible release
 environment. CLI runtime dependencies and production entry points are unchanged.
+
+## Local build evidence
+
+Build input: commit `6a73ac1` (prototype source unchanged from the local build).
+Builder: Windows 11 build 26300, AMD64, Python 3.13.11, PySide6 6.12.1,
+PyInstaller 6.22.3 and hooks-contrib 2026.10. A legacy Windows product-name field
+reported Windows 10 Home; the OS build and PyInstaller platform identify Windows
+11. This is one development host, not a supported-platform test matrix.
+
+| Check | Result |
+| --- | --- |
+| Build via `scripts/build_gui_spike.ps1` | Passed; windowed onedir output |
+| Source smoke | Passed; 29 timer ticks |
+| Frozen smoke, launched with working directory outside repository | Exit 0; passed, frozen=true, 22 timer ticks |
+| Frozen smoke from `próba-zażółć` directory | Exit 0; passed, frozen=true, 24 timer ticks |
+| Offscreen Qt lifecycle check | Passed: resize and keyboard event; close deferred during worker execution and completed after worker finished |
+| Ruff, entire working tree | Passed |
+| `.venv/Scripts/python.exe -m pytest -q` | 1591 passed, 8 skipped, 1 zxcvbn deprecation warning; 578.18 seconds |
+| Black, new prototype script | Passed |
+| Black, all 125 Git-tracked Python files | Passed |
+| Black, entire working tree | Failed on pre-existing untracked `native/tools/check_replay.py`; left unchanged |
+| mypy, `src` and prototype script | Passed (53 source files plus probe) |
+| `pip check` | Passed |
+| Clean Windows without Python, network-disabled run, Narrator and DPI campaign | Not performed |
+
+The offscreen event check does not establish screen-reader usability, correct
+visual rendering or actual user interaction. Timer counts demonstrate event-loop
+progress, not a performance benchmark or responsiveness guarantee.
+
+Local output contains 266 files, 136,877,651 bytes. EXE SHA-256:
+`099729B5670554285C72A030FD3F2F54AAF60BD7D9B067D8A4B4E6F4F10A2BE3`.
+The entire folder is archived locally at
+`dist/gui-spike/Desktop2FA-Spike-win11-x64.zip` (59,155,892 bytes), SHA-256:
+`AF6C960389FC175E6FDEC76C859FFF23C7F0BEB71C0A77AD3339ACEA18D48F3A`.
+Neither artifact is published or committed; these hashes identify this build,
+not an expectation of byte-identical future output.
+
+The PyInstaller Python module inventory includes only the expected Desktop core
+packages (crypto, vault, TOTP and supporting utils), with no transfer, CLI or
+Textual module. Native inventory still includes `Qt6Network.dll`: PE imports
+identify Qt PDF/QML/Quick and `qtuiotouchplugin.dll` as consumers. Bundler default
+plugin collection pulls in unnecessary components. Do not equate DLL presence
+with network activity or Python module exclusion with native-library exclusion.
+The probe itself requests no network operations; no packet-level validation was
+performed. A production artifact needs explicit plugin minimization, license
+inventory and network-disabled verification before distribution. In particular,
+optional components must be reviewed against their own licensing terms.
+
+The build warned about missing `tzdata`; this probe uses no timezone database and
+the tested flows passed. Other optional/platform import warnings are retained in
+ignored `build/gui-spike/work/Desktop2FA-Spike/warn-Desktop2FA-Spike.txt` for
+diagnosis. A successful smoke test does not validate every optional code path.
+
+Issue #113 remains open for clean-Windows-without-Python evidence and the agreed
+manual checks. Do not promote this technical probe to a product release.
+
+## Remaining clean-machine acceptance
+
+No WindowsSandbox, VirtualBox, VMware or Hyper-V management command was found
+on PATH during this run. This does not prove no virtualization is installed;
+no clean VM was provisioned or accessed.
+
+Use a disposable Windows 11 x64 VM or agreed test machine without installed
+Python. Copy only the local probe folder/archive and synthetic test material;
+do not map the repository, user profile or actual vault. Record OS build and
+artifact SHA-256, then disable networking for the run.
+
+1. Extract the complete folder into a path containing non-ASCII characters.
+2. Launch `Desktop2FA-Spike.exe`; verify the neutral window and no console.
+3. Use Tab/Enter to run the synthetic check. Confirm the timer advances and the
+   status passes; close during a repeated check and verify a clean delayed exit.
+4. Repeat with `--smoke-report C:\test-output\probe.json` after creating that
+   output directory. Check process exit 0 and JSON `passed=true`, `frozen=true`.
+5. Check Narrator/control names, keyboard focus, resizing and display scaling
+   (100%, 150%, 200%). Record failures rather than marking untested items passed.
+
+Keep the probe private until its actual bundled-component licensing is reviewed.
+Record results in this document and #113 before considering it complete.
 
 ## Primary sources
 

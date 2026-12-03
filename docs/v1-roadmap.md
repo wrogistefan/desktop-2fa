@@ -47,7 +47,7 @@ All rows are pending unless their status explicitly says otherwise.
 | Stage | Branch | Deliverable / acceptance evidence | Status |
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
-| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Technology/Windows target approved; prototype validation in progress |
+| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Local EXE checks passed; clean-Windows/manual acceptance pending |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
@@ -168,3 +168,8 @@ when available. Do not mark planned or unexecuted checks as passed.
 
 2026-12-03: repository review completed; scope/order approved; roadmap recorded.
 No application changes or baseline test campaign performed in this planning step.
+
+2026-12-03, #113: maintainer approved PySide6 Widgets, PyInstaller onedir and
+Windows 11 x64. Technical probe built; source/frozen and Unicode-path smoke
+checks passed locally. Clean-Windows evidence and manual accessibility/DPI checks
+remain pending; see [build evidence](windows-gui-spike.md#local-build-evidence).
