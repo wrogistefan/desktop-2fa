@@ -140,7 +140,7 @@ using default application settings. It is a neutral technical window, not the
 approved product layout. No vault or clipboard is accessed. A `--smoke-report`
 path runs through all five languages and reports only pass/fail and language IDs.
 
-Local validation: 61 focused tests passed (policy, Windows adapter, Qt settings,
+Local validation: 65 focused tests passed (policy, Windows adapter, Qt settings,
 catalogs and existing probe keyboard cases). Ruff, targeted Black, mypy for source
 and new Python scripts, wheel build, source smoke and pinned actionlint passed.
 Another 44 existing wheel-boundary/release-check tests passed after adding the
@@ -167,10 +167,10 @@ Windows installation or correctness of the translations.
 
 Local technical output:
 `dist/gui-languages/Desktop2FA-Languages/Desktop2FA-Languages.exe`, SHA-256
-`442AAB53E5BE58155E6734D157C706A783A02075A213E21A5CC304F73E2B901B`.
+`0A847AAE0BDC983067400E67D7870A4C4DFC825A7C7EAEFF386F2D8569FAA3AA`.
 Copy the whole application folder, or use
 `dist/gui-languages/Desktop2FA-Languages-win11-x64.zip`, SHA-256
-`22372476CEED252D42C9F96CB9C32E1BD5169360BBCE18ADB3DDECA8E4FC373A`.
+`A8F0A95DCF78D8144B32A391E9A461209DD63C7ED136000E2B991DB44540F5A7`.
 Artifacts are local and unpublished. Default Qt plugin collection still requires
 production minimization and license inventory as documented for the first probe.
 
@@ -179,8 +179,19 @@ Python places console tools under `Scripts`, unlike the tested venv interpreter
 whose executable is already there. Discovery now uses the current interpreter's
 `sysconfig.get_path("scripts")`, never an unrelated executable from PATH. Three
 synthetic tool-discovery tests cover ordinary Windows layout, POSIX layout and
-missing compiler. Recompiled catalogs match the versioned QM resources. Remote
-results after this fix must be checked before declaring the workflow successful.
+missing compiler. Recompiled catalogs match the versioned QM resources.
+
+A compatibility review also caught the historical `app.config` import contract
+used by the CLI-only installed smoke test. QSettings is now imported lazily only
+when GUI storage is used. A subprocess test blocks PySide6 imports and verifies
+legacy imports still work; the rebuilt wheel ZIP passed the same boundary check.
+Source type checking with the base Python package paths also passed for the four
+language/config modules, independently of installed GUI stubs.
+
+Final build input: `52a5ac0`. The [GUI CI run](https://github.com/wrogistefan/desktop-2fa/actions/runs/47143041051)
+passed both Python 3.11 and 3.13 jobs on that commit. Earlier failed compiler
+discovery is retained above as the reason for the regression tests. This run
+does not validate the separate native-transfer workflow or the full main CI graph.
 
 Sources: [Qt translations](https://doc.qt.io/qtforpython-6.8/tutorials/basictutorial/translations.html),
 [QSettings](https://doc.qt.io/qt-6/qsettings.html),

@@ -51,7 +51,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
 | M1 | `feat/gui-localization` | Pure language-selection policy | Implemented; PR #132; 26 policy tests |
 | M1 | `feat/windows-ui-language` | Read ordered Windows display-language preferences | Implemented; PR #134; 7 synthetic adapter tests and native read-only probe |
-| M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 61 focused tests + 44 package/release tests; full GUI/translation review pending |
+| M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 65 focused + 44 package/release tests; GUI CI 3.11/3.13 passed; full GUI/translation review pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
