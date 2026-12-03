@@ -174,6 +174,14 @@ Copy the whole application folder, or use
 Artifacts are local and unpublished. Default Qt plugin collection still requires
 production minimization and license inventory as documented for the first probe.
 
+CI caught a compiler-discovery bug in the first workflow run: ordinary Windows
+Python places console tools under `Scripts`, unlike the tested venv interpreter
+whose executable is already there. Discovery now uses the current interpreter's
+`sysconfig.get_path("scripts")`, never an unrelated executable from PATH. Three
+synthetic tool-discovery tests cover ordinary Windows layout, POSIX layout and
+missing compiler. Recompiled catalogs match the versioned QM resources. Remote
+results after this fix must be checked before declaring the workflow successful.
+
 Sources: [Qt translations](https://doc.qt.io/qtforpython-6.8/tutorials/basictutorial/translations.html),
 [QSettings](https://doc.qt.io/qt-6/qsettings.html),
 [QLocale UI language preferences](https://doc.qt.io/qt-6/qlocale.html#uiLanguages),

@@ -2,12 +2,13 @@
 
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
-    tool = Path(sys.executable).parent / (
+    tool = Path(sysconfig.get_path("scripts")) / (
         "pyside6-lrelease.exe" if sys.platform == "win32" else "pyside6-lrelease"
     )
     if not tool.is_file():
