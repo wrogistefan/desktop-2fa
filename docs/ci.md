@@ -17,10 +17,13 @@ These runner checks do not replace clean Windows 11 acceptance without Python.
   the pinned actionlint binary and verify its upstream checksum. The version
   has one source: `.github/actionlint-version`.
 - Tests cover Windows, macOS and Linux with Python 3.11, 3.12 and 3.13 (nine
-  combinations), without fail-fast cancellation. These are the declared tested
+  combinations on main pushes and release tags), without fail-fast cancellation.
+  PRs use seven combinations: all Python versions on Windows/Linux and Python
+  3.11 on macOS. These are the declared tested
   versions. Metadata remains `>=3.11`; newer Python versions may install but
   are best effort until added to the matrix. The formerly duplicate macOS job
-  is removed. This full matrix applies to shared-code changes and release tags.
+  is removed. Shared-code PRs use the seven-combination matrix; main pushes and
+  release tags retain all nine combinations.
 - Coverage is collected once on Linux/3.11 and uploaded as evidence. There is
   no arbitrary percentage gate; record the measured baseline for the exact run.
 - Package builds wheel/sdist, checks metadata, rejects tag/version mismatch and
@@ -96,7 +99,8 @@ no path filter. A dependency-free selector compares both sides of the change
 - GUI only, optionally with documentation: quality checks and focused Qt tests
   on Windows with Python 3.11 and 3.13. No macOS GUI testing.
 - Shared code, dependencies, CI configuration, unknown paths, empty/unavailable
-  diffs, and all release tags: full existing core/CLI OS and Python matrix,
+  diffs, and all release tags: core/CLI OS and Python matrix (seven combinations
+  for PRs; all nine for main pushes and release tags),
   package validation, CLI dependency boundaries, plus Windows GUI checks.
 
 The gate requires exactly the expected successes and skips for the selected

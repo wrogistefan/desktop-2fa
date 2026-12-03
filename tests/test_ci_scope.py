@@ -2,7 +2,7 @@
 
 import pytest
 
-from scripts.ci_scope import select_scope, validate_selected_gate
+from scripts.ci_scope import select_scope, validate_selected_gate, validation_matrix
 
 
 @pytest.mark.parametrize(
@@ -81,6 +81,7 @@ def test_selector_reads_git_diff_and_emits_plan(tmp_path, monkeypatch, release):
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     monkeypatch.setenv("GITHUB_SHA", "b" * 40)
     monkeypatch.setenv("GITHUB_REF_TYPE", "tag" if release else "branch")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     monkeypatch.delenv("NEEDS_JSON", raising=False)
     calls = []
 
@@ -90,7 +91,11 @@ def test_selector_reads_git_diff_and_emits_plan(tmp_path, monkeypatch, release):
 
     monkeypatch.setattr(subprocess, "run", run)
     main()
-    assert output.read_text() == ("scope=full\n" if release else "scope=docs\n")
+    lines = output.read_text().splitlines()
+    assert lines[0] == ("scope=full" if release else "scope=docs")
+    assert json.loads(lines[1].removeprefix("test_matrix=")) == validation_matrix(
+        pull_request=not release
+    )
     assert bool(calls) is not release
     if calls:
         assert "--no-renames" in calls[0]
@@ -116,7 +121,7 @@ def test_unavailable_diff_falls_back_to_full(tmp_path, monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", run)
     main()
-    assert output.read_text() == "scope=full\n"
+    assert output.read_text().splitlines()[0] == "scope=full"
 
 
 def test_gate_error_identifies_all_divergent_jobs() -> None:
@@ -130,3 +135,19 @@ def test_gate_error_identifies_all_divergent_jobs() -> None:
     assert "gui: expected success, got failure" in message
     assert "quality: expected success, got missing" in message
     assert "unexpected: unexpected job" in message
+
+
+@pytest.mark.parametrize("pull_request, count", [(True, 7), (False, 9)])
+def test_validation_matrix_preserves_release_and_primary_platforms(pull_request, count):
+    combinations = validation_matrix(pull_request=pull_request)["include"]
+    assert len(combinations) == count
+    assert len({(item["os"], item["python"]) for item in combinations}) == count
+    for os_name in ("windows-latest", "ubuntu-latest"):
+        assert {item["python"] for item in combinations if item["os"] == os_name} == {
+            "3.11",
+            "3.12",
+            "3.13",
+        }
+    assert {
+        item["python"] for item in combinations if item["os"] == "macos-latest"
+    } == ({"3.11"} if pull_request else {"3.11", "3.12", "3.13"})
