@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Keep GUI language/startup error notices visible through queued retranslation;
   a successful language change clears the earlier error.
 
+- Use source English when the optional translation resource package is missing.
+
 - Handle diagnostic GUI probe report-write failures, preserve timeout failure
   through worker completion and defer repeated close requests without duplicate
   signal connections.
