@@ -217,6 +217,17 @@ Ruff (passed), Black for the changed Python files (passed), and
 belongs to the earlier prototype revision; it was not rerun for this keyboard-only
 change. Cryptographic and vault implementation files remain unchanged.
 
+Corrected build input: `f90d3ee`. Rebuild passed; local frozen smoke exited 0
+with `passed=true`, `frozen=true` and 23 event-loop ticks. This smoke exercises
+the operation but does not press Enter; keyboard activation is covered by the
+three Qt regression cases and still requires the maintainer's native repeat.
+EXE SHA-256:
+`B02F82BE1E6EC3DC81BCE216C601607810EBD25CC06814656937D10F256D2D72`.
+Use the new local archive
+`dist/gui-spike/Desktop2FA-Spike-win11-x64-enter-fix.zip`, SHA-256:
+`7D89D02263466C1269CAC1170DFD40FBF719DCE78CF938E776A98A4C033841FB`.
+The original archive/hash above identify the earlier build, not this correction.
+
 No WindowsSandbox, VirtualBox, VMware or Hyper-V management command was found
 on PATH during this run. This does not prove no virtualization is installed;
 no clean VM was provisioned or accessed.

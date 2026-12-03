@@ -47,7 +47,7 @@ All rows are pending unless their status explicitly says otherwise.
 | Stage | Branch | Deliverable / acceptance evidence | Status |
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
-| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Local EXE checks passed; clean-Windows/manual acceptance pending |
+| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Second-host feedback received; Enter fixed; corrected-build retest and Narrator pending |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
