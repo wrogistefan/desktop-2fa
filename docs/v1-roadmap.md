@@ -48,7 +48,7 @@ All rows are pending unless their status explicitly says otherwise.
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
-| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
+| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | A/B proposals and 11-screen local mockup prepared; visual/language approval pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
@@ -75,6 +75,9 @@ Technology research and the proposed prototype procedure are recorded in
 [Windows GUI spike](windows-gui-spike.md). Recommendations await maintainer
 approval of product visuals; technical choices were approved separately. This
 work does not close issue #113 until the prototype acceptance evidence is complete.
+
+GUI proposals are available in [the design review](design/README.md).
+They do not approve a layout, language or production behavior.
 
 Planning is tracked by [PR #112](https://github.com/wrogistefan/desktop-2fa/pull/112).
 Implementation issues belong to milestone #5; dependency links are recorded in
