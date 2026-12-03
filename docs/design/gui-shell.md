@@ -56,3 +56,15 @@ Local EXE SHA-256:
 Still required: manual Narrator, Windows scaling/multiple monitors, clean Windows
 without Python, remaining operation states and native-speaker translation review.
 The full regression suite was not rerun for this isolated GUI shell change.
+
+44 existing wheel/release-check tests also passed. Draft delivery:
+[PR #136](https://github.com/wrogistefan/desktop-2fa/pull/136), stacked on #135.
+GUI CI passed on Windows with Python 3.11 and 3.13 for code commit `e44ba1f`:
+[run 47146604384](https://github.com/wrogistefan/desktop-2fa/actions/runs/47146604384).
+This does not assert results for unrelated workflows or the full release gate.
+The local folder ZIP is `dist/gui-shell/Desktop2FA-Shell-win11-x64.zip`, SHA-256
+`18D32D3A903E9227B9591EA10FF5041CEB34949CC5F2D1115CC8FA93DE66D46C`.
+
+Native development captures: [locked landing](gui-shell-locked.png) and
+[Japanese Settings](gui-shell-settings.png). These show the shell; account and
+vault operations are not implemented in it yet.
