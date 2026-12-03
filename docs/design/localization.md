@@ -118,11 +118,11 @@ Catalog tests check completeness, placeholders, TS/QM agreement for ordinary
 messages and compiled Polish/Japanese plural behavior.
 
 The optional `gui` extra installs PySide6 Essentials; normal CLI installation
-does not acquire a mandatory Qt dependency. `.github/workflows/gui-localization.yml`
-installs this extra and runs focused checks on Windows runners with Python 3.11
-and 3.13, including regeneration consistency. This additional workflow does not
-change the existing release gate or authorize publication. Its remote results
-must be checked separately; local Windows 3.13 is not CI/matrix evidence.
+does not acquire a mandatory Qt dependency. The main `.github/workflows/ci.yml`
+installs this extra for focused Windows checks on Python 3.11 and 3.13,
+including regeneration consistency. The duplicate localization workflow was
+removed during integration with scoped CI from #140. Local Windows 3.13 results
+are not a substitute for the remote CI results.
 
 ### Technical preview and evidence
 
