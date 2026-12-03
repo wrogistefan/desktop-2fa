@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Desktop-2FA — propozycje GUI</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--raised:#1c2330;--border:#303947;--text:#e6edf3;--muted:#a9b5c5;--blue:#58a6ff;--action:#1f6feb;--error:#ffb4ab;--green:#99d9b0}
+*{box-sizing:border-box}body{margin:0;background:#080b10;color:var(--text);font:15px/1.5 "Segoe UI",sans-serif}button,input,select{font:inherit}select{max-width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button{border:1px solid var(--border);border-radius:8px;padding:10px 15px;color:var(--text);background:var(--surface)}button:hover{background:var(--raised)}button.primary{background:var(--action);border-color:var(--action);color:#fff}button.secondary{color:var(--blue)}.review{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 28px;border-bottom:1px solid var(--border);background:var(--surface)}.review strong{margin-right:auto}.review label{display:flex;gap:8px;align-items:center}.review select{background:var(--bg);color:var(--text);padding:7px;border:1px solid var(--border);border-radius:6px}.review small{width:100%;color:var(--muted)}.shell{max-width:1180px;min-height:720px;margin:28px auto;background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden}.titlebar{padding:10px 18px;font-size:13px;border-bottom:1px solid var(--border);color:var(--muted);display:flex;justify-content:space-between}.workspace{display:grid;grid-template-columns:212px 1fr;min-height:670px}.sidebar{padding:28px 16px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:8px}.brand{font-weight:600;letter-spacing:-.4px;font-size:21px;padding:0 12px 24px;color:var(--text)}.brand span{color:var(--blue)}nav{display:flex;flex-direction:column;gap:8px}.nav-button{border:0;background:transparent;text-align:left;color:var(--muted)}.nav-button[aria-current=page]{background:#1b3350;color:var(--blue)}.sidebar .lock{margin-top:auto}.offline{font-size:13px;color:var(--muted);padding:12px}.offline span{color:var(--green)}main{padding:34px 40px;min-width:0}h1{font-size:29px;letter-spacing:-.7px;font-weight:600;margin:0 0 6px}h2{font-size:19px;font-weight:600;margin:0 0 12px}p{margin:0 0 20px}.muted{color:var(--muted)}.eyebrow{font-size:12px;color:var(--blue);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:12px}.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.heading p{margin:0}.actions{display:flex;gap:12px;flex-wrap:wrap}.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}.form-card{max-width:500px;margin:30px auto}.centered{text-align:center}.hero{padding:30px 0 20px;max-width:520px;margin:auto}.hero h1{font-size:36px;margin-bottom:18px}.hero p{font-size:17px}.hero .actions{justify-content:center}.search{width:100%;margin-bottom:20px}.field{display:block;margin-bottom:18px}.field span{display:block;margin-bottom:7px}.field small{color:var(--muted);display:block;margin-top:7px}input{width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:11px 13px}input::placeholder{color:var(--muted)}.account-list{display:flex;flex-direction:column;gap:12px}.account{display:grid;grid-template-columns:44px minmax(100px,1fr) 150px auto;align-items:center;gap:16px;padding:18px 20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}.avatar{width:42px;height:42px;border-radius:10px;background:#1b3350;color:var(--blue);display:grid;place-items:center;font-weight:600}.account strong{display:block}.account small{color:var(--muted)}.code{font:25px/1.4 Consolas,monospace;letter-spacing:3px}.time{font-size:12px;color:var(--muted);letter-spacing:0;font-family:"Segoe UI",sans-serif}.progress{height:3px;border-radius:3px;background:var(--border);margin-top:5px}.progress span{display:block;width:60%;height:100%;background:var(--blue)}.footnote{margin-top:18px;font-size:13px;color:var(--muted)}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.notice{border-left:3px solid var(--blue);padding:12px 16px;background:#132238;margin-bottom:20px}.error{border-left:3px solid var(--error);background:#302025;padding:12px 16px;color:var(--error);margin-bottom:18px}.success{color:var(--green)}.back{border:0;background:transparent;padding:0;color:var(--muted);margin-bottom:20px}.drop{border:1px dashed var(--border);border-radius:10px;padding:42px 20px;text-align:center;margin:20px 0}.row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--border)}.row:last-child{border:0}.row p{margin:4px 0 0}.danger{color:var(--error)}details{margin:18px 0}summary{cursor:pointer;color:var(--muted)}.toast{min-height:30px;margin-top:16px;color:var(--green)}[hidden]{display:none!important}.top .workspace{display:block}.top .sidebar{border-right:0;border-bottom:1px solid var(--border);flex-direction:row;align-items:center;padding:18px 24px;gap:20px}.top .brand{padding:0;margin-right:auto}.top nav{flex-direction:row}.top .sidebar .lock{margin:0}.top .offline{display:none}.top main{max-width:1000px;margin:auto}.top .nav-button{padding:9px 14px}.top .workspace{min-height:670px}.review .selected{background:var(--action);color:#fff}
+@media(max-width:850px){.shell{margin:12px}.workspace{grid-template-columns:155px 1fr}main{padding:24px 20px}.brand{font-size:17px;padding-left:4px}.account{grid-template-columns:32px 1fr auto;gap:10px}.account .avatar{width:32px;height:32px}.account .codebox{grid-column:2}.account .copy{grid-column:3;grid-row:1/3}.split{grid-template-columns:1fr}.top .sidebar{flex-wrap:wrap}.top nav{flex-wrap:wrap}.review{padding:14px}.hero h1{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="review" aria-label="Sterowanie makietą">
+ <strong>Propozycje GUI · #114</strong>
+ <button type="button" id="layout-a" class="selected" aria-pressed="true">A · panel boczny</button>
+ <button type="button" id="layout-b" aria-pressed="false">B · nawigacja u góry</button>
+ <label>Ekran <select id="screen-picker">
+  <option value="welcome">Pierwsze uruchomienie</option><option value="create">Utwórz skarbiec</option><option value="unlock">Odblokuj</option><option value="accounts" selected>Konta</option><option value="add">Dodaj ręcznie</option><option value="edit">Edytuj konto</option><option value="qr">Import QR</option><option value="backup">Kopie zapasowe</option><option value="restore">Przywróć kopię</option><option value="settings">Ustawienia</option><option value="about">O aplikacji</option>
+ </select></label>
+ <small>Makieta do decyzji — bez połączenia z vaultem. Panel boczny to preferowany kierunek. Wygląd nadal do akceptacji; makieta roboczo po polsku. Pola nie przyjmują prawdziwych danych.</small>
+</div>
+<div id="shell" class="shell">
+ <div class="titlebar"><span>Desktop-2FA</span><span>Podgląd projektu · dane demonstracyjne</span></div>
+ <div class="workspace">
+  <aside class="sidebar">
+   <div class="brand">Desktop<span>-2FA</span></div>
+   <nav aria-label="Nawigacja aplikacji">
+    <button class="nav-button" data-screen="accounts" aria-current="page">Konta</button>
+    <button class="nav-button" data-screen="backup">Kopie zapasowe</button>
+    <button class="nav-button" data-screen="settings">Ustawienia</button>
+    <button class="nav-button" data-screen="about">O aplikacji</button>
+   </nav>
+   <button class="lock" data-screen="unlock">Zablokuj</button>
+   <div class="offline"><span>●</span> Lokalnie na tym urządzeniu</div>
+  </aside>
+  <main id="content" aria-live="polite"></main>
+ </div>
+</div>
+<template id="tpl-accounts">
+ <div class="heading"><div><div class="eyebrow">Twój skarbiec</div><h1>Konta</h1><p class="muted">Twoje kody, zawsze pod ręką.</p></div><button class="primary" data-screen="add">+ Dodaj konto</button></div>
+ <input class="search" aria-label="Szukaj konta" placeholder="Szukaj usługi lub konta" readonly>
+ <div class="account-list">
+  <div class="account"><div class="avatar">D</div><div><strong>Demo Mail</strong><small>konto@example.invalid</small></div><div class="codebox"><div class="code">••• •••</div><div class="time">Nowy kod za 18 s</div><div class="progress"><span></span></div></div><button class="copy" data-action="copy">Kopiuj</button></div>
+  <div class="account"><div class="avatar">P</div><div><strong>Przykładowa usługa</strong><small>demo@example.invalid</small></div><div class="codebox"><div class="code">••• •••</div><div class="time">Nowy kod za 18 s</div><div class="progress"><span></span></div></div><button class="copy" data-action="copy">Kopiuj</button></div>
+ </div>
+ <div class="actions" style="margin-top:20px"><button data-screen="edit">Edytuj Demo Mail</button><button class="secondary" data-screen="qr">Dodaj z kodu QR</button></div>
+ <p class="footnote">Dane demonstracyjne. Licznik i kody są nieruchomymi elementami makiety.</p><div class="toast" role="status"></div>
+</template>
+<template id="tpl-welcome">
+ <div class="hero centered"><div class="eyebrow">Witaj w Desktop-2FA</div><h1>Twoje konta.<br>Twoje kody.<br>Na Twoim komputerze.</h1><p class="muted">Zacznij od utworzenia skarbca chronionego hasłem lub otwórz istniejący.</p><div class="actions"><button class="primary" data-screen="create">Utwórz skarbiec</button><button data-screen="unlock">Otwórz istniejący</button></div><p class="footnote">Masz kopię zapasową? <button class="secondary" data-screen="restore">Przywróć kopię</button></p></div>
+</template>
+<template id="tpl-create">
+ <button class="back" data-screen="welcome">← Wróć</button><div class="form-card"><h1>Utwórz skarbiec</h1><p class="muted">Jedno hasło chroni zapisane konta.</p><div class="card"><label class="field"><span>Hasło skarbca</span><input type="password" placeholder="Wpisz silne hasło" readonly></label><label class="field"><span>Powtórz hasło</span><input type="password" placeholder="Wpisz hasło ponownie" readonly></label><div class="notice">Zachowaj hasło w bezpiecznym miejscu. Nie ma możliwości jego zresetowania.</div><button class="primary" data-screen="accounts">Utwórz skarbiec</button></div><p class="footnote">Wybór lokalizacji pliku i potwierdzenie hasła wymagają osobnego uzgodnienia przepływu.</p></div>
+</template>
+<template id="tpl-unlock">
+ <div class="form-card centered"><div class="eyebrow">Witaj ponownie</div><h1>Odblokuj skarbiec</h1><p class="muted">Twoje konta czekają na tym urządzeniu.</p><div class="card" style="text-align:left"><label class="field"><span>Hasło</span><input type="password" placeholder="Wpisz hasło skarbca" readonly></label><div id="unlock-error" class="error" role="alert" hidden>Nie udało się odblokować skarbca. Sprawdź hasło i wybrany plik.</div><div class="actions"><button class="primary" data-screen="accounts">Odblokuj</button><button data-action="error">Pokaż stan błędu</button></div></div><button class="secondary" data-screen="welcome">Wybierz inny skarbiec</button></div>
+</template>
+<template id="tpl-add">
+ <button class="back" data-screen="accounts">← Konta</button><div class="heading"><div><h1>Dodaj konto</h1><p class="muted">Przepisz dane otrzymane od usługi.</p></div><button data-screen="qr">Użyj kodu QR</button></div><div class="form-card" style="margin-left:0"><div class="card"><label class="field"><span>Nazwa usługi</span><input placeholder="np. Demo Mail" readonly></label><label class="field"><span>Nazwa konta</span><input placeholder="np. konto@example.invalid" readonly></label><label class="field"><span>Klucz konfiguracji</span><input type="password" placeholder="Klucz podany przez usługę" readonly><small>Nie jest to hasło do usługi.</small></label><details><summary>Parametry zaawansowane</summary><p class="footnote">Algorytm, liczba cyfr i okres — dobierane zgodnie z danymi usługi.</p></details><div class="actions"><button class="primary" data-action="save">Dodaj konto</button><button data-screen="accounts">Anuluj</button></div><div class="toast" role="status"></div></div></div>
+</template>
+<template id="tpl-edit">
+ <button class="back" data-screen="accounts">← Konta</button><h1>Edytuj konto</h1><p class="muted">Demo Mail · konto@example.invalid</p><div class="form-card" style="margin-left:0"><div class="card"><label class="field"><span>Nazwa usługi</span><input value="Demo Mail" readonly></label><label class="field"><span>Nazwa konta</span><input value="konto@example.invalid" readonly></label><p class="notice">Propozycja układu. Zakres edytowalnych pól pozostaje do uzgodnienia.</p><div class="actions"><button class="primary" data-action="save">Zapisz zmiany</button><button data-screen="accounts">Anuluj</button></div><div class="toast" role="status"></div></div><details><summary class="danger">Usuń konto</summary><p>Usunięcie konta nie wyłącza 2FA w usłudze. Przed usunięciem upewnij się, że masz inną metodę logowania.</p><button class="danger" data-action="delete">Potwierdź usunięcie</button></details></div>
+</template>
+<template id="tpl-qr">
+ <button class="back" data-screen="add">← Dodaj konto</button><h1>Dodaj z kodu QR</h1><p class="muted">Sprawdź dane przed dodaniem konta.</p><div class="split"><div class="card"><h2>Wybierz kod QR</h2><div class="drop">Podgląd miejsca wyboru kodu QR</div><p class="footnote">Źródła QR — plik, schowek lub kamera — wymagają Twojej decyzji.</p></div><div class="card"><h2>Podgląd konta</h2><p><strong>Demo Mail</strong><br><span class="muted">konto@example.invalid</span></p><p class="muted">Klucz konfiguracji pozostaje ukryty.</p><div class="actions"><button class="primary" data-action="save">Dodaj konto</button><button data-screen="accounts">Anuluj</button></div><div class="toast" role="status"></div></div></div>
+</template>
+<template id="tpl-backup">
+ <div class="heading"><div><div class="eyebrow">Zadbaj o dostęp</div><h1>Kopie zapasowe</h1><p class="muted">Zachowaj zaszyfrowaną kopię swoich kont.</p></div></div><div class="split"><div class="card"><h2>Utwórz kopię</h2><p class="muted">Zapisz kopię w wybranym miejscu. Do jej otwarcia będzie potrzebne hasło skarbca.</p><button class="primary" data-action="backup">Zapisz kopię zapasową</button><div class="toast" role="status"></div></div><div class="card"><h2>Przywróć kopię</h2><p class="muted">Otwórz zapisany wcześniej plik i sprawdź go przed zastąpieniem obecnych danych.</p><button data-screen="restore">Przywróć kopię</button></div></div><p class="footnote">Kopie nie powstają automatycznie. Przechowuj je także poza tym komputerem.</p>
+</template>
+<template id="tpl-restore">
+ <button class="back" data-screen="backup">← Kopie zapasowe</button><h1>Przywróć kopię</h1><p class="muted">Przed zmianą danych sprawdzimy plik i jego hasło.</p><div class="form-card" style="margin-left:0"><div class="card"><button data-action="file">Wybierz zaszyfrowany plik</button><label class="field" style="margin-top:20px"><span>Hasło kopii</span><input type="password" placeholder="Wpisz hasło tej kopii" readonly></label><div class="notice">Przywrócenie zastępuje dane wybranego skarbca. Nie łączy kont. W aplikacji będzie wymagało osobnego potwierdzenia.</div><div class="actions"><button class="primary" data-action="restore">Sprawdź kopię</button><button data-screen="backup">Anuluj</button></div><div class="toast" role="status"></div></div></div>
+</template>
+<template id="tpl-settings">
+ <h1>Ustawienia</h1><p class="muted">Propozycja układu — zakres ustawień wymaga akceptacji.</p><div class="card"><div class="row"><div><h2>Wygląd</h2><p class="muted">Motyw i wielkość tekstu</p></div><button data-action="setting">Do uzgodnienia</button></div><div class="row"><div><h2>Blokowanie skarbca</h2><p class="muted">Ochrona sesji podczas bezczynności</p></div><span>5 minut</span></div><div class="row"><div><h2>Hasło skarbca</h2><p class="muted">Zmień hasło chroniące konta</p></div><button data-action="setting">Zmień hasło</button></div><div class="row"><div><h2>Język</h2><p class="muted">Automatycznie według języka Windows lub wybór ręczny. W makiecie tekst pozostaje polski.</p></div><select aria-label="Język aplikacji — podgląd wyboru"><option value="auto">Automatycznie (Windows)</option><option value="en">English</option><option value="pl">Polski</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option></select></div><div class="toast" role="status"></div></div>
+</template>
+<template id="tpl-about">
+ <div class="hero"><div class="eyebrow">O aplikacji</div><h1>Desktop-2FA</h1><p class="muted">Twoje kody uwierzytelniania na Twoim komputerze.</p><div class="card"><div class="row"><span>Wersja</span><span>1.0 · projekt interfejsu</span></div><div class="row"><span>Licencja projektu</span><span>Apache-2.0</span></div><div class="row"><span>Praca offline</span><span>Bez konta w chmurze</span></div></div><p class="footnote">Dostęp do informacji o licencjach składników i dokumentacji zostanie dodany w aplikacji.</p></div>
+</template>
+<script>
+(()=>{
+ const shell=document.getElementById('shell');
+ const content=document.getElementById('content');
+ const picker=document.getElementById('screen-picker');
+ const a=document.getElementById('layout-a');const b=document.getElementById('layout-b');
+ function layout(value){shell.classList.toggle('top',value==='b');a.classList.toggle('selected',value==='a');b.classList.toggle('selected',value==='b');a.setAttribute('aria-pressed',String(value==='a'));b.setAttribute('aria-pressed',String(value==='b'));}
+ function screen(name){const source=document.getElementById('tpl-'+name);if(!source)return;content.replaceChildren(source.content.cloneNode(true));picker.value=name;document.querySelectorAll('nav [data-screen]').forEach(button=>{if(button.dataset.screen===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}
+ a.addEventListener('click',()=>layout('a'));b.addEventListener('click',()=>layout('b'));
+ picker.addEventListener('change',()=>screen(picker.value));
+ shell.addEventListener('click',event=>{const target=event.target.closest('button');if(!target)return;if(target.dataset.screen){screen(target.dataset.screen);return;}if(target.dataset.action==='error'){document.getElementById('unlock-error').hidden=false;return;}const toast=content.querySelector('.toast');if(toast)toast.textContent=target.dataset.action==='copy'?'Podgląd: w aplikacji przycisk skopiuje wybrany kod. Schowek nie został zmieniony.':'Podgląd: operacja wymaga właściwej implementacji i nie zmienia żadnych danych.';});
+ const params=new URLSearchParams(location.search);layout(params.get('layout')==='b'?'b':'a');screen(params.get('screen')||'accounts');
+})();
+</script>
+</body>
+</html>

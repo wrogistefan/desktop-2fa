@@ -48,7 +48,8 @@ All rows are pending unless their status explicitly says otherwise.
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |
 | M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
-| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
+| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A preferred; five-language scope approved; remaining visuals pending |
+| M1 | `feat/gui-localization` | Offline five-language infrastructure, Windows UI-language detection and persistent manual override | Requirements approved; implementation decisions pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | Pending |
@@ -76,6 +77,13 @@ Technology research and the proposed prototype procedure are recorded in
 approval of product visuals; technical choices were approved separately. This
 work does not close issue #113 until the prototype acceptance evidence is complete.
 
+GUI proposals are available in [the design review](design/README.md).
+Sidebar A is the preferred direction; other visual details await approval.
+English, Polish, German, Italian and Japanese with automatic Windows UI-language
+selection and manual override are required for v1.0. See
+[localization requirements](design/localization.md). Build this infrastructure
+before production screen text; Settings exposes the same preference later.
+
 Planning is tracked by [PR #112](https://github.com/wrogistefan/desktop-2fa/pull/112).
 Implementation issues belong to milestone #5; dependency links are recorded in
 each issue. All implementation tasks are initially open and unverified.
@@ -84,6 +92,7 @@ each issue. All implementation tasks are initially open and unverified.
 | --- | --- |
 | `spike/windows-gui` | [#113](https://github.com/wrogistefan/desktop-2fa/issues/113) |
 | `design/gui-foundation` | [#114](https://github.com/wrogistefan/desktop-2fa/issues/114) |
+| `feat/gui-localization` | [#131](https://github.com/wrogistefan/desktop-2fa/issues/131) |
 | `feat/gui-shell` | [#115](https://github.com/wrogistefan/desktop-2fa/issues/115) |
 | `feat/gui-vault` | [#116](https://github.com/wrogistefan/desktop-2fa/issues/116) |
 | `feat/gui-accounts` | [#117](https://github.com/wrogistefan/desktop-2fa/issues/117) |
@@ -114,7 +123,7 @@ approved decision can proceed without repeated approval.
 | GUI framework and packaging tools | PySide6 Widgets + PyInstaller onedir approved 2026-12-03 for the spike |
 | GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
 | Supported Windows versions and CPU architectures | Windows 11 x64 approved 2026-12-03; Windows 10 and ARM64 outside v1.0 declared support |
-| UI language(s) and onboarding copy | Open; consult before finalizing screens |
+| UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; final translations pending |
 | Editable account fields | Open; define separately from existing rename behavior |
 | QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |
 | GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
