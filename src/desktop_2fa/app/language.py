@@ -19,8 +19,9 @@ def resolve_language(
     user file. Regional/script subtags do not change the supported base language.
     Underscores are accepted for adapters that expose locale-style tags.
     """
-    if preference in SUPPORTED_LANGUAGES:
-        return cast(Language, preference)
+    for language in SUPPORTED_LANGUAGES:
+        if preference == language:
+            return language
     if preference != "auto":
         raise ValueError("Unsupported GUI language preference")
 
