@@ -123,7 +123,7 @@ approved decision can proceed without repeated approval.
 | GUI framework and packaging tools | PySide6 Widgets + PyInstaller onedir approved 2026-12-03 for the spike |
 | GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
 | Supported Windows versions and CPU architectures | Windows 11 x64 approved 2026-12-03; Windows 10 and ARM64 outside v1.0 declared support |
-| UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode and manual override approved; fallback policy and final translations pending |
+| UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; final translations pending |
 | Editable account fields | Open; define separately from existing rename behavior |
 | QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |
 | GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |

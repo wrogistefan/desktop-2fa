@@ -15,7 +15,8 @@ preferred design direction; other visual decisions remain subject to review.
   date/number settings. Document and test the actual API behavior on Windows.
 - Match regional variants to their supported base language (for example `de-AT`
   to German, `en-GB` to English). Use the ordered Windows preference list when
-  available. Define behavior for missing/unsupported preferences explicitly.
+  available. If no supported language can be selected, use English; this fallback
+  is explicitly approved by the maintainer, including missing preferences.
 - Persist an explicit manual choice outside the vault; it takes precedence over
   automatic detection. Provide a visible way to return to automatic mode.
 - Include language names in their own language: English, Polski, Deutsch,
@@ -31,8 +32,8 @@ preferred design direction; other visual decisions remain subject to review.
 
 ## Decisions still to consult
 
-- Proposed fallback for unsupported Windows language: English. This is a
-  recommendation awaiting maintainer approval, not an already approved policy.
+- English fallback for unsupported Windows language is approved. Catalog format,
+  preference storage and activation behavior remain implementation decisions.
 - Localization mechanism/catalog format, preference storage and language-change
   activation (live or on restart) require a concrete implementation proposal.
 - Final translations and typography need review; Segoe UI alone does not prove
