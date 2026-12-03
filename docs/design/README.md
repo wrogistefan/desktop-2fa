@@ -1,6 +1,8 @@
 # GUI foundation proposals — issue #114
 
-Status: proposals only; no visual or language decision approved yet.
+Status: sidebar (A) is the maintainer's preferred direction. Five-language scope
+and automatic Windows-language selection with manual override are approved.
+Palette, typography, icons and remaining visual details are still proposals.
 This work directly contributes to Desktop-2FA v1.0 Windows usability.
 
 Open [the local interactive mockup](gui-foundation.html) in a browser. It has no
@@ -34,7 +36,8 @@ The wordmark is text. Final icons require maintainer approval and license review
 - Add/edit: manual fields and advanced-parameter placeholder; edit scope undecided.
 - QR: source and preview areas; input sources/decoder remain undecided.
 - Backup/restore: encrypted-copy language, password and explicit replacement warning.
-- Settings/About: proposed layout, settings scope and UI language still undecided.
+- Settings/About: proposed layout; approved five-language selector with automatic
+  Windows-language mode and manual override. Other settings remain undecided.
 
 Mockup navigation can visit unlocked screens freely and does not model real
 authorization. Actual flows must preserve existing per-operation authentication,
@@ -46,9 +49,16 @@ review against actual exception behavior before implementation.
 
 ## Maintainer decisions requested
 
-1. Prefer A (sidebar), B (top navigation), or specify changes before proceeding.
+1. A (sidebar) is preferred; refine this direction without treating all visuals
+   as approved. B remains an alternative reference.
 2. Approve/adjust proposed palette, Segoe UI typography, spacing and visual density.
-3. Decide initial UI language: Polish, English, or both (with corresponding scope).
+3. Approved v1.0 languages: English, Polish, German, Italian and Japanese. Follow
+   Windows display-language preferences automatically, with a persistent manual
+   override and a way to return to automatic mode. The mockup remains Polish;
+   its selector demonstrates the requirement, not functioning translations.
+
+See [localization requirements](localization.md). Localization infrastructure
+must precede production screen text, rather than being added only in Settings.
 
 Later design review must approve icons and all remaining states. A chosen layout
 alone does not complete #114. No production GUI is implemented in this branch.
@@ -75,4 +85,6 @@ state, scaling behavior or accessibility of the eventual Qt implementation.
 
 Inspected browser captures: [A](layout-a.png), [B](layout-b.png). They show the
 design review controls and a simulated application shell, not native Qt windows.
+These captures precede the five-language selector requirement; account layout
+is unchanged, and the settings selector is available in the current mockup.
 Validation script/profile files remain under ignored `build/gui-design/`.
