@@ -80,6 +80,11 @@ The frozen EXE created its window and closed normally with exit code 0 in the
 native session. Actual frozen create/unlock on clean Windows remains manual
 acceptance; source tests do not establish that result.
 
+Maintainer manual result (2026-12-03): all four requested EXE steps passed —
+create a test vault, lock it, refuse an incorrect password, and unlock again.
+The reply did not identify the test host or confirm Python was absent. It does
+not establish clean-machine acceptance or approval of every new visual state.
+
 Local EXE SHA-256:
 `117C9D48BBFA394B67CCA4A5BDC9637E233BC70D1F7EB74874EB7BFAC898C443`.
 Whole-folder ZIP: `dist/gui-vault/Desktop2FA-Vault-win11-x64.zip`, SHA-256
