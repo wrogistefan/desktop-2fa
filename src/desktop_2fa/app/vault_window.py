@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .accounts import AccountsPanel
 from .localization import Localization
 from .password_policy import check_creation_password
 from .vault_session import VaultFailure, VaultSession
@@ -116,7 +117,9 @@ class VaultWindow(DesktopWindow):
         self.success = QLabel()
         self.success.setWordWrap(True)
         success.addWidget(self.success)
-        success.addStretch()
+        self.accounts = AccountsPanel(unlocked)
+        success.addWidget(self.accounts, 1)
+        self.accounts.ready_to_close.connect(self.close)
         self.lock_button = NavigationButton()
         self.lock_button.clicked.connect(self.lock_session)
         sidebar = self.status.parentWidget()
@@ -213,6 +216,7 @@ class VaultWindow(DesktopWindow):
 
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
+        self.accounts.set_vault(self.session.vault)
         if unlocked:
             if not self._was_unlocked:
                 self._last_input = time.monotonic()
@@ -221,6 +225,8 @@ class VaultWindow(DesktopWindow):
             self.clear_inputs()
         elif self.session.failure is not None:
             self._error_source = FAILURE_TEXT[self.session.failure]
+        if not unlocked and self._was_unlocked:
+            self._form_pages.setCurrentIndex(0)
         self._was_unlocked = unlocked
         for control in (
             self.create_button,
@@ -309,9 +315,14 @@ class VaultWindow(DesktopWindow):
             + "\n"
             + QApplication.translate("Desktop2FA", "%n account(s)", None, count)
         )
+        self.accounts.retranslate()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.clear_inputs()
+        if not self.accounts.shutdown():
+            self.session.shutdown()
+            event.ignore()
+            return
         if not self.session.shutdown():
             event.ignore()
             return

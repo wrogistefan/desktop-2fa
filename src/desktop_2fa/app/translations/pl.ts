@@ -43,5 +43,22 @@
 <message><source>This password is too weak for your security settings.</source><translation>Hasło jest zbyt słabe dla Twoich ustawień bezpieczeństwa.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Nie udało się odczytać ustawień bezpieczeństwa. Sprawdź konfigurację przed ponowną próbą.</translation></message>
 <message><source>Vault files (*.bin);;All files (*)</source><translation>Pliki skarbca (*.bin);;Wszystkie pliki (*)</translation></message>
+<message><source>Search service or account</source><translation>Szukaj usługi lub konta</translation></message>
+<message><source>No matching accounts.</source><translation>Brak pasujących kont.</translation></message>
+<message><source>This vault has no accounts yet.</source><translation>Ten skarbiec nie zawiera jeszcze kont.</translation></message>
+<message><source>No service name</source><translation>Brak nazwy usługi</translation></message>
+<message><source>No account name</source><translation>Brak nazwy konta</translation></message>
+<message><source>Entry %1</source><translation>Wpis %1</translation></message>
+<message><source>Copy</source><translation>Kopiuj</translation></message>
+<message><source>Copy code, entry %1</source><translation>Kopiuj kod, wpis %1</translation></message>
+<message><source>Code validity</source><translation>Ważność kodu</translation></message>
+<message><source>Code unavailable. Check this account.</source><translation>Kod niedostępny. Sprawdź to konto.</translation></message>
+<message><source>Valid for %1 s</source><translation>Ważny przez %1 s</translation></message>
+<message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Nie udało się skopiować. Schowek niedostępny. Spróbuj ponownie.</translation></message>
+<message><source>Code changed while copying. Copy again.</source><translation>Kod zmienił się podczas kopiowania. Skopiuj ponownie.</translation></message>
+<message><source>Copied. Clipboard history may retain the code.</source><translation>Skopiowano. Historia schowka może zachować kod.</translation></message>
+<message><source>Previous</source><translation>Poprzednia</translation></message>
+<message><source>Next</source><translation>Następna</translation></message>
+<message><source>Page %1 of %2</source><translation>Strona %1 z %2</translation></message>
 </context>
 </TS>

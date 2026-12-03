@@ -25,11 +25,23 @@ Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for des
 
 The v1.0 desktop preview supports creating a vault, opening an existing file,
 password unlock, manual/idle lock and five interface languages. It is not the
-published 0.11.0 interface or a finished v1.0 release. Account lists/codes and
-backup/restore are separate upcoming GUI tasks. See the [preview guide and
+published 0.11.0 interface or a finished v1.0 release. The development account
+screen adds search, live codes and explicit Copy; see its [scope and current
+limits](design/gui-accounts.md). Manual account creation and backup/restore remain
+upcoming GUI tasks. See the [vault preview guide and
 screenshots](design/gui-vault.md); keep the entire preview folder together.
 Create/open uses an explicitly selected file and never replaces an existing
 destination during creation. Keep your password safe: it cannot be reset.
+
+In the accounts preview, unlock an existing test vault to view codes. Search by
+service or account name and activate **Copy** beside the intended account.
+Check the validity countdown before pasting. Locking removes the codes from the
+window; it does not clear Windows clipboard history. Never use the development
+preview as your only copy of important accounts.
+
+Lists show up to 50 accounts per page. Use **Previous** and **Next** above the
+rows for larger lists. Search always covers every account, including other pages;
+changing the search returns to the first result page.
 
 ### Installation
 

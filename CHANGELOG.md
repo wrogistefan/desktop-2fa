@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Development: searchable GUI account rows with live TOTP codes, validity
+  indicators and explicit background copying. Locking clears the rows; duplicate
+  names remain distinct. Approved 50-account pagination keeps search global and
+  supports live language changes. Existing TOTP parameters and vault data are unchanged.
+
 - Development: native GUI file selection, create/unlock forms, existing password
   policy, manual/five-minute idle locking and deferred close. Five-language
   labels and fixed error messages; no default vault is opened on startup.
