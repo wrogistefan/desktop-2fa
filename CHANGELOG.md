@@ -1,4 +1,5 @@
 # Changelog
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
@@ -7,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+
+- Keep GUI language/startup error notices visible through queued retranslation;
+  a successful language change clears the earlier error.
 
 - Use source English when the optional translation resource package is missing.
 
@@ -24,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   in the Windows GUI packaging probe, with optional Qt keyboard regressions.
 
 ### Added
+
+- Development: native Qt GUI shell with sidebar navigation and live language
+  settings; vault operations and final release packaging remain separate tasks.
 
 - Optional GUI language foundation: Windows display-language detection, separate
   non-secret QSettings preferences, live Qt retranslation and five offline seed

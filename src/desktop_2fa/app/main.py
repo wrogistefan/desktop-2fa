@@ -1,1 +1,34 @@
-"""Main entry point for the Desktop 2FA GUI application."""
+"""Optional desktop entry point; importing this module does not load Qt."""
+
+
+def main() -> int:
+    import sys
+
+    try:
+        from PySide6.QtWidgets import QApplication
+    except ModuleNotFoundError as error:
+        if error.name is None or not error.name.startswith("PySide6"):
+            raise
+        print("Desktop GUI requires the 'gui' installation extra.", file=sys.stderr)
+        return 1
+
+    from .config import GuiPreferences, GuiPreferencesError
+    from .localization import Localization, TranslationError
+    from .window import DesktopWindow
+
+    app = QApplication(sys.argv)
+    localization = Localization(app, GuiPreferences())
+    startup_error = False
+    try:
+        localization.restore()
+    except (GuiPreferencesError, TranslationError, OSError):
+        startup_error = True
+    window = DesktopWindow(localization)
+    if startup_error:
+        window.navigate(2)
+        window.set_notice("Could not read language preference.")
+    window.show()
+    try:
+        return app.exec()
+    finally:
+        localization.close()

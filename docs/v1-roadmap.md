@@ -176,6 +176,12 @@ versions, results and platform limitations. Tests do not establish security.
 
 ## Progress updates
 
+GUI foundation: the maintainer approved sidebar A, dark palette, blue accents,
+Segoe UI and spacing. #115 now has a native Qt shell on `feat/gui-shell`, with
+locked startup, four navigation sections and the five-language Settings control.
+See [scope and evidence](design/gui-shell.md). #116 supplies vault operations;
+icons, remaining states and manual accessibility/DPI acceptance remain pending.
+
 Update this roadmap in each milestone PR with completed rows, decision outcomes,
 validation evidence and remaining blockers. Link the GitHub milestone and PRs
 when available. Do not mark planned or unexecuted checks as passed.
