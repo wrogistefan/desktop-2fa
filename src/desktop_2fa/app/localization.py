@@ -30,7 +30,7 @@ def _catalog(language: Language) -> tuple[QTranslator | None, bytes]:
             .joinpath(f"{language}.qm")
             .read_bytes()
         )
-    except OSError:
+    except (OSError, ModuleNotFoundError):
         return None, b""
     translator = QTranslator()
     if not translator.load(data):

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Use source English when the optional translation resource package is missing.
+
 - Handle diagnostic GUI probe report-write failures, preserve timeout failure
   through worker completion and defer repeated close requests without duplicate
   signal connections.
