@@ -24,6 +24,9 @@ icons and the remaining product screens are outside this increment.
 GUI preferences remain separate from the vault. Changing language updates the
 current form without recreating it; it does not unlock a session. Navigating away
 clears password fields. CLI vault paths, format and cryptography are unchanged.
+Native file-dialog system controls follow Windows; application titles and file
+filters follow the selected app language. Remaining Qt/system strings and native
+translation review are part of the unfinished localization acceptance in #131.
 See [threat/lifetime analysis](../gui-vault-security.md).
 
 ## Build and verification
@@ -46,12 +49,30 @@ OS DPI/multi-monitor/clean-Windows acceptance remain pending.
 The part-1 full regression run at `33a6409` recorded 1684 passed, 8 skipped and
 one failure in the existing dev-reset subprocess test. An isolated retry passed;
 its whole module then recorded 5 passed, 1 skipped. No unrelated tooling was
-changed to hide that result. A second full run after form integration is pending.
+changed to hide that result. Follow-up diagnostic and native runs are recorded below.
+
+The second sandbox run used a temporary diagnostic runner without a `__main__`
+guard. Windows spawn re-executed pytest in child processes, causing eight
+concurrency timeouts in addition to the known mkdir failure (1689 passed,
+8 skipped, 9 failed). That diagnostic-runner error was corrected; the affected
+run is not used as evidence of product concurrency behavior. The final native
+run uses the standard `python -m pytest` entry point instead.
 
 After collecting the complete suite, the dev-reset cases reproduced a sandbox
 `mkdir: ... Permission denied`; both passed outside the sandbox with full
-collection. A full native Windows run is now in progress. No full-suite success
-is claimed until it finishes.
+collection. The final standard native Windows run at code commit `2208707`
+passed: **1698 passed, 8 skipped**, one existing zxcvbn deprecation warning,
+1098.05 seconds. Command:
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q --basetemp build/gui-vault/pytest-native-full -p no:cacheprovider --tb=short
+```
+
+GUI CI also passed on Windows/Python 3.11 and 3.13:
+[run 47169005164](https://github.com/wrogistefan/desktop-2fa/actions/runs/47169005164).
+Ruff, targeted Black, mypy and workflow lint passed. No Linux/macOS or full
+release-gate result is inferred from this local Windows run. Delivery:
+[PR #138](https://github.com/wrogistefan/desktop-2fa/pull/138), stacked on #137.
 
 Native captures: [create](gui-vault-create.png), [unlock](gui-vault-unlock.png).
 

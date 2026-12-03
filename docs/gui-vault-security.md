@@ -55,9 +55,11 @@ invalid/unsupported/missing files, occupied destinations, pre-publication I/O
 failure, post-publication uncertainty, late unlock/create after lock/shutdown,
 event-loop responsiveness, fixed errors and password-reference release.
 
-Local Windows/Python 3.13: 23 focused regressions passed. Ruff, targeted Black,
-mypy and workflow lint passed. A full regression run has been started; its
-result will be recorded separately, rather than inferred from focused tests.
+Local Windows/Python 3.13: 23 focused adapter regressions passed. The integrated
+forms increment passed all 107 focused GUI tests and a standard native full
+run (1698 passed, 8 skipped). Ruff, targeted Black, mypy and workflow lint passed.
+Exact evidence, earlier diagnostic failures and limitations are recorded in the
+[GUI vault guide](design/gui-vault.md); these tests do not establish security.
 
 Draft delivery: [PR #137](https://github.com/wrogistefan/desktop-2fa/pull/137),
 stacked on #136. GUI checks passed on Windows/Python 3.11 and 3.13 for code
