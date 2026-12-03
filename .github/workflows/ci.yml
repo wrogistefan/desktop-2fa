@@ -15,7 +15,96 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Select validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - id: scope
+        run: python scripts/ci_scope.py
+
+  docs:
+    name: Diff hygiene
+    needs: [changes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            git diff --check "$BASE_SHA" "$HEAD_SHA" --
+          else
+            git show --format= --check HEAD
+          fi
+
+  gui:
+    name: GUI Windows (Python ${{ matrix.python }})
+    needs: [changes]
+    if: needs.changes.outputs.scope == 'gui' || needs.changes.outputs.scope == 'full'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install GUI test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install ".[dev]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hasGui = python -c "import tomllib; print('gui' in tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies'])"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($hasGui -eq 'True') {
+            python -m pip install ".[gui]"
+          } else {
+            python -m pip install -r scripts/gui-spike-requirements.txt
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile translation catalogs when available
+        shell: pwsh
+        run: |
+          if (Test-Path scripts/compile_gui_translations.py) {
+            python scripts/compile_gui_translations.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git diff --exit-code -- src/desktop_2fa/app/translations
+          }
+      - name: Test available GUI modules
+        shell: pwsh
+        run: |
+          $guiTests = @(Get-ChildItem tests/test_gui*.py | ForEach-Object FullName)
+          if (Test-Path tests/test_windows_language.py) {
+            $guiTests += (Resolve-Path tests/test_windows_language.py).Path
+          }
+          if ($guiTests.Count -eq 0) { throw 'No GUI tests found' }
+          python -m pytest -q @guiTests
+
   quality:
+    needs: [changes]
+    if: needs.changes.outputs.scope == 'gui' || needs.changes.outputs.scope == 'full'
     name: Quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -26,13 +115,15 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: python -m pip install ".[dev,transfer]"
+      - run: python -m pip install ".[dev,transfer,gui]"
       - run: python -m ruff check .
       - run: python -m black --check .
       - run: python -m mypy src
       - run: python scripts/check_workflows.py
 
   tests:
+    needs: [changes]
+    if: needs.changes.outputs.scope == 'full'
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -66,6 +157,8 @@ jobs:
           if-no-files-found: error
 
   package:
+    needs: [changes]
+    if: needs.changes.outputs.scope == 'full'
     name: Package
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -131,7 +224,7 @@ jobs:
   gate:
     name: CI gate
     if: always()
-    needs: [quality, tests, package, cli-minimum]
+    needs: [changes, docs, quality, tests, package, cli-minimum, gui]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -139,7 +232,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python scripts/release_checks.py gate
+      - run: python scripts/ci_scope.py
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
 
