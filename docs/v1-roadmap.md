@@ -47,7 +47,7 @@ All rows are pending unless their status explicitly says otherwise.
 | Stage | Branch | Deliverable / acceptance evidence | Status |
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | In progress |
-| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Research prepared; technology/Windows target approval pending; EXE not built |
+| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Technology/Windows target approved; prototype validation in progress |
 | M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Pending |
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | Pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Pending |
@@ -73,7 +73,8 @@ rows consolidate and verify them rather than postponing them.
 
 Technology research and the proposed prototype procedure are recorded in
 [Windows GUI spike](windows-gui-spike.md). Recommendations await maintainer
-approval and do not close issue #113.
+approval of product visuals; technical choices were approved separately. This
+work does not close issue #113 until the prototype acceptance evidence is complete.
 
 Planning is tracked by [PR #112](https://github.com/wrogistefan/desktop-2fa/pull/112).
 Implementation issues belong to milestone #5; dependency links are recorded in
@@ -110,9 +111,9 @@ approved decision can proceed without repeated approval.
 | Decision | Status / next action |
 | --- | --- |
 | v1.0 scope and small-PR delivery order | Approved 2026-12-03 |
-| GUI framework and packaging tools | Open; compare options, licenses, accessibility, testability and frozen distribution |
+| GUI framework and packaging tools | PySide6 Widgets + PyInstaller onedir approved 2026-12-03 for the spike |
 | GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
-| Supported Windows versions and CPU architectures | Open; settle before validating the packaging spike |
+| Supported Windows versions and CPU architectures | Windows 11 x64 approved 2026-12-03; Windows 10 and ARM64 outside v1.0 declared support |
 | UI language(s) and onboarding copy | Open; consult before finalizing screens |
 | Editable account fields | Open; define separately from existing rename behavior |
 | QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |

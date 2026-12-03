@@ -1,16 +1,17 @@
 # Windows GUI technology and packaging spike
 
 Tracking: [issue #113](https://github.com/wrogistefan/desktop-2fa/issues/113).
-Status: research prepared on 2026-12-03; recommendations await maintainer
-approval. No GUI dependency installed, prototype implemented or EXE built.
+Status: research and technology choice approved by the maintainer on 2026-12-03.
+Prototype implementation/build validation is in progress; clean-Windows
+acceptance remains pending.
 This document contributes directly to the v1.0 Windows release.
 
 ## Recommendation for consultation
 
-Use **PySide6 with Qt Widgets** and initially package with **PyInstaller in
-windowed, one-directory mode**. This is a proposed decision, not an approved
-dependency or visual design. Settle the supported Windows versions and CPU
-architectures with the maintainer before the prototype is implemented.
+Approved: **PySide6 with Qt Widgets**, initially packaged with **PyInstaller in
+windowed, one-directory mode**, targeting **Windows 11 x64** for v1.0. Windows 10
+and ARM64 are outside declared v1.0 support. This does not approve any product
+visual design. The technical probe uses default controls and synthetic data.
 
 Qt Widgets provides a direct Python interface suited to forms, lists, dialogs
 and keyboard navigation. It can reuse the existing Vault and TOTP services
@@ -71,7 +72,7 @@ and use the existing virtual environment per project instructions. Keep GUI and
 build dependencies optional so CLI users are not forced to install Qt. Validate
 runtime compatibility with Python >=3.11; local Python 3.13 alone cannot prove it.
 
-## Prototype scope after approval
+## Prototype scope
 
 1. Implement a minimal, plainly labeled technical test window, without selecting
    the product design. Include standard controls, a timer and a background-worker
@@ -100,12 +101,40 @@ unchanged.
 
 - Repository inspected: existing Apache-2.0 project; GUI app files are placeholders.
 - Existing virtual environment: Python 3.13.11, Windows AMD64.
-- tkinter is importable; PySide6, PyQt6, CustomTkinter, PyInstaller and cx_Freeze
-  are not installed according to module discovery.
-- No clean-Windows execution, accessibility campaign, dependency installation,
-  packaging build or runtime test has been performed in this research step.
-- Exact Windows support, architecture coverage and clean-machine access remain
-  to be agreed. Upstream framework support is not application support evidence.
+- Initial module discovery found tkinter, but no additional GUI/bundler packages.
+  Following approval, PySide6 6.12.1 and PyInstaller 6.22.3 were installed in the
+  existing virtual environment. Python runtime compatibility with 3.11 is still
+  unverified by this local 3.13 run.
+- Source smoke passed: synthetic vault save/load, wrong-password rejection and
+  RFC 6238 comparison succeeded, with 29 event-loop timer ticks during the
+  background check. No code or secret is written to the report.
+- No clean-Windows execution or accessibility/DPI campaign has been performed.
+  Windows 11 x64 is the approved target; clean-machine access remains pending.
+  Upstream framework support is not application support evidence.
+
+## Reproduce the technical probe
+
+Run from the repository root in PowerShell:
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r scripts/gui-spike-requirements.txt
+New-Item -ItemType Directory -Force build/gui-spike | Out-Null
+.venv/Scripts/python.exe scripts/gui_spike.py --smoke-report build/gui-spike/source-smoke.json
+./scripts/build_gui_spike.ps1
+```
+
+The output is `dist/gui-spike/Desktop2FA-Spike/Desktop2FA-Spike.exe` plus its
+`_internal` directory. Copy the entire folder for testing, not just the EXE.
+Start the EXE normally to inspect the neutral test window, or pass
+`--smoke-report <absolute-output-path>` to run once and exit with a JSON result.
+The report path is explicit, must have an existing parent directory and should
+point to temporary test storage. No logs contain the synthetic key or code.
+The probe is not a supported account-management interface or release artifact.
+
+Top-level tools are pinned in the requirements file. Transitive versions from
+the actual local environment are recorded in ignored
+`build/gui-spike/environment.txt`; this is not yet a locked/reproducible release
+environment. CLI runtime dependencies and production entry points are unchanged.
 
 ## Primary sources
 

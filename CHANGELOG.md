@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Windows GUI packaging probe for the v1.0 milestone: approved PySide6 Widgets
+  and PyInstaller onedir evaluation with synthetic vault/TOTP checks. This is
+  a development tool, not a released desktop GUI or Windows installer.
 - Synthetic hostile loopback authentication gate covering participant/context
   mixing, wrong role/code, point substitution, malformed TLS and disconnects;
   wired into three-host native CI. Full adversarial and paired acceptance remain open.
