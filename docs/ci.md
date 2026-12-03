@@ -81,7 +81,10 @@ The required `CI gate` runs for every PR targeting main; the workflow itself has
 no path filter. A dependency-free selector compares both sides of the change
 (with rename detection disabled, so moves include the old and new paths).
 
-- Documentation only: diff whitespace checks. No Python dependency installation,
+- Documentation only: diff whitespace checks. Markdown/reStructuredText qualify
+  at repository root, under `docs/`, or as conventional README files outside
+  the GUI and `.github/`. GUI Markdown assets select GUI tests; other unknown
+  Markdown resources select full validation. No Python dependency installation,
   OS matrix, wheel build, or CLI boundary matrix.
 - GUI only, optionally with documentation: quality checks and focused Qt tests
   on Windows with Python 3.11 and 3.13. No macOS GUI testing.

@@ -18,6 +18,13 @@ from scripts.ci_scope import select_scope, validate_selected_gate
         (["docs/example.py"], "full"),
         ([".github/workflows/ci.yml"], "full"),
         (["unknown.file"], "full"),
+        (["src/desktop_2fa/app/help.md"], "gui"),
+        (["src/desktop_2fa/app/README.md"], "gui"),
+        (["tests/fixtures/vaults/README.md"], "docs"),
+        (["tests/fixtures/input.md"], "full"),
+        (["src/desktop_2fa/resources/help.rst"], "full"),
+        ([".github/README.md"], "full"),
+        (["docs/user_manual.md"], "docs"),
         ([], "full"),
     ],
 )
@@ -110,3 +117,16 @@ def test_unavailable_diff_falls_back_to_full(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "run", run)
     main()
     assert output.read_text() == "scope=full\n"
+
+
+def test_gate_error_identifies_all_divergent_jobs() -> None:
+    needs = graph("gui")
+    needs["gui"]["result"] = "failure"
+    del needs["quality"]
+    needs["unexpected"] = {"result": "success"}
+    with pytest.raises(ValueError) as error:
+        validate_selected_gate(needs, "gui")
+    message = str(error.value)
+    assert "gui: expected success, got failure" in message
+    assert "quality: expected success, got missing" in message
+    assert "unexpected: unexpected job" in message

@@ -77,6 +77,7 @@ jobs:
           python -m pip install ".[dev]"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $hasGui = python -c "import tomllib; print('gui' in tomllib.load(open('pyproject.toml', 'rb'))['project']['optional-dependencies'])"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($hasGui -eq 'True') {
             python -m pip install ".[gui]"
           } else {

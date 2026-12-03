@@ -12,9 +12,17 @@ def select_scope(paths: list[str], *, release: bool = False) -> str:
     scopes = set()
     for name in paths:
         path = Path(name)
-        if (
-            path.suffix.lower() in {".md", ".rst"} and not name.startswith(".github/")
-        ) or (
+        # Runtime Markdown assets must follow their code's validation scope.
+        # Conventional README files outside the GUI remain documentation.
+        documentation_location = (
+            path.parent == Path(".")
+            or name.startswith("docs/")
+            or (
+                path.name.lower() in {"readme.md", "readme.rst"}
+                and not name.startswith(("src/desktop_2fa/app/", ".github/"))
+            )
+        )
+        if (path.suffix.lower() in {".md", ".rst"} and documentation_location) or (
             name.startswith("docs/")
             and path.suffix.lower() in {".html", ".css", ".png", ".jpg", ".svg"}
         ):
@@ -38,10 +46,18 @@ def validate_selected_gate(needs: dict, scope: str, *, release: bool = False) ->
     for job in ("quality", "tests", "package", "cli-minimum", "gui"):
         required = (scope == "full") or (scope == "gui" and job in {"quality", "gui"})
         expected[job] = "success" if required else "skipped"
-    if set(needs) != set(expected) or any(
-        needs[name].get("result") != result for name, result in expected.items()
-    ):
-        raise ValueError("Validation results do not match the selected CI plan")
+    problems = []
+    for name, result in expected.items():
+        actual = needs.get(name, {}).get("result", "missing")
+        if actual != result:
+            problems.append(f"{name}: expected {result}, got {actual}")
+    for name in sorted(set(needs) - set(expected)):
+        problems.append(f"{name}: unexpected job")
+    if problems:
+        raise ValueError(
+            f"Validation results do not match the {scope} CI plan: "
+            + "; ".join(problems)
+        )
 
 
 def main() -> None:
