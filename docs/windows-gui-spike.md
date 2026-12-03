@@ -1,5 +1,12 @@
 # Windows GUI technology and packaging spike
 
+Integration review hardening: report-write failures now exit with a fixed
+diagnostic and nonzero status; timeout remains failure until thread completion;
+repeated Close waits through the existing completion handler without adding
+signal connections. Six synthetic Qt regression cases cover these behaviors
+and keyboard activation. Original frozen/manual evidence below belongs to the
+earlier build, not a rebuilt artifact for these probe-only changes.
+
 Tracking: [issue #113](https://github.com/wrogistefan/desktop-2fa/issues/113).
 Status: research and technology choice approved by the maintainer on 2026-12-03.
 Prototype built and local source/frozen smoke checks passed; clean-Windows
