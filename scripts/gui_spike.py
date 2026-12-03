@@ -63,6 +63,8 @@ class Window(QWidget):
         self.counter = QLabel("Event loop: 0")
         layout.addWidget(self.counter)
         self.button = QPushButton("Run synthetic vault and TOTP check")
+        # QWidget-hosted buttons need this for Return/keypad Enter activation.
+        self.button.setAutoDefault(True)
         self.button.setAccessibleName("Run synthetic check")
         self.button.clicked.connect(self.start)
         layout.addWidget(self.button)

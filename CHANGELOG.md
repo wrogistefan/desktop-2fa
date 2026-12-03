@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Enable Return and keypad Enter activation of the focused synthetic-check button
+  in the Windows GUI packaging probe, with optional Qt keyboard regressions.
+
 ### Added
 
 - Windows GUI packaging probe for the v1.0 milestone: approved PySide6 Widgets

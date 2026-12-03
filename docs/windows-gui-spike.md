@@ -193,6 +193,30 @@ manual checks. Do not promote this technical probe to a product release.
 
 ## Remaining clean-machine acceptance
 
+### Maintainer feedback and keyboard correction
+
+The maintainer reports that the instructed checks on the second Windows 11
+environment worked except activation by Enter: Tab focused the button, but Enter
+did not start the operation. The supplied OS information identifies Windows 11
+Home 26H2, build 26300.10075. No personal details from the screenshot are retained.
+This is maintainer-reported evidence, not an independently observed automated
+campaign. Narrator remains unverified; the corrected build needs a repeat Enter
+check on that environment before the keyboard item can be accepted.
+
+A regression test reproduced the problem: Return and keypad Enter failed to
+dispatch the action, while Space worked. The probe now enables Qt's auto-default
+behavior for the focused button. All three keyboard cases pass after the change,
+including Tab focus followed by exactly one action dispatch. The test substitutes
+the operation handler and does not run KDF or access a vault. It skips when the
+optional Qt dependency is absent. The earlier offscreen check only delivered a
+keyboard event; it did not verify action dispatch and could not catch this bug.
+
+Validation for this correction: `pytest -q tests/test_gui_spike.py` (3 passed),
+Ruff (passed), Black for the changed Python files (passed), and
+`mypy src scripts/gui_spike.py` (54 files passed). The full-suite result above
+belongs to the earlier prototype revision; it was not rerun for this keyboard-only
+change. Cryptographic and vault implementation files remain unchanged.
+
 No WindowsSandbox, VirtualBox, VMware or Hyper-V management command was found
 on PATH during this run. This does not prove no virtualization is installed;
 no clean VM was provisioned or accessed.
