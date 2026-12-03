@@ -94,3 +94,14 @@ SHA-256:
 
 - EXE: `EF880145AD1B80CB1AE928B2E65C5C2B662A98716E3FA0212FEBC93ED551AA3C`.
 - ZIP: `1C1202476A19109F21F636697C67E067998D5D2C9D5EFDD9B180FF5F74BF4985`.
+
+
+## Maintainer acceptance, 2026-12-03
+
+The maintainer reported that the delivered frozen preview test passed and
+explicitly authorized merging PR #139. This acceptance applies to the preview
+artifact identified above (source a0c154e), rather than a newly rebuilt current
+main. Later reviewed error-path fixes remain covered by source/CI tests.
+The response did not identify the test host, so this is not recorded as
+clean-machine or accessibility evidence. Final release-build verification remains
+part of the Windows release checklist.
