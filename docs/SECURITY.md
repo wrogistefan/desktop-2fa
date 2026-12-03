@@ -275,6 +275,12 @@ behavior below. Review the source and installed version for a particular release
 
 ## Desktop GUI worker (development)
 
+The account-list draft generates codes through the unchanged TOTP engine and
+does not write vault data. Explicit Copy uses a worker. Locking clears displayed
+rows and invalidates pending UI callbacks, but cannot undo a clipboard call
+already in progress or erase Windows clipboard history. See the [account-list
+behavior and memory limits](design/gui-accounts.md#clipboard-and-memory-limits).
+
 The optional desktop GUI create/unlock preview uses the existing Vault API with
 background work, masked/cleared password fields, manual/five-minute idle locking
 and deferred close. See [GUI vault security](gui-vault-security.md). This remains

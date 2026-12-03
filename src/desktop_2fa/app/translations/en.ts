@@ -43,5 +43,19 @@
 <message><source>This password is too weak for your security settings.</source><translation>This password is too weak for your security settings.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Could not read security settings. Check the configuration before trying again.</translation></message>
 <message><source>Vault files (*.bin);;All files (*)</source><translation>Vault files (*.bin);;All files (*)</translation></message>
+<message><source>Search service or account</source><translation>Search service or account</translation></message>
+<message><source>No matching accounts.</source><translation>No matching accounts.</translation></message>
+<message><source>This vault has no accounts yet.</source><translation>This vault has no accounts yet.</translation></message>
+<message><source>No service name</source><translation>No service name</translation></message>
+<message><source>No account name</source><translation>No account name</translation></message>
+<message><source>Entry %1</source><translation>Entry %1</translation></message>
+<message><source>Copy</source><translation>Copy</translation></message>
+<message><source>Copy code, entry %1</source><translation>Copy code, entry %1</translation></message>
+<message><source>Code validity</source><translation>Code validity</translation></message>
+<message><source>Code unavailable. Check this account.</source><translation>Code unavailable. Check this account.</translation></message>
+<message><source>Valid for %1 s</source><translation>Valid for %1 s</translation></message>
+<message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Copy failed. Clipboard unavailable. Try again.</translation></message>
+<message><source>Code changed while copying. Copy again.</source><translation>Code changed while copying. Copy again.</translation></message>
+<message><source>Copied. Clipboard history may retain the code.</source><translation>Copied. Clipboard history may retain the code.</translation></message>
 </context>
 </TS>

@@ -43,5 +43,19 @@
 <message><source>This password is too weak for your security settings.</source><translation>La password è troppo debole per le tue impostazioni di sicurezza.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Impossibile leggere le impostazioni di sicurezza. Controlla la configurazione prima di riprovare.</translation></message>
 <message><source>Vault files (*.bin);;All files (*)</source><translation>File cassaforte (*.bin);;Tutti i file (*)</translation></message>
+<message><source>Search service or account</source><translation>Cerca servizio o account</translation></message>
+<message><source>No matching accounts.</source><translation>Nessun account corrispondente.</translation></message>
+<message><source>This vault has no accounts yet.</source><translation>Questa cassaforte non contiene ancora account.</translation></message>
+<message><source>No service name</source><translation>Nome del servizio assente</translation></message>
+<message><source>No account name</source><translation>Nome dell’account assente</translation></message>
+<message><source>Entry %1</source><translation>Voce %1</translation></message>
+<message><source>Copy</source><translation>Copia</translation></message>
+<message><source>Copy code, entry %1</source><translation>Copia codice, voce %1</translation></message>
+<message><source>Code validity</source><translation>Validità del codice</translation></message>
+<message><source>Code unavailable. Check this account.</source><translation>Codice non disponibile. Controlla questo account.</translation></message>
+<message><source>Valid for %1 s</source><translation>Valido per %1 s</translation></message>
+<message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Copia non riuscita. Appunti non disponibili. Riprova.</translation></message>
+<message><source>Code changed while copying. Copy again.</source><translation>Il codice è cambiato durante la copia. Copialo di nuovo.</translation></message>
+<message><source>Copied. Clipboard history may retain the code.</source><translation>Copiato. La cronologia degli appunti potrebbe conservare il codice.</translation></message>
 </context>
 </TS>

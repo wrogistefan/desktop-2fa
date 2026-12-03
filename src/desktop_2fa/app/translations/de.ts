@@ -43,5 +43,19 @@
 <message><source>This password is too weak for your security settings.</source><translation>Dieses Passwort ist für Ihre Sicherheitseinstellungen zu schwach.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Sicherheitseinstellungen konnten nicht gelesen werden. Prüfen Sie die Konfiguration vor einem erneuten Versuch.</translation></message>
 <message><source>Vault files (*.bin);;All files (*)</source><translation>Tresordateien (*.bin);;Alle Dateien (*)</translation></message>
+<message><source>Search service or account</source><translation>Dienst oder Konto suchen</translation></message>
+<message><source>No matching accounts.</source><translation>Keine passenden Konten.</translation></message>
+<message><source>This vault has no accounts yet.</source><translation>Dieser Tresor enthält noch keine Konten.</translation></message>
+<message><source>No service name</source><translation>Kein Dienstname</translation></message>
+<message><source>No account name</source><translation>Kein Kontoname</translation></message>
+<message><source>Entry %1</source><translation>Eintrag %1</translation></message>
+<message><source>Copy</source><translation>Kopieren</translation></message>
+<message><source>Copy code, entry %1</source><translation>Code kopieren, Eintrag %1</translation></message>
+<message><source>Code validity</source><translation>Codegültigkeit</translation></message>
+<message><source>Code unavailable. Check this account.</source><translation>Code nicht verfügbar. Dieses Konto prüfen.</translation></message>
+<message><source>Valid for %1 s</source><translation>Noch %1 s gültig</translation></message>
+<message><source>Copy failed. Clipboard unavailable. Try again.</source><translation>Kopieren fehlgeschlagen. Zwischenablage nicht verfügbar. Erneut versuchen.</translation></message>
+<message><source>Code changed while copying. Copy again.</source><translation>Code hat sich beim Kopieren geändert. Erneut kopieren.</translation></message>
+<message><source>Copied. Clipboard history may retain the code.</source><translation>Kopiert. Der Zwischenablageverlauf kann den Code speichern.</translation></message>
 </context>
 </TS>
