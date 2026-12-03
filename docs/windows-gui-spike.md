@@ -200,8 +200,9 @@ environment worked except activation by Enter: Tab focused the button, but Enter
 did not start the operation. The supplied OS information identifies Windows 11
 Home 26H2, build 26300.10075. No personal details from the screenshot are retained.
 This is maintainer-reported evidence, not an independently observed automated
-campaign. Narrator remains unverified; the corrected build needs a repeat Enter
-check on that environment before the keyboard item can be accepted.
+campaign. In a follow-up, the maintainer confirmed the corrected build passed
+the Tab/Enter repeat and authorized proceeding to the next task. The keyboard
+item is accepted on that reported environment. Narrator remains unverified.
 
 A regression test reproduced the problem: Return and keypad Enter failed to
 dispatch the action, while Space worked. The probe now enables Qt's auto-default
@@ -220,7 +221,7 @@ change. Cryptographic and vault implementation files remain unchanged.
 Corrected build input: `f90d3ee`. Rebuild passed; local frozen smoke exited 0
 with `passed=true`, `frozen=true` and 23 event-loop ticks. This smoke exercises
 the operation but does not press Enter; keyboard activation is covered by the
-three Qt regression cases and still requires the maintainer's native repeat.
+three Qt regression cases and the maintainer's successful native repeat.
 EXE SHA-256:
 `B02F82BE1E6EC3DC81BCE216C601607810EBD25CC06814656937D10F256D2D72`.
 Use the new local archive
