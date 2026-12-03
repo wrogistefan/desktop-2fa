@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Use source English when the optional translation resource package is missing.
 
+- Scope CI to changed paths: documentation uses lightweight diff checks, GUI
+  tests run on Windows, and shared code and release tags retain full validation.
+  The required gate rejects results inconsistent with the selected scope.
+
 - Handle diagnostic GUI probe report-write failures, preserve timeout failure
   through worker completion and defer repeated close requests without duplicate
   signal connections.
