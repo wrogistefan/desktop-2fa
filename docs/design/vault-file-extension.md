@@ -47,6 +47,12 @@ Watch communication, transfer and synchronization remain out of scope.
 - Keep suffix changes out of the Vault loader/writer. Renaming a closed vault changes
   only its name; do not imply that it upgrades or converts the encrypted format.
 
+Directories and broken symlinks occupy their names, even though they are not valid
+vault files. Normal file validation rejects invalid targets; the resolver must not
+silently pick a new default instead. If the home directory cannot be determined,
+CLI reports a fixed actionable error and accepts an explicit path; it never falls
+back to a temporary directory. Version/no-argument calls remain available.
+
 ## Implementation order and verification
 
 1. Approve the compatibility policy; introduce shared filename constants and resolver

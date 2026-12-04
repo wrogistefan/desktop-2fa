@@ -131,3 +131,46 @@ def test_textual_launch_receives_shared_default_path(home, monkeypatch):
     assert result.exit_code == 0, result.output
     assert calls == [str(home / "vault.d2fa")]
     assert not list(home.iterdir())
+
+
+def test_textual_refuses_ambiguous_defaults_before_launch(home, monkeypatch):
+    import desktop_2fa.ui_textual.app as textual_app
+
+    for name in ("vault", "vault.d2fa"):
+        (home / name).write_bytes(b"synthetic unchanged")
+    calls = []
+    monkeypatch.setattr(textual_app, "run_textual", lambda *a, **k: calls.append(a))
+    result = CliRunner().invoke(app, ["ui"])
+    assert result.exit_code == 6
+    assert "Both default vault files exist" in result.output
+    assert not calls
+    assert {p.name for p in home.iterdir()} == {"vault", "vault.d2fa"}
+    assert all(p.read_bytes() == b"synthetic unchanged" for p in home.iterdir())
+
+
+def test_unknown_home_has_actionable_error_and_explicit_path_bypass(
+    monkeypatch, tmp_path
+):
+    from desktop_2fa.vault_paths import HomeDirectoryUnavailable
+
+    def unknown_home():
+        raise RuntimeError("synthetic private diagnostic")
+
+    monkeypatch.setattr(Path, "home", unknown_home)
+    monkeypatch.delenv("DESKTOP_2FA_VAULT", raising=False)
+    with pytest.raises(HomeDirectoryUnavailable):
+        default_vault_path()
+    result = CliRunner().invoke(app, ["vault", "path"])
+    assert result.exit_code == 1
+    assert "Cannot determine the home directory" in result.output
+    assert "--vault" in result.output
+    assert "synthetic private diagnostic" not in result.output
+    explicit = tmp_path / "explicit.d2fa"
+    result = CliRunner().invoke(app, ["--vault", str(explicit), "vault", "path"])
+    assert result.exit_code == 0 and repr(str(explicit)) in result.output
+    monkeypatch.setenv("DESKTOP_2FA_VAULT", str(explicit))
+    assert helpers.resolve_vault_path() == str(explicit)
+    assert not list(tmp_path.iterdir())
+    monkeypatch.delenv("DESKTOP_2FA_VAULT")
+    for args in ([], ["--version"]):
+        assert CliRunner().invoke(app, args).exit_code == 0

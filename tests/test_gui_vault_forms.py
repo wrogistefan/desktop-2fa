@@ -214,6 +214,7 @@ def test_password_policy_respects_existing_rejection_setting(
         ("new-vault", "new-vault.d2fa"),
         ("new.d2fa", "new.d2fa"),
         ("legacy.bin", "legacy.bin"),
+        ("my.vault", "my.vault"),
     ],
 )
 def test_save_dialog_default_extension_and_explicit_names(

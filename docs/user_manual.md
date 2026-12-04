@@ -160,6 +160,8 @@ The GUI suggests `vault.d2fa` for creation, appends `.d2fa` only when no suffix
 was entered, and keeps explicit suffixes. Use All files to open older names.
 Generated backups use `.backup.d2fa`, `.backup-1.d2fa`, etc. Explicit export
 paths are used exactly as supplied; `.d2fa` is recommended.
+If the home directory cannot be determined, select an explicit path with `--vault`
+or `DESKTOP_2FA_VAULT`. No temporary-directory vault is selected.
 
 ### `vault init` - Initialize New Vault
 

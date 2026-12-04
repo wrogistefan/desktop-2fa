@@ -11,6 +11,10 @@ class AmbiguousVaultPath(ValueError):
     """Both default names exist and require an explicit user choice."""
 
 
+class HomeDirectoryUnavailable(OSError):
+    """The default location cannot be selected without a known home directory."""
+
+
 def _present(path: Path) -> bool:
     # lstat retains broken symlinks and propagates access errors. A failed stat
     # must not silently authorize creation of a different default vault.
@@ -22,7 +26,10 @@ def _present(path: Path) -> bool:
 
 
 def default_vault_path() -> Path:
-    directory = Path.home() / ".desktop-2fa"
+    try:
+        directory = Path.home() / ".desktop-2fa"
+    except RuntimeError:
+        raise HomeDirectoryUnavailable() from None
     current = directory / DEFAULT_VAULT_NAME
     legacy = directory / LEGACY_VAULT_NAME
     current_present, legacy_present = _present(current), _present(legacy)
@@ -32,5 +39,5 @@ def default_vault_path() -> Path:
 
 
 def new_gui_vault_path(path: Path) -> Path:
-    """Append the default suffix only to a suffixless GUI creation choice."""
+    """Append only to suffixless names; preserve explicit suffixes like .bin/.vault."""
     return path if path.suffix else path.with_name(path.name + VAULT_EXTENSION)
