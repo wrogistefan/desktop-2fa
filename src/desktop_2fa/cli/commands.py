@@ -18,6 +18,7 @@ from desktop_2fa.vault.vault import (
     PermissionDenied,
     VaultNotFound,
 )
+from desktop_2fa.vault_paths import VAULT_EXTENSION
 
 from .errors import CLI_ERRORS, command_errors, exit_for_error, report_error
 from .output import DUPLICATE_WARNING, code_result, fail, failure
@@ -444,12 +445,12 @@ def _get_backup_path(base_path: Path) -> Path:
     Returns:
         Path for the backup file.
     """
-    backup_path = base_path.with_suffix(".backup.bin")
+    backup_path = base_path.with_suffix(".backup" + VAULT_EXTENSION)
     if not backup_path.exists():
         return backup_path
     counter = 1
     while True:
-        suffixed_path = base_path.with_suffix(f".backup-{counter}.bin")
+        suffixed_path = base_path.with_suffix(f".backup-{counter}" + VAULT_EXTENSION)
         if not suffixed_path.exists():
             return suffixed_path
         counter += 1

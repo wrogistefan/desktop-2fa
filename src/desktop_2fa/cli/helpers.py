@@ -26,6 +26,7 @@ from desktop_2fa.utils.base32 import InvalidSecret, decode_base32
 from desktop_2fa.vault import Vault
 from desktop_2fa.vault.password_strength import evaluate_password_strength
 from desktop_2fa.vault.vault import ExportRefused
+from desktop_2fa.vault_paths import default_vault_path
 
 from .errors import CLI_ERRORS, exit_for_error
 from .output import diagnostic, fail, output_mode
@@ -188,7 +189,7 @@ def resolve_vault_path(vault_path: str | Path | None = None) -> str:
         except RuntimeError:
             return str(path)
 
-    return str(Path.home() / ".desktop-2fa" / "vault")
+    return str(default_vault_path())
 
 
 def get_vault_path() -> str:

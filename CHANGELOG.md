@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Standardize new default vaults and generated backups on `.d2fa` across CLI,
+  Textual and GUI. Preserve legacy filenames and explicit paths without migration;
+  require an explicit choice when both default vault names exist. GUI creation
+  appends `.d2fa` only for suffixless names. Encrypted formats remain unchanged.
+  Failure to determine the home directory now reports an actionable CLI error
+  without selecting a temporary vault.
+
 ### Fixed
 
 - Recover GUI session state and release the password reference when starting

@@ -42,7 +42,7 @@
 <message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>このパスワードは弱いです。より強いものを選ぶか、下で同意してください。</translation></message>
 <message><source>This password is too weak for your security settings.</source><translation>このパスワードはセキュリティ設定の要件を満たしていません。</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>セキュリティ設定を読み取れません。再試行する前に設定を確認してください。</translation></message>
-<message><source>Vault files (*.bin);;All files (*)</source><translation>保管庫ファイル (*.bin);;すべてのファイル (*)</translation></message>
+<message><source>Vault files (*.d2fa);;All files (*)</source><translation>保管庫ファイル (*.d2fa);;すべてのファイル (*)</translation></message>
 <message><source>Search service or account</source><translation>サービスまたはアカウントを検索</translation></message>
 <message><source>No matching accounts.</source><translation>一致するアカウントがありません。</translation></message>
 <message><source>This vault has no accounts yet.</source><translation>この保管庫にはまだアカウントがありません。</translation></message>

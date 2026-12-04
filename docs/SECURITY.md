@@ -36,6 +36,10 @@ sync. A post-publication error does not mean rollback. See
 - Derives a 32-byte key using Argon2id (time cost 4, memory cost 128 MiB,
   parallelism 2, 16-byte salt) and encrypts vault data using AES-256-GCM
   (12-byte random nonce and 16-byte authentication tag).
+- Uses `.d2fa` for new default filenames and generated backups; the suffix is
+  not a security or format check. Legacy explicit filenames remain supported.
+  If both default names exist, CLI/Textual require an explicit path rather than
+  silently selecting a different vault. No automatic rename or migration occurs.
 - Accepts regular vault files up to 10 MiB. Saves are written to a temporary
   file and then replace the selected vault path.
 - Requires a password when a CLI operation loads an existing vault. The

@@ -69,12 +69,12 @@ def main() -> None:
             "COLUMNS": "100",
             "HOME": str(work),
             "USERPROFILE": str(work),
-            "DESKTOP_2FA_VAULT": str(work / "demo.bin"),
+            "DESKTOP_2FA_VAULT": str(work / "demo.d2fa"),
         }
         env.pop("DESKTOP_2FA_FORCE_INTERACTIVE", None)
         flags = ["--password-file", "demo-password.txt", "--allow-weak-passwords"]
 
-        def run(name, args, status=0, session=None, vault="demo.bin", extra=None):
+        def run(name, args, status=0, session=None, vault="demo.d2fa", extra=None):
             command = ["--vault", vault, *flags, *args]
             if extra is not None:
                 command = extra
@@ -134,7 +134,7 @@ def main() -> None:
             + "&issuer=Work&algorithm=SHA256&digits=8&period=60"
         )
         run("URI add", ["add", uri])
-        entries = Vault.load(work / "demo.bin", PASSWORD).entries
+        entries = Vault.load(work / "demo.d2fa", PASSWORD).entries
         assert (entries[1].algorithm, entries[1].digits, entries[1].period) == (
             "SHA256",
             8,
@@ -150,9 +150,9 @@ def main() -> None:
         assert not quiet.stdout and not quiet.stderr
         run("unlock", ["vault", "unlock"])
         run("path", ["vault", "path"])
-        before = (work / "demo.bin").read_bytes()
+        before = (work / "demo.d2fa").read_bytes()
         run("duplicate add", ["add", "bob", "Other", SECRET], 6)
-        assert (work / "demo.bin").read_bytes() == before
+        assert (work / "demo.d2fa").read_bytes() == before
         run("rename", ["rename", "bob", "work-bob"], session="rename")
         run(
             "collision",
@@ -164,52 +164,52 @@ def main() -> None:
         run("invalid index", ["rename", "bob", "other", "--index", "99"], 6)
         run("backup", ["backup"], session="recovery")
         run("second backup", ["backup"])
-        backups = list(work.glob("*.backup*.bin"))
+        backups = list(work.glob("*.backup*.d2fa"))
         assert len(backups) == 2
-        expected = Vault.load(work / "demo.bin", PASSWORD).data
+        expected = Vault.load(work / "demo.d2fa", PASSWORD).data
         for backup in backups:
             assert Vault.load(backup, PASSWORD).data == expected
-        run("export", ["export", "demo-export.bin"], session="recovery")
-        exported = (work / "demo-export.bin").read_bytes()
-        run("export refusal", ["export", "demo-export.bin"], 6, session="recovery")
-        assert (work / "demo-export.bin").read_bytes() == exported
-        run("force export", ["export", "demo-export.bin", "--force"])
+        run("export", ["export", "demo-export.d2fa"], session="recovery")
+        exported = (work / "demo-export.d2fa").read_bytes()
+        run("export refusal", ["export", "demo-export.d2fa"], 6, session="recovery")
+        assert (work / "demo-export.d2fa").read_bytes() == exported
+        run("force export", ["export", "demo-export.d2fa", "--force"])
         run(
             "import",
-            ["import", "demo-export.bin"],
-            vault="restored.bin",
+            ["import", "demo-export.d2fa"],
+            vault="restored.d2fa",
             session="recovery",
         )
-        run("import refusal", ["import", "demo-export.bin"], 6, vault="restored.bin")
+        run("import refusal", ["import", "demo-export.d2fa"], 6, vault="restored.d2fa")
         run(
             "force import",
-            ["import", "demo-export.bin", "--force"],
-            vault="restored.bin",
+            ["import", "demo-export.d2fa", "--force"],
+            vault="restored.d2fa",
         )
-        assert Vault.load(work / "restored.bin", PASSWORD).data == expected
+        assert Vault.load(work / "restored.d2fa", PASSWORD).data == expected
         run("remove", ["remove", "bob"])
         run("missing entry", ["remove", "bob"], 3)
-        run("alias init", ["init-vault"], vault="disposable.bin")
-        run("init refusal", ["vault", "init"], 6, vault="disposable.bin")
-        run("force init", ["vault", "init", "--force"], vault="disposable.bin")
+        run("alias init", ["init-vault"], vault="disposable.d2fa")
+        run("init refusal", ["vault", "init"], 6, vault="disposable.d2fa")
+        run("force init", ["vault", "init", "--force"], vault="disposable.d2fa")
         run(
             "wrong password",
             [],
-            extra=["--vault", "demo.bin", "--password-file", "wrong.txt", "list"],
+            extra=["--vault", "demo.d2fa", "--password-file", "wrong.txt", "list"],
             status=2,
         )
-        run("missing vault", ["code", "alice"], 4, vault="missing.bin")
-        (work / "broken.bin").write_bytes(b"synthetic-corrupt-data")
-        run("corrupt vault", ["list"], 1, vault="broken.bin")
+        run("missing vault", ["code", "alice"], 4, vault="missing.d2fa")
+        (work / "broken.d2fa").write_bytes(b"synthetic-corrupt-data")
+        run("corrupt vault", ["list"], 1, vault="broken.d2fa")
         run("invalid secret", ["add", "bad", "Example", "!"], 6)
         run("invalid URI", ["add", "otpauth://hotp/invalid"], 6)
         run("incomplete add", ["add"], 6)
         run("conflicting output", ["code", "alice@example.com", "--raw", "--json"], 6)
         run("usage error", ["code"], 2)
         run("noninteractive password change", ["vault", "change-password"], 6)
-        preserved = (work / "demo.bin").read_bytes()
-        run("self export refusal", ["export", "demo.bin", "--force"], 6)
-        assert (work / "demo.bin").read_bytes() == preserved
+        preserved = (work / "demo.d2fa").read_bytes()
+        run("self export refusal", ["export", "demo.d2fa", "--force"], 6)
+        assert (work / "demo.d2fa").read_bytes() == preserved
         for name, payload in (
             ("empty", b""),
             ("BOM", b"\xef\xbb\xbfsynthetic"),
@@ -222,7 +222,7 @@ def main() -> None:
                 6,
                 extra=[
                     "--vault",
-                    "demo.bin",
+                    "demo.d2fa",
                     "--password-file",
                     "invalid-password.txt",
                     "list",
@@ -232,7 +232,7 @@ def main() -> None:
             "missing password file",
             [],
             1,
-            extra=["--vault", "demo.bin", "--password-file", "absent.txt", "list"],
+            extra=["--vault", "demo.d2fa", "--password-file", "absent.txt", "list"],
         )
         result = run(
             "quiet wrong password",
@@ -240,7 +240,7 @@ def main() -> None:
             2,
             extra=[
                 "--vault",
-                "demo.bin",
+                "demo.d2fa",
                 "--password-file",
                 "wrong.txt",
                 "code",
@@ -255,7 +255,7 @@ def main() -> None:
         runner = CliRunner()
         absolute = [
             "--vault",
-            str(work / "demo.bin"),
+            str(work / "demo.d2fa"),
             "--password-file",
             str(work / "demo-password.txt"),
             "--allow-weak-passwords",
@@ -275,7 +275,7 @@ def main() -> None:
             )
             sessions["interactive"] = [
                 (
-                    "d2fa --vault demo.bin --password-file demo-password.txt --allow-weak-passwords add",
+                    "d2fa --vault demo.d2fa --password-file demo-password.txt --allow-weak-passwords add",
                     result.output,
                 )
             ]
@@ -309,7 +309,7 @@ def main() -> None:
             )
 
         async def capture_ui():
-            ui = D2FAApp(str(work / "demo.bin"), PASSWORD)
+            ui = D2FAApp(str(work / "demo.d2fa"), PASSWORD)
             async with ui.run_test(size=(100, 30)) as pilot:
                 await asyncio.wait_for(ui.view_ready.wait(), timeout=10)
                 await pilot.pause()
@@ -337,7 +337,7 @@ def main() -> None:
         ):
             result = runner.invoke(app, [*absolute, "vault", "change-password"])
             assert result.exit_code == 0, result.output
-        assert Vault.load(work / "demo.bin", "synthetic-new-release-password").entries
+        assert Vault.load(work / "demo.d2fa", "synthetic-new-release-password").entries
         run("old password rejected after change", ["list"], 2)
         cases.append(
             {

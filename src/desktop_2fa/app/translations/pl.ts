@@ -42,7 +42,7 @@
 <message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>Hasło jest słabe. Wybierz silniejsze lub potwierdź zgodę poniżej.</translation></message>
 <message><source>This password is too weak for your security settings.</source><translation>Hasło jest zbyt słabe dla Twoich ustawień bezpieczeństwa.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Nie udało się odczytać ustawień bezpieczeństwa. Sprawdź konfigurację przed ponowną próbą.</translation></message>
-<message><source>Vault files (*.bin);;All files (*)</source><translation>Pliki skarbca (*.bin);;Wszystkie pliki (*)</translation></message>
+<message><source>Vault files (*.d2fa);;All files (*)</source><translation>Pliki skarbca (*.d2fa);;Wszystkie pliki (*)</translation></message>
 <message><source>Search service or account</source><translation>Szukaj usługi lub konta</translation></message>
 <message><source>No matching accounts.</source><translation>Brak pasujących kont.</translation></message>
 <message><source>This vault has no accounts yet.</source><translation>Ten skarbiec nie zawiera jeszcze kont.</translation></message>

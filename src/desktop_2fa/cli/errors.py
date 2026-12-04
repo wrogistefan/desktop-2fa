@@ -26,6 +26,7 @@ from desktop_2fa.vault.vault import (
     VaultNotFound,
     VaultValidationError,
 )
+from desktop_2fa.vault_paths import AmbiguousVaultPath, HomeDirectoryUnavailable
 
 from .output import OutputMode, failure, output_mode
 
@@ -36,6 +37,18 @@ R = TypeVar("R")
 
 def describe_error(error: Exception) -> tuple[ExitCode, str, str]:
     """Classify by exception type, never by text that may include user data."""
+    if isinstance(error, HomeDirectoryUnavailable):
+        return (
+            ExitCode.GENERAL_ERROR,
+            "home_directory_unavailable",
+            "Cannot determine the home directory. Select an explicit path with --vault or DESKTOP_2FA_VAULT.",
+        )
+    if isinstance(error, AmbiguousVaultPath):
+        return (
+            ExitCode.VALIDATION_ERROR,
+            "ambiguous_vault_path",
+            "Both default vault files exist. Select one with --vault or DESKTOP_2FA_VAULT.",
+        )
     if isinstance(error, InvalidPassword):
         return ExitCode.INVALID_PASSWORD, "invalid_password", "Invalid vault password."
     if isinstance(error, VaultNotFound):

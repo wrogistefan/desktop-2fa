@@ -206,3 +206,40 @@ def test_password_policy_respects_existing_rejection_setting(
     path = tmp_path / "synthetic-config.toml"
     path.write_text(content, encoding="utf-8")
     assert check_creation_password("SYNTHETIC", allow, config_path=path) is expected
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("new-vault", "new-vault.d2fa"),
+        ("new.d2fa", "new.d2fa"),
+        ("legacy.bin", "legacy.bin"),
+        ("my.vault", "my.vault"),
+    ],
+)
+def test_save_dialog_default_extension_and_explicit_names(
+    form, monkeypatch, name, expected
+):
+    _, window, folder = form
+    calls = []
+
+    def choose(*args, **kwargs):
+        calls.append(args)
+        return str(folder / name), ""
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", choose)
+    window.choose_file(True)
+    assert calls[0][2] == "vault.d2fa"
+    assert "*.d2fa" in calls[0][3] and "All files (*)" in calls[0][3]
+    assert window._selected == folder / expected
+    assert not (folder / expected).exists()
+
+
+@pytest.mark.parametrize("name", ["legacy", "legacy.bin", "current.d2fa"])
+def test_open_dialog_never_rewrites_legacy_name(form, monkeypatch, name):
+    _, window, folder = form
+    monkeypatch.setattr(
+        QFileDialog, "getOpenFileName", lambda *a, **k: (str(folder / name), "")
+    )
+    window.choose_file(False)
+    assert window._selected == folder / name

@@ -152,7 +152,7 @@ def test_helpers_backup(fake_vault_env_helpers: Path) -> None:
         TEST_PASSWORD,
     )
 
-    backup_path = fake_vault_env_helpers.with_suffix(".backup.bin")
+    backup_path = fake_vault_env_helpers.with_suffix(".backup.d2fa")
     helpers.backup_vault(fake_vault_env_helpers, backup_path, TEST_PASSWORD)
 
     assert backup_path.exists()
@@ -191,7 +191,7 @@ def test_helpers_backup_vault_missing(
 
     helpers.save_vault(fake_vault_env_helpers, Vault(), TEST_PASSWORD)
 
-    backup_path = fake_vault_env_helpers.with_suffix(".backup.bin")
+    backup_path = fake_vault_env_helpers.with_suffix(".backup.d2fa")
     helpers.backup_vault(fake_vault_env_helpers, backup_path, TEST_PASSWORD)
     out = capsys.readouterr().out
     # Aktualne zachowanie: backup_vault pisze backup i drukuje "Backup created:"
@@ -222,10 +222,11 @@ def test_load_vault_failed(tmp_path: Path) -> None:
         helpers.load_vault(fake_vault, TEST_PASSWORD)
 
 
-def test_get_vault_path(monkeypatch: Any) -> None:
+def test_get_vault_path(monkeypatch: Any, tmp_path: Path) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.delenv("DESKTOP_2FA_VAULT", raising=False)
     path = helpers.get_vault_path()
-    assert path == str(Path.home() / ".desktop-2fa" / "vault")
+    assert path == str(Path.home() / ".desktop-2fa" / "vault.d2fa")
 
 
 def test_get_vault_path_uses_environment_override(
@@ -254,13 +255,17 @@ def test_resolve_vault_path_handles_unknown_user(monkeypatch: Any) -> None:
 
 def test_resolve_vault_path_uses_default_for_empty_value(
     monkeypatch: Any,
+    tmp_path: Path,
 ) -> None:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
     environment_path = str(Path.home() / "environment-vault")
     monkeypatch.setenv("DESKTOP_2FA_VAULT", environment_path)
     assert helpers.resolve_vault_path("") == environment_path
 
     monkeypatch.setenv("DESKTOP_2FA_VAULT", "")
-    assert helpers.resolve_vault_path("") == str(Path.home() / ".desktop-2fa" / "vault")
+    assert helpers.resolve_vault_path("") == str(
+        Path.home() / ".desktop-2fa" / "vault.d2fa"
+    )
 
 
 def test_resolve_vault_path_uses_environment(monkeypatch: Any, tmp_path: Path) -> None:

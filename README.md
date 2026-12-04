@@ -87,11 +87,11 @@ d2fa list
 d2fa code GitHub
 ```
 
-The vault is stored by default at `~/.desktop-2fa/vault`. Select a different
+The vault is stored by default at `~/.desktop-2fa/vault.d2fa`. Select a different
 file for any command with the global `--vault` option, or set
 `DESKTOP_2FA_VAULT` to choose one by default. An explicit `--vault` takes
 precedence over the environment variable; without either, the default remains
-`~/.desktop-2fa/vault`.
+`~/.desktop-2fa/vault.d2fa`.
 
 ```bash
 # Use a separate vault for this command
@@ -140,8 +140,27 @@ d2fa --password-file /path/to/passphrase.txt add GitHub GitHub JBSWY3DPEHPK3PXP
 ## 📁 Vault Lifecycle
 
 The vault is an encrypted storage file located by default at
-`~/.desktop-2fa/vault`; use `--vault` or `DESKTOP_2FA_VAULT` to select another
+`~/.desktop-2fa/vault.d2fa`; use `--vault` or `DESKTOP_2FA_VAULT` to select another
 path. Vault files must be regular files no larger than 10 MiB.
+
+### Vault filename compatibility
+
+New default vaults use `~/.desktop-2fa/vault.d2fa`. If the older default
+`~/.desktop-2fa/vault` exists alone, Desktop-2FA continues using it without
+renaming or copying it. If both names exist, select one explicitly with `--vault`
+or `DESKTOP_2FA_VAULT`; the application refuses to choose silently. Explicit
+paths retain their original names, including `.bin` and extensionless files.
+
+The `.d2fa` suffix identifies a vault file; it does not change the encrypted
+format, upgrade its version or establish compatibility with another product.
+Existing supported vaults remain readable under their old filenames. To rename
+a vault manually, close all application instances first; no content conversion
+is needed. Opening always authenticates and validates the file contents.
+
+The GUI suggests `vault.d2fa` for creation, appends `.d2fa` only when no suffix
+was entered, and keeps explicit suffixes. Use All files to open older names.
+Generated backups use `.backup.d2fa`, `.backup-1.d2fa`, etc. Explicit export
+paths are used exactly as supplied; `.d2fa` is recommended.
 
 ### Before Upgrading
 
@@ -259,7 +278,7 @@ explicit update to contain the actual previously used password; no alternate
 password is tried automatically. See [password-file compatibility](https://github.com/wrogistefan/desktop-2fa/blob/1fff643ce491f00c1a13cd620780942b278194d5/docs/user_manual.md#password-file-format-and-compatibility).
 
 The `--vault` option takes precedence over `DESKTOP_2FA_VAULT`. When neither
-is provided, Desktop-2FA uses `~/.desktop-2fa/vault`. The `code` command also
+is provided, Desktop-2FA uses `~/.desktop-2fa/vault.d2fa`. The `code` command also
 supports `--json`, `--raw`, `--quiet`, `--copy`, and `--copy-only`; `--force`
 is available on vault initialization and import commands.
 
@@ -335,7 +354,6 @@ passwords in the public Python vault API:
 - User-friendly error messages for filesystem permission issues
 - CLI and cryptographic components are separate modules; this is not a process-isolation guarantee
 - zxcvbn-based password strength evaluation
-
 
 ---
 

@@ -78,7 +78,7 @@ def test_ui_manages_vault_from_creation_to_recovery(
             await pilot.pause()
             await pilot.click("#backup")
             await complete_form(app, {"password": PASSWORD})
-            assert path.with_suffix(".backup.bin").is_file()
+            assert path.with_suffix(".backup.d2fa").is_file()
             await pilot.pause()
             exported = tmp_path / "export.bin"
             await pilot.click("#export")

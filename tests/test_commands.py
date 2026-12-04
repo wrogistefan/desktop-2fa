@@ -310,8 +310,8 @@ def test_backup_vault(fake_vault_env: Path, capsys: Any, fake_ctx: Any) -> None:
     commands.add_entry("GitHub", "GitHub", "JBSWY3DPEHPK3PXP", fake_ctx)
     capsys.readouterr()  # output po add_entry
 
-    # First backup creates backup.bin
-    backup_path = fake_vault_env.with_suffix(".backup.bin")
+    # First backup creates backup.d2fa
+    backup_path = fake_vault_env.with_suffix(".backup.d2fa")
     commands.backup_vault(fake_ctx)
 
     assert backup_path.exists()
@@ -320,9 +320,9 @@ def test_backup_vault(fake_vault_env: Path, capsys: Any, fake_ctx: Any) -> None:
     out = capsys.readouterr().out
     assert "Backup created:" in out
 
-    # Second backup creates backup-1.bin
+    # Second backup creates backup-1.d2fa
     commands.backup_vault(fake_ctx)
-    backup_path_1 = fake_vault_env.with_suffix(".backup-1.bin")
+    backup_path_1 = fake_vault_env.with_suffix(".backup-1.d2fa")
 
     assert backup_path_1.exists()
     assert backup_path_1.stat().st_size > 0
@@ -603,7 +603,7 @@ def test_backup_vault_existing_vault_no_entries(
 
     commands.backup_vault(fake_ctx)
 
-    backup_path = fake_vault_env.with_suffix(".backup.bin")
+    backup_path = fake_vault_env.with_suffix(".backup.d2fa")
     assert backup_path.exists()
     out = capsys.readouterr().out
     assert "Backup created:" in out

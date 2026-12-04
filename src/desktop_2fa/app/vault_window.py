@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from desktop_2fa.vault_paths import DEFAULT_VAULT_NAME, new_gui_vault_path
+
 from .accounts import AccountsPanel
 from .add_account import AddAccountForm
 from .localization import Localization
@@ -198,8 +200,8 @@ class VaultWindow(DesktopWindow):
             selected, _ = QFileDialog.getSaveFileName(
                 self,
                 text("Create vault"),
-                "",
-                text("Vault files (*.bin);;All files (*)"),
+                DEFAULT_VAULT_NAME,
+                text("Vault files (*.d2fa);;All files (*)"),
                 options=QFileDialog.Option.DontConfirmOverwrite,
             )
         else:
@@ -207,10 +209,13 @@ class VaultWindow(DesktopWindow):
                 self,
                 text("Open existing vault"),
                 "",
-                text("Vault files (*.bin);;All files (*)"),
+                text("Vault files (*.d2fa);;All files (*)"),
             )
         if selected:
-            self.show_form(Path(selected), create=create)
+            self.show_form(
+                new_gui_vault_path(Path(selected)) if create else Path(selected),
+                create=create,
+            )
 
     def clear_inputs(self) -> None:
         self.password.clear()
