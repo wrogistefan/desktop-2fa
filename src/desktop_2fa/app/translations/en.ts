@@ -78,5 +78,16 @@
 <message><source>Incorrect vault password.</source><translation>Incorrect vault password.</translation></message>
 <message><source>Check the account fields and try again.</source><translation>Check the account fields and try again.</translation></message>
 <message><source>Account added.</source><translation>Account added.</translation></message>
+<message><source>Edit</source><translation>Edit</translation></message>
+<message><source>Delete</source><translation>Delete</translation></message>
+<message><source>Edit account</source><translation>Edit account</translation></message>
+<message><source>Delete account</source><translation>Delete account</translation></message>
+<message><source>Save changes</source><translation>Save changes</translation></message>
+<message><source>Account updated.</source><translation>Account updated.</translation></message>
+<message><source>Account deleted.</source><translation>Account deleted.</translation></message>
+<message><source>Edit account, entry %1</source><translation>Edit account, entry %1</translation></message>
+<message><source>Delete account, entry %1</source><translation>Delete account, entry %1</translation></message>
+<message><source>The TOTP key and code settings remain unchanged.</source><translation>The TOTP key and code settings remain unchanged.</translation></message>
+<message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</translation></message>
 </context>
 </TS>

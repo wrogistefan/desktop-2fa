@@ -41,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Desktop GUI service/account label editing and explicitly confirmed selected-row
+  deletion with password authentication, encrypted-revision checks and background
+  saves. Preserve exact stored TOTP secrets/settings and existing CLI rename behavior;
+  include all five GUI languages and correct search/paging refresh.
+
 - Development GUI: manually add TOTP accounts with masked credentials, optional
   algorithm/digits/period, authenticated background saving, revision-conflict
   handling and five-language feedback. Confirmed saves reveal the new list row.

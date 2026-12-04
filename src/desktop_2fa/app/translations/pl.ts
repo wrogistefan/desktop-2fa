@@ -78,5 +78,16 @@
 <message><source>Incorrect vault password.</source><translation>Niepoprawne hasło skarbca.</translation></message>
 <message><source>Check the account fields and try again.</source><translation>Sprawdź dane konta i spróbuj ponownie.</translation></message>
 <message><source>Account added.</source><translation>Konto dodane.</translation></message>
+<message><source>Edit</source><translation>Edytuj</translation></message>
+<message><source>Delete</source><translation>Usuń</translation></message>
+<message><source>Edit account</source><translation>Edytuj konto</translation></message>
+<message><source>Delete account</source><translation>Usuń konto</translation></message>
+<message><source>Save changes</source><translation>Zapisz zmiany</translation></message>
+<message><source>Account updated.</source><translation>Konto zaktualizowane.</translation></message>
+<message><source>Account deleted.</source><translation>Konto usunięte.</translation></message>
+<message><source>Edit account, entry %1</source><translation>Edytuj konto, wpis %1</translation></message>
+<message><source>Delete account, entry %1</source><translation>Usuń konto, wpis %1</translation></message>
+<message><source>The TOTP key and code settings remain unchanged.</source><translation>Klucz TOTP i ustawienia kodów pozostają bez zmian.</translation></message>
+<message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>To trwale usunie lokalne konto. Nie wyłączy uwierzytelniania dwuskładnikowego w usłudze. Zachowaj kody odzyskiwania.</translation></message>
 </context>
 </TS>
