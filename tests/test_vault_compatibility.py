@@ -154,6 +154,13 @@ def test_historical_files_with_d2fa_extension_keep_format_rules(
     path.write_bytes(source)
     if case["supported"]:
         assert Vault.load(path, case["password"]).data.model_dump() == case["expected"]
+    elif not case["password"]:
+        # Password validation precedes format decoding, just as under the
+        # original filename. Do not bypass the non-empty password requirement.
+        with pytest.raises(ValueError, match="Password cannot be empty"):
+            Vault.load(path, case["password"])
+        with pytest.raises(InvalidPassword):
+            Vault.load(path, "nonempty-synthetic-password")
     else:
         with pytest.raises(UnsupportedFormat):
             Vault.load(path, case["password"])
