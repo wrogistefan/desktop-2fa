@@ -58,7 +58,7 @@ def main() -> None:
         check_cli(executable, "--help")
 
     with tempfile.TemporaryDirectory(prefix="d2fa-smoke-") as directory:
-        path = Path(directory) / "synthetic-vault"
+        path = Path(directory) / "synthetic-vault.d2fa"
         password = "synthetic-installed-wheel-password"
         vault = Vault()
         vault.add_entry(
@@ -76,9 +76,9 @@ def main() -> None:
         loaded.save(path, new_password)
         changed = Vault.load(path, new_password)
         assert changed.data == vault.data
-        backup = Path(directory) / "synthetic-backup"
-        export = Path(directory) / "synthetic-export"
-        restored = Path(directory) / "synthetic-restored"
+        backup = Path(directory) / "synthetic-backup.d2fa"
+        export = Path(directory) / "synthetic-export.d2fa"
+        restored = Path(directory) / "synthetic-restored.d2fa"
         changed.save(backup, new_password, overwrite=False)
         changed.save(export, new_password, overwrite=False)
         recovered = Vault.load(export, new_password)

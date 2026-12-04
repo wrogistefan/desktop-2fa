@@ -1,6 +1,7 @@
 # Vault filename extension: .d2fa
 
-Status: analysis complete; compatibility policy awaits maintainer approval.
+Status: compatibility policy approved and Windows preview accepted by the maintainer
+on 2026-12-04. Final automated results are tracked in the delivery PR linked from #142.
 Issue: [#142](https://github.com/wrogistefan/desktop-2fa/issues/142).
 Branch: `feat/vault-d2fa-extension`. One issue, one implementation PR.
 
@@ -13,7 +14,7 @@ The current desktop loader accepts header version 1 and payload schema 1; this t
 does not add version 2 support. An extension does not prove validity or compatibility.
 Watch communication, transfer and synchronization remain out of scope.
 
-## Repository inventory
+## Repository inventory (pre-change baseline)
 
 | Area | Current behavior | Required work |
 | --- | --- | --- |
@@ -29,7 +30,7 @@ Watch communication, transfer and synchronization remain out of scope.
 | Docs, capture/build/smoke scripts | mixed extensionless and `.bin` examples | audit user-facing examples; preserve intentional legacy demonstrations |
 | Tests and historical fixtures | synthetic arbitrary filenames, immutable binary fixtures | add policy/integration regressions; do not rename/regenerate historical fixtures |
 
-## Proposed compatibility policy (requires approval)
+## Approved compatibility policy
 
 - New default: `~/.desktop-2fa/vault.d2fa` when no legacy default exists.
 - If only the legacy default `vault` exists, continue using that exact path. No rename,
@@ -74,4 +75,20 @@ not evidence of binary format compatibility. No Watch files or protocols are cha
 
 Inspected source path resolution, CLI backup/export, Textual wiring, native GUI file
 selection, catalogs, historical fixture policy, roadmap and documentation examples.
-No runtime code or vault data changed during analysis; runtime tests not run.
+Runtime implementation now follows the approved policy. No cryptographic or vault-format
+changes were made. Focused integration run: 286 passed (Windows/Python 3.13);
+The delivery PR records full regression results, including additional
+historical-extension and default-launch cases. Ruff, Black and mypy passed. The maintainer confirmed the instructed `.d2fa` save / legacy `.bin` open test
+on Windows without Python on 2026-12-04.
+
+
+## Windows preview evidence
+
+The complete app folder and `TEST-PL.txt` are delivered as
+`dist/vault-d2fa/Desktop2FA-D2FA-win11-x64.zip` (58,069,687 bytes).
+- ZIP SHA-256: `c198ba75920bd8ee0836fdb5b7590e66b5413975f349676d9a18b384e5bfb083`.
+- EXE SHA-256: `284d4aade91946c13ff4efd9ce6b7d50f58bbad60e0da2fa8c98aa18985b7bdb`.
+- Native frozen startup and normal close passed (exit 0).
+- All ten packaged TS/QM files match this checkout. All 30 packaged application
+  modules originate in this checkout, including the shared filename-policy module.
+- This is a development GUI preview, not the final installer or a bundled CLI.

@@ -39,8 +39,8 @@ this is packaging scope, not authorization to redesign transfer.
 
 ## Delivery order
 
-Each row is a tracked task with a proposed branch. An issue may need several
-small PRs; split further if review scope grows. PRs close issues only after
+Each row is a tracked task with a proposed branch. New work uses one cohesive
+PR per issue, including tests and documentation. PRs close issues only after
 their acceptance criteria are met.
 All rows are pending unless their status explicitly says otherwise.
 
@@ -57,7 +57,8 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-vault-forms` | #116, part 2: approved file dialogs, create/unlock forms and session controls | PR #138; 107 GUI tests, full suite 1698 passed/8 skipped, GUI CI passed; maintainer confirmed create/lock/wrong-password/unlock; clean-host details and visual acceptance pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Split into worker and forms PRs; final #116 acceptance pending |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | PR #139; approved layout and 50-account pagination implemented; 170 GUI tests passed; delivered preview accepted by maintainer; merge authorized; final release-build and accessibility checks pending; see design/gui-accounts.md |
-| M1 | `feat/gui-add-account` | Validated manual account creation | PR #141; approved form and authenticated add implemented; 201 GUI tests, full regression 1824 passed/8 skipped, Windows CI and frozen startup passed; final user-flow/host report pending |
+| M1 | `feat/gui-add-account` | Validated manual account creation | PR #141; approved form and authenticated add implemented; 201 GUI tests, full regression 1824 passed/8 skipped, Windows CI and frozen startup passed; maintainer accepted frozen add flow on Windows without Python; PR merged |
+| M1 | `feat/vault-d2fa-extension` | #142: consistent `.d2fa` names across CLI, Textual, GUI and backups; unchanged encrypted formats | Implemented; policy and Windows-without-Python preview accepted 2026-12-04; final automated results tracked in #142 |
 | M1 | `feat/gui-edit-account` | Agreed editing scope and confirmed deletion; preserve TOTP parameters | Pending |
 | M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Pending |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Pending |

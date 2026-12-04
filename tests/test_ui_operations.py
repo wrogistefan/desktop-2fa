@@ -55,8 +55,8 @@ def test_complete_persistence_workflow(
     perform("backup", path, vault, None, {"password": PASSWORD})
     for copy in (
         exported,
-        path.with_suffix(".backup.bin"),
-        path.with_suffix(".backup-1.bin"),
+        path.with_suffix(".backup.d2fa"),
+        path.with_suffix(".backup-1.d2fa"),
     ):
         assert Vault.load(copy, PASSWORD).data == vault.data
     vault = perform(

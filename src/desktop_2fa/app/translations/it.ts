@@ -42,7 +42,7 @@
 <message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>La password è debole. Scegline una più sicura o conferma qui sotto.</translation></message>
 <message><source>This password is too weak for your security settings.</source><translation>La password è troppo debole per le tue impostazioni di sicurezza.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Impossibile leggere le impostazioni di sicurezza. Controlla la configurazione prima di riprovare.</translation></message>
-<message><source>Vault files (*.bin);;All files (*)</source><translation>File cassaforte (*.bin);;Tutti i file (*)</translation></message>
+<message><source>Vault files (*.d2fa);;All files (*)</source><translation>File cassaforte (*.d2fa);;Tutti i file (*)</translation></message>
 <message><source>Search service or account</source><translation>Cerca servizio o account</translation></message>
 <message><source>No matching accounts.</source><translation>Nessun account corrispondente.</translation></message>
 <message><source>This vault has no accounts yet.</source><translation>Questa cassaforte non contiene ancora account.</translation></message>

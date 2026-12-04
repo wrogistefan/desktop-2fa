@@ -107,7 +107,7 @@ Place global options before the command:
 
 ### Selecting the Vault File
 
-The default vault is `~/.desktop-2fa/vault`. Select another vault for an
+The default vault is `~/.desktop-2fa/vault.d2fa`. Select another vault for an
 individual command by placing the global `--vault` option before the command:
 
 ```bash
@@ -141,6 +141,25 @@ or renaming an entry exceeds the limit, reduce the stored data before trying aga
 Python `Vault.save()` raises `VaultValidationError` (a `ValueError` subclass)
 for invalid data or oversized output. Supported legacy entries and D2FA v1
 remain compatible; no migration is required.
+
+### Vault filename compatibility
+
+New default vaults use `~/.desktop-2fa/vault.d2fa`. If the older default
+`~/.desktop-2fa/vault` exists alone, Desktop-2FA continues using it without
+renaming or copying it. If both names exist, select one explicitly with `--vault`
+or `DESKTOP_2FA_VAULT`; the application refuses to choose silently. Explicit
+paths retain their original names, including `.bin` and extensionless files.
+
+The `.d2fa` suffix identifies a vault file; it does not change the encrypted
+format, upgrade its version or establish compatibility with another product.
+Existing supported vaults remain readable under their old filenames. To rename
+a vault manually, close all application instances first; no content conversion
+is needed. Opening always authenticates and validates the file contents.
+
+The GUI suggests `vault.d2fa` for creation, appends `.d2fa` only when no suffix
+was entered, and keeps explicit suffixes. Use All files to open older names.
+Generated backups use `.backup.d2fa`, `.backup-1.d2fa`, etc. Explicit export
+paths are used exactly as supplied; `.d2fa` is recommended.
 
 ### `vault init` - Initialize New Vault
 
@@ -421,7 +440,7 @@ only: later operations ask for a password again. `--allow-weak-passwords` and
 | Create vault | Confirm a new non-empty password. Existing destinations require the explicit overwrite checkbox. |
 | Import | Load an encrypted D2FA binary using its source password. This replaces the entire destination vault; it does **not** merge entries or import foreign-provider exports. Existing destinations require explicit overwrite consent. |
 | Export | Save a separately encrypted D2FA copy with the same password. Existing distinct targets require overwrite consent; source aliases and destination symlinks are refused. |
-| Backup | Create the next available `.backup.bin`, `.backup-1.bin`, etc. beside the vault, without overwriting another file. |
+| Backup | Create the next available `.backup.d2fa`, `.backup-1.d2fa`, etc. beside the vault, without overwriting another file. |
 | Password | Authenticate the current password and confirm a new one. Weak passwords require explicit acceptance unless configuration rejects them; evaluator details are never displayed. |
 | Lock / Ctrl+L | Clear accounts and codes from the view, clear/cancel open forms and release the decrypted session. Unlock again to continue. |
 
@@ -693,13 +712,13 @@ falling back to overwriting. Use a supported filesystem for a new export.
 
 **Examples:**
 ```bash
-d2fa export backup.bin
-# Output: Exported vault to: backup.bin
+d2fa export backup.d2fa
+# Output: Exported vault to: backup.d2fa
 
-d2fa export ~/vault_backup.bin
+d2fa export ~/vault_backup.d2fa
 
 # Replace a distinct existing export deliberately:
-d2fa export backup.bin --force
+d2fa export backup.d2fa --force
 ```
 
 ### `import` - Import Vault
@@ -720,11 +739,11 @@ d2fa import SOURCE_FILE [--force]
 
 **Examples:**
 ```bash
-d2fa import backup.bin
-# Output: Vault imported from backup.bin
+d2fa import backup.d2fa
+# Output: Vault imported from backup.d2fa
 
 # Overwrite existing vault
-d2fa import new_vault.bin --force
+d2fa import new_vault.d2fa --force
 ```
 
 ### `backup` - Create Backup
@@ -738,10 +757,10 @@ d2fa backup
 **Examples:**
 ```bash
 d2fa backup
-# Output: Backup created: /home/user/.desktop-2fa/vault.backup.bin
+# Output: Backup created: /home/user/.desktop-2fa/vault.backup.d2fa
 
 # If backup already exists:
-# Output: Backup created: /home/user/.desktop-2fa/vault.backup-1.bin
+# Output: Backup created: /home/user/.desktop-2fa/vault.backup-1.d2fa
 ```
 
 ## Password Management
@@ -766,7 +785,6 @@ Desktop-2FA supports multiple ways to provide passwords:
    echo "mypassword" > ~/.vault_pass
    d2fa --password-file ~/.vault_pass list
    ```
-
 
 ### Password-file format and compatibility
 
@@ -885,8 +903,8 @@ The config file is optional - defaults are used if the file doesn't exist.
 ## Vault File Location
 
 By default, the vault is stored at:
-- Linux/macOS: `~/.desktop-2fa/vault`
-- Windows: `C:\Users\<username>\.desktop-2fa\vault`
+- Linux/macOS: `~/.desktop-2fa/vault.d2fa`
+- Windows: `C:\Users\<username>\.desktop-2fa\vault.d2fa`
 
 Only `vault init`, `list` and `add` create a missing vault. Other commands
 return an error. See [Selecting the Vault
@@ -942,7 +960,6 @@ For safety, vault files must be regular files no larger than 10 MiB.
 - On Linux/macOS: `chmod 700 ~/.desktop-2fa`
 - On Windows: Check folder properties → Security → Permissions
 
-
 ## Advanced Usage
 
 ### Batch Operations
@@ -969,10 +986,10 @@ d2fa code Google
 d2fa backup
 
 # Export to external location
-d2fa export ~/Documents/vault-$(date +%Y%m%d).bin
+d2fa export ~/Documents/vault-$(date +%Y%m%d).d2fa
 
 # Import from backup
-d2fa import ~/Documents/vault-20231201.bin --force
+d2fa import ~/Documents/vault-20231201.d2fa --force
 ```
 
 ### Migration Between Machines

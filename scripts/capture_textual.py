@@ -31,7 +31,7 @@ async def campaign(output: Path) -> dict[str, object]:
     captures: list[str] = []
     clock = DEMO_CLOCK
     clipboard: list[str] = []
-    app = D2FAApp("demo-vault.bin", allow_weak_passwords=True)
+    app = D2FAApp("demo-vault.d2fa", allow_weak_passwords=True)
 
     async with app.run_test(size=(110, 38)) as pilot:
 
@@ -123,7 +123,7 @@ async def campaign(output: Path) -> dict[str, object]:
         assert str(app.main_screen.query_one("#code", Label).render()) == "------"
         cases.append("copy-only with synthetic clipboard stub")
         await submit("backup", {"password": PASSWORD})
-        assert Path("demo-vault.backup.bin").exists()
+        assert Path("demo-vault.backup.d2fa").exists()
         await capture("06-encrypted-backup")
         await submit("export", {"file": "demo-export.bin", "password": PASSWORD})
         await app.open_form("change-password")
@@ -150,7 +150,7 @@ async def campaign(output: Path) -> dict[str, object]:
         assert not list(app.main_screen.query("#accounts Label"))
         cases.append("manual lock removes accounts and displayed code")
         await submit("unlock", {"password": PASSWORD})
-        assert Vault.load("demo-vault.bin", PASSWORD).data == app.vault.data
+        assert Vault.load("demo-vault.d2fa", PASSWORD).data == app.vault.data
         app.main_screen.query_one("#search", Input).value = "cloud"
         await pilot.pause()
         assert app.selected_index == 1

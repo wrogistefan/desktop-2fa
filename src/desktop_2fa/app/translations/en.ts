@@ -42,7 +42,7 @@
 <message><source>This password is weak. Choose a stronger one or confirm below.</source><translation>This password is weak. Choose a stronger one or confirm below.</translation></message>
 <message><source>This password is too weak for your security settings.</source><translation>This password is too weak for your security settings.</translation></message>
 <message><source>Could not read security settings. Check the configuration before trying again.</source><translation>Could not read security settings. Check the configuration before trying again.</translation></message>
-<message><source>Vault files (*.bin);;All files (*)</source><translation>Vault files (*.bin);;All files (*)</translation></message>
+<message><source>Vault files (*.d2fa);;All files (*)</source><translation>Vault files (*.d2fa);;All files (*)</translation></message>
 <message><source>Search service or account</source><translation>Search service or account</translation></message>
 <message><source>No matching accounts.</source><translation>No matching accounts.</translation></message>
 <message><source>This vault has no accounts yet.</source><translation>This vault has no accounts yet.</translation></message>

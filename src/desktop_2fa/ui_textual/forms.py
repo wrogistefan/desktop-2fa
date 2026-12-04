@@ -94,7 +94,7 @@ class OperationForm(ModalScreen[None]):
                 )
             if operation == "backup":
                 yield Label(
-                    "Creates the next available .backup.bin file beside this vault, with the same password.",
+                    "Creates the next available .backup.d2fa file beside this vault, with the same password.",
                     markup=False,
                 )
             if operation != "create":

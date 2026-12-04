@@ -132,7 +132,7 @@ def test_explicit_backup_restores_historical_entries(tmp_path: Path) -> None:
         app, ["--vault", str(path), "--password", case["password"], "backup"]
     )
     assert result.exit_code == 0, result.output
-    backup = path.with_suffix(".backup.bin")
+    backup = path.with_suffix(".backup.d2fa")
     assert Vault.load(backup, case["password"]).data.model_dump() == case["expected"]
     assert path.read_bytes() == original
     # A later normal save changes only the selected vault, preserving the backup.
@@ -143,3 +143,18 @@ def test_explicit_backup_restores_historical_entries(tmp_path: Path) -> None:
     assert len(Vault.load(path, case["password"]).entries) == 2
     assert backup.read_bytes() == backup_bytes
     assert Vault.load(backup, case["password"]).data.model_dump() == case["expected"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case["file"])
+def test_historical_files_with_d2fa_extension_keep_format_rules(
+    case: dict, tmp_path: Path
+) -> None:
+    source = (FIXTURES / case["file"]).read_bytes()
+    path = tmp_path / "historical.d2fa"
+    path.write_bytes(source)
+    if case["supported"]:
+        assert Vault.load(path, case["password"]).data.model_dump() == case["expected"]
+    else:
+        with pytest.raises(UnsupportedFormat):
+            Vault.load(path, case["password"])
+    assert path.read_bytes() == source

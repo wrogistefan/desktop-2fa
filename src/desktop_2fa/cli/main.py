@@ -63,11 +63,7 @@ def main(
         "password_file": password_file,
         "interactive": is_interactive(),
         "allow_weak_passwords": allow_weak_passwords,
-        "vault_path": (
-            helpers.resolve_vault_path(vault)
-            if vault is not None
-            else helpers.get_vault_path()
-        ),
+        "vault_path": "",
     }
 
     # If user provided --version OR no command was given,
@@ -76,6 +72,12 @@ def main(
     if version or ctx.invoked_subcommand is None:
         print(f"Desktop-2FA v{__version__}")
         raise typer.Exit()
+    # Informational invocations remain available even when defaults are ambiguous.
+    ctx.obj["vault_path"] = (
+        helpers.resolve_vault_path(vault)
+        if vault is not None
+        else helpers.get_vault_path()
+    )
 
 
 @app.command("list")
