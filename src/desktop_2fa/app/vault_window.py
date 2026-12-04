@@ -364,6 +364,9 @@ class VaultWindow(DesktopWindow):
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
         self.accounts.set_vault(self.session.vault)
+        self.accounts.set_actions_enabled(
+            unlocked and not self.session.busy and not self.session.closing
+        )
         if self._adding and not self.session.busy:
             self._adding = False
             if self.session.failure is None and self.session.vault is not None:
@@ -430,9 +433,6 @@ class VaultWindow(DesktopWindow):
         )
         self.add_form.setEnabled(not self.session.busy and not self.session.closing)
         self.add_form.progress.setVisible(self.session.busy)
-        self.accounts.set_actions_enabled(
-            unlocked and not self.session.busy and not self.session.closing
-        )
         for change_form in (self.edit_form, self.delete_form):
             change_form.setEnabled(not self.session.busy and not self.session.closing)
             change_form.progress.setVisible(self.session.busy)

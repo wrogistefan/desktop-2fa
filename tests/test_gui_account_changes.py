@@ -95,6 +95,8 @@ def test_success_changes_exact_selected_row_after_authenticated_save(form, delet
     assert [entry.model_dump() for entry in snapshot.entries] == before
     assert window._change_vault is None and window._change_index is None
     assert window._form_pages.currentIndex() == 2
+    focused_index = min(1, len(loaded.entries) - 1)
+    assert window.focusWidget() is window.accounts.rows[focused_index].edit
 
 
 @pytest.mark.parametrize("delete", [False, True])
