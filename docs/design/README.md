@@ -94,3 +94,12 @@ The maintainer approved the main-area form, masked key/password and collapsible
 advanced parameters. See the [interaction, security review and native synthetic
 capture](gui-add-account.md). This issue is delivered in one PR; editing/deletion
 remain in #119.
+
+
+## Account editing and deletion — #119
+
+The maintainer approved independent service/account labels and textual Edit/Delete
+row actions. See the [implementation plan, compatibility review and native Windows
+previews](gui-edit-account.md). One PR includes the worker, forms, translations,
+failure regressions and documentation. Secret/TOTP settings and CLI rename semantics
+remain unchanged. QR import remains #120.

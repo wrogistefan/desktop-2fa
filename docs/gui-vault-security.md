@@ -84,5 +84,8 @@ Remaining verification includes native accessibility, OS display scaling and
 clean-machine acceptance; current tests do not establish security.
 Manual account creation now follows those existing per-operation authentication
 and stale-write protections; see [manual-account security review](design/gui-add-account.md#write-boundaries-and-threat-review).
-Editing/deletion and export/backup remain separate tasks. No networking, pairing
+Label editing and explicit selected-row deletion use the same authenticated-candidate
+and encrypted-revision checks; see [their safety review](design/gui-edit-account.md#compatibility-and-write-safety-review).
+Secret text and TOTP settings are retained exactly during label edits.
+Export/backup remains a separate task. No networking, pairing
 or transfer features are included.

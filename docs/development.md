@@ -97,3 +97,10 @@ with the existing approved GUI/PyInstaller environment. Its TS/QM resources are
 collected from that checkout explicitly, so a shared editable environment cannot
 substitute catalogs from another worktree. See [the complete issue #118
 interaction and verification](design/gui-add-account.md).
+
+
+For the edit/delete preview, run `./scripts/build_gui_vault.ps1 -Preview EditAccount`.
+The complete application folder is created in
+`dist/gui-edit-account/Desktop2FA-EditAccount/`; keep its `_internal` directory beside
+the executable. This builds the same GUI with account editing/deletion and does not
+alter earlier preview folders or create a final installer.

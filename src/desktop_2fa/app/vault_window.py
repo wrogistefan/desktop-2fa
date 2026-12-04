@@ -17,8 +17,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from desktop_2fa.vault import Vault
 from desktop_2fa.vault_paths import DEFAULT_VAULT_NAME, new_gui_vault_path
 
+from .account_changes import AccountChangeForm
 from .accounts import AccountsPanel
 from .add_account import AddAccountForm
 from .localization import Localization
@@ -60,6 +62,10 @@ class VaultWindow(DesktopWindow):
         self._last_input = time.monotonic()
         self._was_unlocked = False
         self._adding = False
+        self._changing = False
+        self._deleting = False
+        self._change_index: int | None = None
+        self._change_vault: Vault | None = None
         self._form_pages = QStackedWidget()
         self.page_layouts[0].insertWidget(1, self._form_pages, 1)
         self.locked_labels[0].hide()
@@ -130,7 +136,20 @@ class VaultWindow(DesktopWindow):
         self._form_pages.addWidget(self.add_form)
         self.add_form.save_requested.connect(self.submit_account)
         self.add_form.cancelled.connect(self.cancel_add)
+        self.edit_form, self.delete_form = AccountChangeForm(), AccountChangeForm(
+            delete=True
+        )
+        for change_form in (self.edit_form, self.delete_form):
+            self._form_pages.addWidget(change_form)
+            change_form.save_requested.connect(self.submit_change)
+            change_form.cancelled.connect(self.cancel_change)
         self.accounts = AccountsPanel(unlocked)
+        self.accounts.edit_requested.connect(
+            lambda index: self.show_change_form(index, delete=False)
+        )
+        self.accounts.delete_requested.connect(
+            lambda index: self.show_change_form(index, delete=True)
+        )
         success.addWidget(self.accounts, 1)
         self.accounts.ready_to_close.connect(self.close)
         self.lock_button = NavigationButton()
@@ -193,6 +212,73 @@ class VaultWindow(DesktopWindow):
         finally:
             password = ""
 
+    def reset_change(self) -> None:
+        self.edit_form.reset()
+        self.delete_form.reset()
+        self._change_index, self._change_vault = None, None
+        self._changing = False
+
+    def show_change_form(self, index: int, *, delete: bool) -> None:
+        vault = self.session.vault
+        if (
+            vault is None
+            or self.session.busy
+            or self.session.closing
+            or type(index) is not int
+            or not 0 <= index < len(vault.entries)
+        ):
+            return
+        self.reset_change()
+        self.add_form.reset()
+        self._change_index, self._change_vault = index, vault
+        self._deleting = delete
+        entry = vault.entries[index]
+        form = self.delete_form if delete else self.edit_form
+        form.populate(entry.issuer or "", entry.account_name or "", index)
+        self._form_pages.setCurrentIndex(5 if delete else 4)
+        self.retranslate()
+        (form.password if delete else form.issuer).setFocus()
+
+    def cancel_change(self) -> None:
+        if self.session.busy:
+            return
+        self.reset_change()
+        self._form_pages.setCurrentIndex(2 if self.session.vault is not None else 0)
+        self.retranslate()
+
+    def submit_change(self) -> None:
+        if (
+            self.session.busy
+            or self.session.closing
+            or self.session.vault is None
+            or self._change_vault is not self.session.vault
+            or self._change_index is None
+            or self._form_pages.currentIndex() != (5 if self._deleting else 4)
+        ):
+            return
+        form = self.delete_form if self._deleting else self.edit_form
+        password = form.password.text()
+        form.password.clear()
+        if not password:
+            form.error_source = "Enter a non-empty password."
+        elif not self._deleting and (
+            not form.issuer.text().strip() or not form.name.text().strip()
+        ):
+            form.error_source = "Enter a service and account name."
+        else:
+            form.error_source = ""
+            self._changing = True
+            if self._deleting:
+                self.session.delete_account(
+                    self._change_index, password, confirmed=True
+                )
+            else:
+                self.session.edit_account(
+                    self._change_index, form.issuer.text(), form.name.text(), password
+                )
+        password = ""
+        form.retranslate()
+
     def choose_file(self, create: bool) -> None:
         if self.session.busy or self.session.closing:
             return
@@ -223,6 +309,9 @@ class VaultWindow(DesktopWindow):
         self.allow_weak.setChecked(False)
         if hasattr(self, "add_form"):
             self.add_form.clear_credentials()
+        if hasattr(self, "edit_form"):
+            self.edit_form.password.clear()
+            self.delete_form.password.clear()
 
     def show_form(self, path: Path, *, create: bool) -> None:
         if self.session.busy or self.session.closing:
@@ -265,6 +354,7 @@ class VaultWindow(DesktopWindow):
     def lock_session(self) -> None:
         self.clear_inputs()
         self.add_form.reset()
+        self.reset_change()
         self._adding = False
         self._selected, self._error_source = None, ""
         self.session.lock()
@@ -274,6 +364,9 @@ class VaultWindow(DesktopWindow):
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
         self.accounts.set_vault(self.session.vault)
+        self.accounts.set_actions_enabled(
+            unlocked and not self.session.busy and not self.session.closing
+        )
         if self._adding and not self.session.busy:
             self._adding = False
             if self.session.failure is None and self.session.vault is not None:
@@ -286,10 +379,33 @@ class VaultWindow(DesktopWindow):
                     VaultFailure.AUTHENTICATION: "Incorrect vault password.",
                     VaultFailure.INVALID_INPUT: "Check the account fields and try again.",
                 }.get(failure, FAILURE_TEXT[failure])
+        if self._changing and not self.session.busy:
+            index, deleted = self._change_index, self._deleting
+            self._changing = False
+            if self.session.failure is None and self.session.vault is not None:
+                self.reset_change()
+                self._form_pages.setCurrentIndex(2)
+                if index is not None:
+                    self.accounts.show_saved_change(index, deleted=deleted)
+            else:
+                failure = self.session.failure or VaultFailure.UNEXPECTED
+                change_form = self.delete_form if deleted else self.edit_form
+                change_form.error_source = {
+                    VaultFailure.AUTHENTICATION: "Incorrect vault password.",
+                    VaultFailure.INVALID_INPUT: "Check the account fields and try again.",
+                }.get(failure, FAILURE_TEXT[failure])
+        if (
+            self._change_vault is not None
+            and self._change_vault is not self.session.vault
+        ):
+            self.reset_change()
         if unlocked:
             if not self._was_unlocked:
                 self._last_input = time.monotonic()
-            if self._form_pages.currentIndex() != 3 or not self._was_unlocked:
+            if (
+                self._form_pages.currentIndex() not in (3, 4, 5)
+                or not self._was_unlocked
+            ):
                 self._form_pages.setCurrentIndex(2)
         elif self.session.closing:
             self.clear_inputs()
@@ -317,6 +433,9 @@ class VaultWindow(DesktopWindow):
         )
         self.add_form.setEnabled(not self.session.busy and not self.session.closing)
         self.add_form.progress.setVisible(self.session.busy)
+        for change_form in (self.edit_form, self.delete_form):
+            change_form.setEnabled(not self.session.busy and not self.session.closing)
+            change_form.progress.setVisible(self.session.busy)
         self.progress.setVisible(self.session.busy)
         self.retranslate()
 
@@ -349,6 +468,7 @@ class VaultWindow(DesktopWindow):
             self.clear_inputs()
             if hasattr(self, "add_form"):
                 self.add_form.reset()
+                self.reset_change()
                 if self.session.vault is not None and not self.session.busy:
                     self._form_pages.setCurrentIndex(2)
         super().navigate(index)
@@ -359,6 +479,8 @@ class VaultWindow(DesktopWindow):
             return
         self.add_button.setText(text("Add account"))
         self.add_form.retranslate()
+        self.edit_form.retranslate()
+        self.delete_form.retranslate()
         self.create_button.setText(text("Create vault"))
         self.open_button.setText(text("Open existing vault"))
         self.password_label.setText(text("Password"))
@@ -393,6 +515,14 @@ class VaultWindow(DesktopWindow):
             )
         elif self._form_pages.currentIndex() == 3:
             self.headings[0].setText(text("Add account"))
+        elif self._form_pages.currentIndex() in (4, 5):
+            self.headings[0].setText(
+                text(
+                    "Delete account"
+                    if self._form_pages.currentIndex() == 5
+                    else "Edit account"
+                )
+            )
         count = len(self.session.vault.entries) if self.session.vault is not None else 0
         self.success.setText(
             text("Vault unlocked")
@@ -403,6 +533,7 @@ class VaultWindow(DesktopWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.clear_inputs()
+        self.reset_change()
         if not self.accounts.shutdown():
             self.session.shutdown()
             event.ignore()

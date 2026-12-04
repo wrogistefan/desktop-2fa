@@ -13,6 +13,7 @@ synthetic data; choose a temporary vault with `--vault` when trying them.
 - [Desktop-2FA v1.0 Windows release roadmap](v1-roadmap.md)
 - [Windows GUI create/unlock preview](design/gui-vault.md) and [session security](gui-vault-security.md)
 - [Desktop GUI manual account creation preview](design/gui-add-account.md)
+- [Desktop GUI account editing/deletion preview](design/gui-edit-account.md)
 - [Selected-account LAN transfer design and roadmap](transfer/README.md) (not implemented)
 - [CI graph, tested runtimes and publication gates](ci.md)
 - [Repository inventory](repository_inventory.md)

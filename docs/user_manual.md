@@ -56,6 +56,29 @@ locking or closing cannot stop a file operation already in progress. If the file
 changed elsewhere or a message says it may have been saved, reopen the vault to
 check its state before trying again. An occupied account name is refused.
 
+### Edit or delete an account (development preview)
+
+Choose **Edit** beside the intended account. Service and account name are separate
+fields; changing them preserves the exact TOTP key, algorithm, digits and period.
+Enter the vault password and choose **Save changes**. A new account name already
+used by another row is refused. Historical duplicate names may be retained when
+only their service label is corrected; the displayed entry number identifies the
+selected row. CLI rename behavior remains unchanged.
+
+Choose **Delete** beside the intended row to open its confirmation screen. Check
+the service, account name and entry number, enter your vault password, then
+activate **Delete account**. Enter in the password field alone does not delete;
+keyboard users focus the explicit button and press Enter or Space. This removes
+only the local vault entry and does not disable 2FA at the service. Keep service
+recovery codes and an encrypted backup before removing important entries.
+
+**Cancel** makes no write before submission. Each edit/deletion authenticates the
+password again and checks the encrypted file revision. A failed password or known
+I/O failure keeps the old list available. A conflict or uncertain save locks the
+session: reopen it and inspect the file before retrying. Lock/close clears forms
+but cannot cancel a save already in progress. See [scope, safety review and preview
+screenshots](design/gui-edit-account.md).
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions

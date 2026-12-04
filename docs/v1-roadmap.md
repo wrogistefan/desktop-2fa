@@ -59,7 +59,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | PR #139; approved layout and 50-account pagination implemented; 170 GUI tests passed; delivered preview accepted by maintainer; merge authorized; final release-build and accessibility checks pending; see design/gui-accounts.md |
 | M1 | `feat/gui-add-account` | Validated manual account creation | PR #141; approved form and authenticated add implemented; 201 GUI tests, full regression 1824 passed/8 skipped, Windows CI and frozen startup passed; maintainer accepted frozen add flow on Windows without Python; PR merged |
 | M1 | `feat/vault-d2fa-extension` | #142: consistent `.d2fa` names across CLI, Textual, GUI and backups; unchanged encrypted formats | Implemented; policy and Windows-without-Python preview accepted 2026-12-04; final automated results tracked in #142 |
-| M1 | `feat/gui-edit-account` | Agreed editing scope and confirmed deletion; preserve TOTP parameters | Pending |
+| M1 | `feat/gui-edit-account` | #119: independent service/account label edits and confirmed selected-row deletion; preserve exact secret/TOTP parameters | Scope and layout approved 2026-12-04; implementation complete, final verification tracked in #119 |
 | M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Pending |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Pending |
 | M1 | `feat/gui-settings-about` | Agreed settings and About screens | Pending |

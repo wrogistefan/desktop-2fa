@@ -1,4 +1,4 @@
-"""Read-only account rows and explicitly requested background clipboard work."""
+"""Account rows and explicitly requested background clipboard work."""
 
 import threading
 import time
@@ -81,6 +81,11 @@ class AccountRow(QWidget):
         layout.addLayout(values)
         self.copy = NavigationButton()
         layout.addWidget(self.copy)
+        actions = QVBoxLayout()
+        self.edit, self.delete = NavigationButton(), NavigationButton()
+        actions.addWidget(self.edit)
+        actions.addWidget(self.delete)
+        layout.addLayout(actions)
 
     def clear(self) -> None:
         self.code.clear()
@@ -89,10 +94,14 @@ class AccountRow(QWidget):
         self.validity.clear()
         self.progress.setValue(0)
         self.copy.setEnabled(False)
+        self.edit.setEnabled(False)
+        self.delete.setEnabled(False)
 
 
 class AccountsPanel(QWidget):
     ready_to_close = Signal()
+    edit_requested = Signal(int)
+    delete_requested = Signal(int)
 
     def __init__(
         self,
@@ -109,6 +118,7 @@ class AccountsPanel(QWidget):
         self._copy: _CopyWork | None = None
         self._copy_context: tuple[int, int, int] | None = None
         self._message = ""
+        self._actions_enabled = True
         self._page = 0
         self._matches: list[int] = []
         self.rows: dict[int, AccountRow] = {}
@@ -199,6 +209,30 @@ class AccountsPanel(QWidget):
         )
         self.rebuild()
 
+    def set_actions_enabled(self, enabled: bool) -> None:
+        self._actions_enabled = enabled
+        self.refresh()
+
+    def request_change(self, index: int, generation: int, delete: bool) -> None:
+        if (
+            generation != self._generation
+            or not self._actions_enabled
+            or self._vault is None
+            or self._closing
+            or index not in self.rows
+        ):
+            return
+        (self.delete_requested if delete else self.edit_requested).emit(index)
+
+    def show_saved_change(self, index: int, *, deleted: bool) -> None:
+        self.search.clear()
+        if self._vault is not None and self._vault.entries:
+            index = min(index, len(self._vault.entries) - 1)
+            self.change_page(index // PAGE_SIZE - self._page)
+            self.rows[index].edit.setFocus()
+        self._message = "Account deleted." if deleted else "Account updated."
+        self.retranslate()
+
     def reveal_entry(self, index: int) -> None:
         """Show a newly saved entry even when earlier search/paging hid it."""
         self.search.clear()
@@ -234,6 +268,16 @@ class AccountsPanel(QWidget):
                 row.copy.clicked.connect(
                     lambda checked=False, i=index, g=self._generation: self.copy_row(
                         i, generation=g
+                    )
+                )
+                row.edit.clicked.connect(
+                    lambda checked=False, i=index, g=self._generation: self.request_change(
+                        i, g, False
+                    )
+                )
+                row.delete.clicked.connect(
+                    lambda checked=False, i=index, g=self._generation: self.request_change(
+                        i, g, True
                     )
                 )
                 self.list_layout.addWidget(row)
@@ -286,6 +330,17 @@ class AccountsPanel(QWidget):
                 row.copy.setAccessibleName(
                     text("Copy code, entry %1").replace("%1", str(index + 1))
                 )
+                for button, source, accessible in (
+                    (row.edit, "Edit", "Edit account, entry %1"),
+                    (row.delete, "Delete", "Delete account, entry %1"),
+                ):
+                    button.setText(text(source))
+                    button.setAccessibleName(
+                        text(accessible).replace("%1", str(index + 1))
+                    )
+                    button.setMinimumWidth(
+                        button.fontMetrics().horizontalAdvance(button.text()) + 40
+                    )
                 row.progress.setAccessibleName(text("Code validity"))
         self.refresh()
 
@@ -297,6 +352,8 @@ class AccountsPanel(QWidget):
         except Exception:
             timestamp = -1
         for index, row in self.rows.items():
+            row.edit.setEnabled(self._actions_enabled)
+            row.delete.setEnabled(self._actions_enabled)
             try:
                 entry = self._vault.entries[index]
                 code, remaining = code_at(entry, timestamp)

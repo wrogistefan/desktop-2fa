@@ -78,5 +78,16 @@
 <message><source>Incorrect vault password.</source><translation>保管庫のパスワードが正しくありません。</translation></message>
 <message><source>Check the account fields and try again.</source><translation>アカウントの入力内容を確認して、もう一度お試しください。</translation></message>
 <message><source>Account added.</source><translation>アカウントを追加しました。</translation></message>
+<message><source>Edit</source><translation>編集</translation></message>
+<message><source>Delete</source><translation>削除</translation></message>
+<message><source>Edit account</source><translation>アカウントを編集</translation></message>
+<message><source>Delete account</source><translation>アカウントを削除</translation></message>
+<message><source>Save changes</source><translation>変更を保存</translation></message>
+<message><source>Account updated.</source><translation>アカウントを更新しました。</translation></message>
+<message><source>Account deleted.</source><translation>アカウントを削除しました。</translation></message>
+<message><source>Edit account, entry %1</source><translation>アカウントを編集、項目 %1</translation></message>
+<message><source>Delete account, entry %1</source><translation>アカウントを削除、項目 %1</translation></message>
+<message><source>The TOTP key and code settings remain unchanged.</source><translation>TOTPキーとコードの設定は変更されません。</translation></message>
+<message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>ローカルのアカウントを完全に削除します。サービス側の二要素認証は無効になりません。復旧コードを保管してください。</translation></message>
 </context>
 </TS>
