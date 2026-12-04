@@ -60,5 +60,23 @@
 <message><source>Previous</source><translation>前へ</translation></message>
 <message><source>Next</source><translation>次へ</translation></message>
 <message><source>Page %1 of %2</source><translation>%2 ページ中 %1 ページ</translation></message>
+<message><source>Service</source><translation>サービス</translation></message>
+<message><source>Account name</source><translation>アカウント名</translation></message>
+<message><source>TOTP key</source><translation>TOTPキー</translation></message>
+<message><source>Algorithm</source><translation>アルゴリズム</translation></message>
+<message><source>Code digits</source><translation>コードの桁数</translation></message>
+<message><source>Period (seconds)</source><translation>有効期間（秒）</translation></message>
+<message><source>Vault password to confirm saving</source><translation>保存を確認する保管庫のパスワード</translation></message>
+<message><source>Advanced options</source><translation>詳細設定</translation></message>
+<message><source>Add account</source><translation>アカウントを追加</translation></message>
+<message><source>Cancel</source><translation>キャンセル</translation></message>
+<message><source>Enter a service and account name.</source><translation>サービスとアカウント名を入力してください。</translation></message>
+<message><source>Choose supported TOTP parameters.</source><translation>対応するTOTPパラメーターを選択してください。</translation></message>
+<message><source>Enter a positive period in seconds.</source><translation>有効期間を正の整数（秒）で入力してください。</translation></message>
+<message><source>Enter a valid Base32 TOTP key.</source><translation>有効なBase32形式のTOTPキーを入力してください。</translation></message>
+<message><source>An account with this name already exists.</source><translation>この名前のアカウントは既に存在します。</translation></message>
+<message><source>Incorrect vault password.</source><translation>保管庫のパスワードが正しくありません。</translation></message>
+<message><source>Check the account fields and try again.</source><translation>アカウントの入力内容を確認して、もう一度お試しください。</translation></message>
+<message><source>Account added.</source><translation>アカウントを追加しました。</translation></message>
 </context>
 </TS>

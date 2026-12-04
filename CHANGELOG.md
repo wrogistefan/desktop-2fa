@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Development GUI: manually add TOTP accounts with masked credentials, optional
+  algorithm/digits/period, authenticated background saving, revision-conflict
+  handling and five-language feedback. Confirmed saves reveal the new list row.
+
 - Development: searchable GUI account rows with live TOTP codes, validity
   indicators and explicit background copying. Locking clears the rows; duplicate
   names remain distinct. Approved 50-account pagination keeps search global and

@@ -87,3 +87,10 @@ design review controls and a simulated application shell, not native Qt windows.
 These captures precede the five-language selector requirement; account layout
 is unchanged, and the settings selector is available in the current mockup.
 Validation script/profile files remain under ignored `build/gui-design/`.
+
+## Manual account creation — #118
+
+The maintainer approved the main-area form, masked key/password and collapsible
+advanced parameters. See the [interaction, security review and native synthetic
+capture](gui-add-account.md). This issue is delivered in one PR; editing/deletion
+remain in #119.

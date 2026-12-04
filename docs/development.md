@@ -89,3 +89,11 @@ paths and synthetic credentials; do not test against a user's vault.
 See the [experimental CFFI owner](../native/adapter.md) for explicit trusted-binary
 loading and synthetic host tests. No compiler is required for normal vault/TOTP
 use; transfer binaries are not yet distributed to end users.
+
+### Manual-account desktop preview
+
+Use `./scripts/build_gui_vault.ps1 -Preview AddAccount` from the checkout root
+with the existing approved GUI/PyInstaller environment. Its TS/QM resources are
+collected from that checkout explicitly, so a shared editable environment cannot
+substitute catalogs from another worktree. See [the complete issue #118
+interaction and verification](design/gui-add-account.md).
