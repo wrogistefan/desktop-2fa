@@ -89,5 +89,18 @@
 <message><source>Delete account, entry %1</source><translation>Elimina account, voce %1</translation></message>
 <message><source>The TOTP key and code settings remain unchanged.</source><translation>La chiave TOTP e le impostazioni dei codici rimangono invariate.</translation></message>
 <message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>Questa operazione elimina definitivamente l&#x27;account locale. Non disattiva l&#x27;autenticazione a due fattori presso il servizio. Conserva i codici di recupero.</translation></message>
+<message><source>Import QR</source><translation>Importa QR</translation></message>
+<message><source>Choose image</source><translation>Scegli immagine</translation></message>
+<message><source>Paste image</source><translation>Incolla immagine</translation></message>
+<message><source>QR images (*.png *.jpg *.jpeg)</source><translation>Immagini QR (*.png *.jpg *.jpeg)</translation></message>
+<message><source>Algorithm: %1 · Digits: %2 · Period: %3 s</source><translation>Algoritmo: %1 · Cifre: %2 · Periodo: %3 s</translation></message>
+<message><source>Choose a valid PNG or JPEG image.</source><translation>Scegli un’immagine PNG o JPEG valida.</translation></message>
+<message><source>Image too large. Use an image up to 16 MB, 16 million pixels and 8192 pixels per side.</source><translation>Immagine troppo grande. Limiti: 16 MB, 16 milioni di pixel e 8192 pixel per lato.</translation></message>
+<message><source>This QR code does not contain supported TOTP account data.</source><translation>Questo codice QR non contiene dati di un account TOTP supportato.</translation></message>
+<message><source>No readable QR code found. Try a clearer image.</source><translation>Nessun codice QR leggibile trovato. Usa un’immagine più nitida.</translation></message>
+<message><source>Several QR codes found. Crop the image to one account.</source><translation>Trovati più codici QR. Ritaglia l’immagine per includere un solo account.</translation></message>
+<message><source>Could not read the image. Choose another image and try again.</source><translation>Impossibile leggere l’immagine. Scegline un’altra e riprova.</translation></message>
+<message><source>Choose a QR image first.</source><translation>Scegli prima un’immagine QR.</translation></message>
+<message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>Gli appunti non contengono un’immagine. Copia prima una schermata.</translation></message>
 </context>
 </TS>

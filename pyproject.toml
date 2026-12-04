@@ -43,7 +43,7 @@ desktop-2fa-gui = "desktop_2fa.app.main:main"
 
 
 [project.optional-dependencies]
-gui = ["PySide6-Essentials==6.12.1"]
+gui = ["PySide6-Essentials==6.12.1", "zxing-cpp==3.2.1"]
 transfer = ["cffi>=2.0.0,<3", "zeroconf>=0.154,<0.155", "ifaddr>=0.2,<0.3"]
 dev = [
     "hatchling>=1.27,<2",

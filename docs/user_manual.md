@@ -79,6 +79,24 @@ session: reopen it and inspect the file before retrying. Lock/close clears forms
 but cannot cancel a save already in progress. See [scope, safety review and preview
 screenshots](design/gui-edit-account.md).
 
+### Import an account from QR (development preview)
+
+Unlock your vault, choose **Import QR**, then **Choose image** for a PNG/JPEG file
+or **Paste image** after copying a screenshot (for example with **Win+Shift+S**).
+The app reads the image locally. It supports one TOTP setup QR per import; crop
+images containing several codes. HOTP and batch/migration QR codes are unsupported.
+
+Review the service, account name, algorithm, digits and period. You can correct the
+two names; code settings are retained from the QR. Enter your vault password and
+choose **Add account** to save. Reading a QR alone never saves it. **Cancel** clears
+the preview without writing. Lock/navigation also clears pending import data.
+
+Use images up to 16 MB, 16 million pixels and 8192 pixels per side. The preview
+does not display the QR image or secret. Source images and Windows clipboard/history
+can still contain your setup key; protect them as you would the original setup key.
+The app does not automatically erase source images or clipboard history. See the
+[QR import scope and safety review](design/gui-qr-import.md).
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions

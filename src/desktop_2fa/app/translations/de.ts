@@ -89,5 +89,18 @@
 <message><source>Delete account, entry %1</source><translation>Konto löschen, Eintrag %1</translation></message>
 <message><source>The TOTP key and code settings remain unchanged.</source><translation>Der TOTP-Schlüssel und die Code-Einstellungen bleiben unverändert.</translation></message>
 <message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>Dadurch wird das lokale Konto dauerhaft entfernt. Die Zwei-Faktor-Authentifizierung beim Dienst bleibt aktiviert. Bewahren Sie Ihre Wiederherstellungscodes auf.</translation></message>
+<message><source>Import QR</source><translation>QR importieren</translation></message>
+<message><source>Choose image</source><translation>Bild auswählen</translation></message>
+<message><source>Paste image</source><translation>Bild einfügen</translation></message>
+<message><source>QR images (*.png *.jpg *.jpeg)</source><translation>QR-Bilder (*.png *.jpg *.jpeg)</translation></message>
+<message><source>Algorithm: %1 · Digits: %2 · Period: %3 s</source><translation>Algorithmus: %1 · Stellen: %2 · Zeitraum: %3 s</translation></message>
+<message><source>Choose a valid PNG or JPEG image.</source><translation>Wählen Sie ein gültiges PNG- oder JPEG-Bild.</translation></message>
+<message><source>Image too large. Use an image up to 16 MB, 16 million pixels and 8192 pixels per side.</source><translation>Bild zu groß. Maximal 16 MB, 16 Millionen Pixel und 8192 Pixel pro Seite.</translation></message>
+<message><source>This QR code does not contain supported TOTP account data.</source><translation>Dieser QR-Code enthält keine unterstützten TOTP-Kontodaten.</translation></message>
+<message><source>No readable QR code found. Try a clearer image.</source><translation>Kein lesbarer QR-Code gefunden. Verwenden Sie ein deutlicheres Bild.</translation></message>
+<message><source>Several QR codes found. Crop the image to one account.</source><translation>Mehrere QR-Codes gefunden. Schneiden Sie das Bild auf ein Konto zu.</translation></message>
+<message><source>Could not read the image. Choose another image and try again.</source><translation>Bild konnte nicht gelesen werden. Wählen Sie ein anderes Bild und versuchen Sie es erneut.</translation></message>
+<message><source>Choose a QR image first.</source><translation>Wählen Sie zuerst ein QR-Bild.</translation></message>
+<message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>Die Zwischenablage enthält kein Bild. Kopieren Sie zuerst einen Screenshot.</translation></message>
 </context>
 </TS>

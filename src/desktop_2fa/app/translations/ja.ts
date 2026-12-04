@@ -89,5 +89,18 @@
 <message><source>Delete account, entry %1</source><translation>アカウントを削除、項目 %1</translation></message>
 <message><source>The TOTP key and code settings remain unchanged.</source><translation>TOTPキーとコードの設定は変更されません。</translation></message>
 <message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>ローカルのアカウントを完全に削除します。サービス側の二要素認証は無効になりません。復旧コードを保管してください。</translation></message>
+<message><source>Import QR</source><translation>QRをインポート</translation></message>
+<message><source>Choose image</source><translation>画像を選択</translation></message>
+<message><source>Paste image</source><translation>画像を貼り付け</translation></message>
+<message><source>QR images (*.png *.jpg *.jpeg)</source><translation>QR画像 (*.png *.jpg *.jpeg)</translation></message>
+<message><source>Algorithm: %1 · Digits: %2 · Period: %3 s</source><translation>アルゴリズム: %1 · 桁数: %2 · 間隔: %3 秒</translation></message>
+<message><source>Choose a valid PNG or JPEG image.</source><translation>有効なPNGまたはJPEG画像を選択してください。</translation></message>
+<message><source>Image too large. Use an image up to 16 MB, 16 million pixels and 8192 pixels per side.</source><translation>画像が大きすぎます。16 MB、1600万画素、各辺8192ピクセル以下にしてください。</translation></message>
+<message><source>This QR code does not contain supported TOTP account data.</source><translation>このQRコードには対応するTOTPアカウント情報が含まれていません。</translation></message>
+<message><source>No readable QR code found. Try a clearer image.</source><translation>読み取れるQRコードがありません。より鮮明な画像をお試しください。</translation></message>
+<message><source>Several QR codes found. Crop the image to one account.</source><translation>複数のQRコードがあります。1つのアカウントだけに画像を切り抜いてください。</translation></message>
+<message><source>Could not read the image. Choose another image and try again.</source><translation>画像を読み取れませんでした。別の画像を選択して再試行してください。</translation></message>
+<message><source>Choose a QR image first.</source><translation>先にQR画像を選択してください。</translation></message>
+<message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>クリップボードに画像がありません。先にスクリーンショットをコピーしてください。</translation></message>
 </context>
 </TS>

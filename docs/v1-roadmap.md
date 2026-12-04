@@ -60,7 +60,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-add-account` | Validated manual account creation | PR #141; approved form and authenticated add implemented; 201 GUI tests, full regression 1824 passed/8 skipped, Windows CI and frozen startup passed; maintainer accepted frozen add flow on Windows without Python; PR merged |
 | M1 | `feat/vault-d2fa-extension` | #142: consistent `.d2fa` names across CLI, Textual, GUI and backups; unchanged encrypted formats | Implemented; policy and Windows-without-Python preview accepted 2026-12-04; final automated results tracked in #142 |
 | M1 | `feat/gui-edit-account` | #119: independent service/account label edits and confirmed selected-row deletion; preserve exact secret/TOTP parameters | Scope and layout approved 2026-12-04; implementation complete, final verification tracked in #119 |
-| M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Pending |
+| M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Implemented; validation and acceptance tracked in #120 |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Pending |
 | M1 | `feat/gui-settings-about` | Agreed settings and About screens | Pending |
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | Pending |
@@ -134,7 +134,7 @@ approved decision can proceed without repeated approval.
 | UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; final translations pending |
 | Localization implementation | Qt TS/QM, QTranslator, separate QSettings INI and live language changes approved; no restart/re-unlock |
 | Editable account fields | Open; define separately from existing rename behavior |
-| QR input sources | Open; agree image-file/clipboard/camera scope and decoder before implementation |
+| QR input sources | Approved: PNG/JPEG files and explicitly pasted clipboard images, zxing-cpp; one TOTP QR per import. Camera and automatic screen capture deferred |
 | GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
 | Installer scope, upgrade behavior and code signing | Open; discuss user privileges, costs and distribution implications |
 | Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |

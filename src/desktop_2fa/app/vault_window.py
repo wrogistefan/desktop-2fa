@@ -25,6 +25,7 @@ from .accounts import AccountsPanel
 from .add_account import AddAccountForm
 from .localization import Localization
 from .password_policy import check_creation_password
+from .qr_import import QrImportForm
 from .vault_session import VaultFailure, VaultSession
 from .window import DesktopWindow, NavigationButton, text
 
@@ -62,6 +63,8 @@ class VaultWindow(DesktopWindow):
         self._last_input = time.monotonic()
         self._was_unlocked = False
         self._adding = False
+        self._importing = False
+        self._qr_vault: Vault | None = None
         self._changing = False
         self._deleting = False
         self._change_index: int | None = None
@@ -132,6 +135,9 @@ class VaultWindow(DesktopWindow):
         self.add_button.setObjectName("primaryAction")
         self.add_button.clicked.connect(self.show_add_form)
         success.addWidget(self.add_button)
+        self.import_button = NavigationButton()
+        self.import_button.clicked.connect(self.show_qr_form)
+        success.addWidget(self.import_button)
         self.add_form = AddAccountForm()
         self._form_pages.addWidget(self.add_form)
         self.add_form.save_requested.connect(self.submit_account)
@@ -143,6 +149,13 @@ class VaultWindow(DesktopWindow):
             self._form_pages.addWidget(change_form)
             change_form.save_requested.connect(self.submit_change)
             change_form.cancelled.connect(self.cancel_change)
+        self.qr_form = QrImportForm()
+        self._form_pages.addWidget(self.qr_form)
+        self.qr_form.file_requested.connect(self.choose_qr_image)
+        self.qr_form.paste_requested.connect(self.paste_qr_image)
+        self.qr_form.save_requested.connect(self.submit_qr)
+        self.qr_form.cancelled.connect(self.cancel_qr)
+        self.qr_form.ready_to_close.connect(self.close)
         self.accounts = AccountsPanel(unlocked)
         self.accounts.edit_requested.connect(
             lambda index: self.show_change_form(index, delete=False)
@@ -175,10 +188,82 @@ class VaultWindow(DesktopWindow):
         """)
         self.session_changed()
 
+    def show_qr_form(self) -> None:
+        if self.session.vault is None or self.session.busy or self.session.closing:
+            return
+        self.add_form.reset()
+        self.reset_change()
+        self.qr_form.reset()
+        self._qr_vault = self.session.vault
+        self._form_pages.setCurrentIndex(6)
+        self.retranslate()
+        self.qr_form.choose.setFocus()
+
+    def qr_available(self) -> bool:
+        return (
+            self.session.vault is not None
+            and self._qr_vault is self.session.vault
+            and not self.session.busy
+            and not self.session.closing
+            and self._form_pages.currentIndex() == 6
+        )
+
+    def choose_qr_image(self) -> None:
+        if not self.qr_available() or self.qr_form.decoding:
+            return
+        selected, _ = QFileDialog.getOpenFileName(
+            self, text("Choose image"), "", text("QR images (*.png *.jpg *.jpeg)")
+        )
+        # Native dialogs can run a nested event loop; lock may have occurred.
+        if selected and self.qr_available():
+            self.qr_form.start(Path(selected))
+
+    def paste_qr_image(self) -> None:
+        if not self.qr_available() or self.qr_form.decoding:
+            return
+        image = QApplication.clipboard().image()
+        if image.isNull():
+            self.qr_form.reset()
+            self.qr_form.error_source = (
+                "The clipboard does not contain an image. Copy a screenshot first."
+            )
+            self.qr_form.retranslate()
+            return
+        self.qr_form.start(image)
+
+    def cancel_qr(self) -> None:
+        if self.session.busy:
+            return
+        self.qr_form.reset()
+        self._qr_vault = None
+        self._form_pages.setCurrentIndex(2 if self.session.vault is not None else 0)
+        self.retranslate()
+        self.import_button.setFocus()
+
+    def submit_qr(self) -> None:
+        if not self.qr_available() or self.qr_form.decoding:
+            return
+        password = self.qr_form.password.text()
+        self.qr_form.password.clear()
+        try:
+            entry = self.qr_form.prepared()
+            if not password:
+                raise ValueError("Enter a non-empty password.")
+        except ValueError as error:
+            self.qr_form.error_source = str(error)
+            self.qr_form.retranslate()
+        else:
+            self._importing = True
+            self.qr_form.error_source = ""
+            self.session.add_account(entry, password)
+        finally:
+            password = ""
+
     def show_add_form(self) -> None:
         if self.session.vault is None or self.session.busy or self.session.closing:
             return
         self.add_form.reset()
+        self.qr_form.reset()
         self._form_pages.setCurrentIndex(3)
         self.retranslate()
         self.add_form.issuer.setFocus()
@@ -230,6 +315,7 @@ class VaultWindow(DesktopWindow):
             return
         self.reset_change()
         self.add_form.reset()
+        self.qr_form.reset()
         self._change_index, self._change_vault = index, vault
         self._deleting = delete
         entry = vault.entries[index]
@@ -312,6 +398,8 @@ class VaultWindow(DesktopWindow):
         if hasattr(self, "edit_form"):
             self.edit_form.password.clear()
             self.delete_form.password.clear()
+        if hasattr(self, "qr_form"):
+            self.qr_form.password.clear()
 
     def show_form(self, path: Path, *, create: bool) -> None:
         if self.session.busy or self.session.closing:
@@ -355,6 +443,9 @@ class VaultWindow(DesktopWindow):
         self.clear_inputs()
         self.add_form.reset()
         self.reset_change()
+        self.qr_form.reset()
+        self._importing = False
+        self._qr_vault = None
         self._adding = False
         self._selected, self._error_source = None, ""
         self.session.lock()
@@ -367,6 +458,26 @@ class VaultWindow(DesktopWindow):
         self.accounts.set_actions_enabled(
             unlocked and not self.session.busy and not self.session.closing
         )
+        if (
+            self._qr_vault is not None
+            and self._qr_vault is not self.session.vault
+            and not self._importing
+        ):
+            self.qr_form.reset()
+            self._qr_vault = None
+        if self._importing and not self.session.busy:
+            self._importing = False
+            if self.session.failure is None and self.session.vault is not None:
+                self.qr_form.reset()
+                self._qr_vault = None
+                self._form_pages.setCurrentIndex(2)
+                self.accounts.reveal_entry(len(self.session.vault.entries) - 1)
+            else:
+                failure = self.session.failure or VaultFailure.UNEXPECTED
+                self.qr_form.error_source = {
+                    VaultFailure.AUTHENTICATION: "Incorrect vault password.",
+                    VaultFailure.INVALID_INPUT: "Check the account fields and try again.",
+                }.get(failure, FAILURE_TEXT[failure])
         if self._adding and not self.session.busy:
             self._adding = False
             if self.session.failure is None and self.session.vault is not None:
@@ -403,7 +514,7 @@ class VaultWindow(DesktopWindow):
             if not self._was_unlocked:
                 self._last_input = time.monotonic()
             if (
-                self._form_pages.currentIndex() not in (3, 4, 5)
+                self._form_pages.currentIndex() not in (3, 4, 5, 6)
                 or not self._was_unlocked
             ):
                 self._form_pages.setCurrentIndex(2)
@@ -413,6 +524,8 @@ class VaultWindow(DesktopWindow):
             self._error_source = FAILURE_TEXT[self.session.failure]
         if not unlocked and self._was_unlocked:
             self.add_form.reset()
+            self.qr_form.reset()
+            self._qr_vault = None
             self._form_pages.setCurrentIndex(0)
         self._was_unlocked = unlocked
         for control in (
@@ -431,6 +544,10 @@ class VaultWindow(DesktopWindow):
         self.add_button.setEnabled(
             unlocked and not self.session.busy and not self.session.closing
         )
+        self.import_button.setEnabled(
+            unlocked and not self.session.busy and not self.session.closing
+        )
+        self.qr_form.set_saving(self.session.busy or self.session.closing)
         self.add_form.setEnabled(not self.session.busy and not self.session.closing)
         self.add_form.progress.setVisible(self.session.busy)
         for change_form in (self.edit_form, self.delete_form):
@@ -469,6 +586,8 @@ class VaultWindow(DesktopWindow):
             if hasattr(self, "add_form"):
                 self.add_form.reset()
                 self.reset_change()
+                self.qr_form.reset()
+                self._qr_vault = None
                 if self.session.vault is not None and not self.session.busy:
                     self._form_pages.setCurrentIndex(2)
         super().navigate(index)
@@ -478,6 +597,8 @@ class VaultWindow(DesktopWindow):
         if not hasattr(self, "lock_button"):
             return
         self.add_button.setText(text("Add account"))
+        self.import_button.setText(text("Import QR"))
+        self.qr_form.retranslate()
         self.add_form.retranslate()
         self.edit_form.retranslate()
         self.delete_form.retranslate()
@@ -515,6 +636,8 @@ class VaultWindow(DesktopWindow):
             )
         elif self._form_pages.currentIndex() == 3:
             self.headings[0].setText(text("Add account"))
+        elif self._form_pages.currentIndex() == 6:
+            self.headings[0].setText(text("Import QR"))
         elif self._form_pages.currentIndex() in (4, 5):
             self.headings[0].setText(
                 text(
@@ -534,6 +657,11 @@ class VaultWindow(DesktopWindow):
     def closeEvent(self, event: QCloseEvent) -> None:
         self.clear_inputs()
         self.reset_change()
+        if not self.qr_form.shutdown():
+            self.accounts.shutdown()
+            self.session.shutdown()
+            event.ignore()
+            return
         if not self.accounts.shutdown():
             self.session.shutdown()
             event.ignore()

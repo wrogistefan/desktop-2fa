@@ -100,7 +100,13 @@ interaction and verification](design/gui-add-account.md).
 
 
 For the edit/delete preview, run `./scripts/build_gui_vault.ps1 -Preview EditAccount`.
+
 The complete application folder is created in
 `dist/gui-edit-account/Desktop2FA-EditAccount/`; keep its `_internal` directory beside
 the executable. This builds the same GUI with account editing/deletion and does not
 alter earlier preview folders or create a final installer.
+
+For offline QR import, install `.[gui]` and run
+`./scripts/build_gui_vault.ps1 -Preview QrImport`. The standalone directory is
+`dist/gui-qr-import/Desktop2FA-QrImport/`. Include its `_internal` directory and
+bundled zxing-cpp license metadata when distributing the preview.

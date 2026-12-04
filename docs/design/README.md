@@ -103,3 +103,9 @@ row actions. See the [implementation plan, compatibility review and native Windo
 previews](gui-edit-account.md). One PR includes the worker, forms, translations,
 failure regressions and documentation. Secret/TOTP settings and CLI rename semantics
 remain unchanged. QR import remains #120.
+
+## Offline QR import — #120
+
+The maintainer approved PNG/JPEG files, explicitly pasted clipboard images and
+zxing-cpp. See the [interaction, limits and safety review](gui-qr-import.md).
+One account per confirmation; camera and automatic screen capture are future work.
