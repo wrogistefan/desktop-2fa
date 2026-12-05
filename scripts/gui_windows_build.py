@@ -1,0 +1,323 @@
+"""Windows metadata and fail-closed inspection for the offline GUI artifact."""
+
+import ast
+import hashlib
+import importlib.metadata
+import json
+import platform
+import re
+import struct
+import subprocess
+import sys
+import tomllib
+import types
+from pathlib import Path
+
+RUNTIME_DISTRIBUTIONS = (
+    "PySide6-Essentials",
+    "zxing-cpp",
+    "argon2-cffi",
+    "cryptography",
+    "pydantic",
+    "pyperclip",
+    "zxcvbn-python",
+)
+FORBIDDEN_MODULES = (
+    "desktop_2fa.transfer",
+    "desktop_2fa.ui_textual",
+    "desktop_2fa.cli",
+    "textual",
+    "zeroconf",
+    "ifaddr",
+    "mypy",
+    "pydantic.mypy",
+    "pydantic.v1.mypy",
+    "pytest",
+    "black",
+    "ruff",
+    "PyInstaller",
+    "PySide6.QtNetwork",
+    "PySide6.QtQml",
+    "PySide6.QtQuick",
+    "PySide6.QtPdf",
+    "PySide6.QtWebEngine",
+)
+QT_PLUGINS = {"qwindows.dll", "qjpeg.dll", "qico.dll", "qmodernwindowsstyle.dll"}
+
+
+def forbidden_module(name: str) -> bool:
+    if name.startswith("PySide6.Qt"):
+        return name.split(".", 2)[1] not in {"QtCore", "QtGui", "QtWidgets"}
+    return any(
+        name == prefix or name.startswith(prefix + ".") for prefix in FORBIDDEN_MODULES
+    )
+
+
+def check_native_file(relative: str) -> None:
+    normalized = relative.replace("\\", "/").lower()
+    filename = normalized.rsplit("/", 1)[-1]
+    if (
+        filename.startswith("qt6")
+        and filename.endswith(".dll")
+        and filename not in {"qt6core.dll", "qt6gui.dll", "qt6widgets.dll"}
+    ):
+        raise ValueError("Unexpected Qt native library: " + relative)
+    if "/pyside6/plugins/" in normalized and filename not in QT_PLUGINS:
+        raise ValueError("Unexpected Qt plugin: " + relative)
+
+
+def verify_pe_metadata(exe: Path, version: str) -> dict:
+    import pefile
+    from PyInstaller.utils.win32.versioninfo import (
+        StringFileInfo,
+        read_version_info_from_executable,
+    )
+
+    with pefile.PE(str(exe)) as image:
+        if image.FILE_HEADER.Machine != 0x8664 or image.OPTIONAL_HEADER.Subsystem != 2:
+            raise ValueError("Expected a Windows x64 graphical executable")
+    resource = read_version_info_from_executable(str(exe))
+    if resource is None:
+        raise ValueError("Missing Windows version resource")
+    major, minor, patch = map(int, version.split("."))
+    if (
+        resource.ffi.fileVersionMS,
+        resource.ffi.fileVersionLS,
+        resource.ffi.productVersionMS,
+        resource.ffi.productVersionLS,
+    ) != (major << 16 | minor, patch << 16, major << 16 | minor, patch << 16):
+        raise ValueError("Windows numeric version mismatch")
+    strings = {}
+    for group in resource.kids:
+        if not isinstance(group, StringFileInfo):
+            continue
+        for table in group.kids:
+            for item in getattr(table, "kids", ()):
+                strings[item.name] = item.val
+    expected = {
+        "FileVersion": version,
+        "ProductVersion": version,
+        "OriginalFilename": "Desktop2FA.exe",
+        "ProductName": "Desktop-2FA",
+        "FileDescription": "Desktop-2FA",
+        "CompanyName": "Łukasz Perek",
+    }
+    if any(strings.get(key) != value for key, value in expected.items()):
+        raise ValueError("Windows string metadata mismatch")
+    return strings
+
+
+def code_fingerprint(code: types.CodeType) -> tuple:
+    """Compare packaged application code without checkout-specific filenames."""
+    return (
+        code.co_code,
+        tuple(
+            code_fingerprint(item) if isinstance(item, types.CodeType) else item
+            for item in code.co_consts
+        ),
+        code.co_names,
+        code.co_varnames,
+        code.co_freevars,
+        code.co_cellvars,
+        code.co_argcount,
+        code.co_posonlyargcount,
+        code.co_kwonlyargcount,
+        code.co_flags,
+    )
+
+
+def project_version(root: Path) -> str:
+    version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]["version"]
+    tree = ast.parse((root / "src/desktop_2fa/__init__.py").read_text(encoding="utf-8"))
+    runtime = next(
+        ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "__version__"
+            for target in node.targets
+        )
+    )
+    if version != runtime or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError(
+            "Project/runtime versions must agree and contain three numeric components"
+        )
+    if any(int(part) > 65535 for part in version.split(".")):
+        raise ValueError("Windows version components must fit unsigned 16-bit integers")
+    return version
+
+
+def keep_qt_data(name: str) -> bool:
+    name = name.replace("\\", "/")
+    if name.startswith("PySide6/translations/"):
+        return Path(name).name in {
+            f"qtbase_{lang}.qm" for lang in ("en", "pl", "de", "it", "ja")
+        }
+    return True
+
+
+def prepare(root: Path, work: Path) -> None:
+    if (
+        sys.platform != "win32"
+        or struct.calcsize("P") != 8
+        or platform.machine().lower() not in {"amd64", "x86_64"}
+    ):
+        raise ValueError("Build requires Windows x64 Python")
+    version = project_version(root)
+    pinned = {}
+    for line in (
+        (root / "scripts/gui-windows-requirements.txt").read_text().splitlines()
+    ):
+        if not line or line.startswith("#"):
+            continue
+        name, expected = line.split("==")
+        actual = importlib.metadata.version(name)
+        if actual != expected:
+            raise ValueError(f"Build dependency mismatch: {name}")
+        pinned[name] = actual
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True
+    ).strip()
+    dirty = bool(
+        subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=root,
+            text=True,
+        )
+    )
+    dirty = dirty or bool(
+        subprocess.check_output(
+            [
+                "git",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "--",
+                "src",
+                "scripts",
+            ],
+            cwd=root,
+            text=True,
+        )
+    )
+    work.mkdir(parents=True, exist_ok=True)
+    metadata = dict(
+        product="Desktop-2FA",
+        version=version,
+        source_commit=commit,
+        tracked_changes=dirty,
+        python=platform.python_version(),
+        architecture=platform.machine(),
+        dependencies=pinned,
+        requirements_sha256=hashlib.sha256(
+            (root / "scripts/gui-windows-requirements.txt").read_bytes()
+        ).hexdigest(),
+    )
+    (work / "BUILD-INFO.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
+    numeric = tuple(map(int, version.split("."))) + (0,)
+    strings = {
+        "CompanyName": "Łukasz Perek",
+        "FileDescription": "Desktop-2FA",
+        "FileVersion": version,
+        "InternalName": "Desktop2FA",
+        "OriginalFilename": "Desktop2FA.exe",
+        "ProductName": "Desktop-2FA",
+        "ProductVersion": version,
+    }
+    entries = ",".join(
+        f"StringStruct({key!r}, {value!r})" for key, value in strings.items()
+    )
+    resource = (
+        f"VSVersionInfo(ffi=FixedFileInfo(filevers={numeric!r}, prodvers={numeric!r}, "
+        "mask=0x3f, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)), "
+        f"kids=[StringFileInfo([StringTable('040904b0',[{entries}])]), "
+        "VarFileInfo([VarStruct('Translation',[1033,1200])])])"
+    )
+    (work / "version-info.txt").write_text(resource, encoding="utf-8")
+
+
+def verify(root: Path) -> dict:
+    from PyInstaller.archive.readers import CArchiveReader
+
+    folder = root / "dist/windows/Desktop2FA"
+    exe = folder / "Desktop2FA.exe"
+    archive = CArchiveReader(str(exe)).open_embedded_archive("PYZ.pyz")
+    names = set(archive.toc)
+    if any(forbidden_module(name) for name in names):
+        raise ValueError("Forbidden GUI package dependency")
+    for name in ("desktop_2fa.app.vault_window", "desktop_2fa.vault.vault"):
+        if name not in names:
+            raise ValueError("Missing GUI/vault package")
+    checked_modules = 0
+    for name in names:
+        if name == "desktop_2fa" or name.startswith("desktop_2fa."):
+            source = root.joinpath("src", *name.split("."))
+            source = (
+                source / "__init__.py" if source.is_dir() else source.with_suffix(".py")
+            )
+            expected = compile(
+                source.read_bytes(), str(source), "exec", dont_inherit=True, optimize=0
+            )
+            if code_fingerprint(archive.extract(name)) != code_fingerprint(expected):
+                raise ValueError(
+                    "Packaged application code differs from source: " + name
+                )
+            checked_modules += 1
+    required = {
+        "qwindows.dll",
+        "qjpeg.dll",
+        "qico.dll",
+        "qt6core.dll",
+        "qt6gui.dll",
+        "qt6widgets.dll",
+    }
+    found = set()
+    inventory = {}
+    for path in sorted(folder.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(folder).as_posix()
+        lower = path.name.lower()
+        found.add(lower)
+        check_native_file(relative)
+        inventory[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if not required <= found:
+        raise ValueError("Missing required Qt native dependency")
+    internal = folder / "_internal"
+    for lang in ("en", "pl", "de", "it", "ja"):
+        for suffix in ("ts", "qm"):
+            relative = Path(f"desktop_2fa/app/translations/{lang}.{suffix}")
+            if (internal / relative).read_bytes() != (
+                root / "src" / relative
+            ).read_bytes():
+                raise ValueError("Mismatched translation resource")
+    for name in ("LICENSE", "NOTICE"):
+        if (internal / "desktop_2fa/app/legal" / name).read_bytes() != (
+            root / name
+        ).read_bytes():
+            raise ValueError("Mismatched legal resource")
+    metadata = json.loads((internal / "BUILD-INFO.json").read_text(encoding="utf-8"))
+    if metadata["version"] != project_version(root):
+        raise ValueError("Artifact version mismatch")
+    pe_metadata = verify_pe_metadata(exe, metadata["version"])
+    manifest = {
+        "build": metadata,
+        "application_modules_verified": checked_modules,
+        "windows_metadata": pe_metadata,
+        "files_sha256": inventory,
+    }
+    (folder.parent / "Desktop2FA-manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+    return manifest
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["verify"]:
+        raise SystemExit("Usage: gui_windows_build.py verify")
+    result = verify(Path(__file__).resolve().parents[1])
+    print(f"Verified {len(result['files_sha256'])} artifact files")
