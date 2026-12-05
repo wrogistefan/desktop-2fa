@@ -22,7 +22,7 @@
   },
   "sources_sha256": {
     "src/desktop_2fa/app/window.py": "403bc319db2ab9119d79c119271c3d8dc3bc5c934dcd4e968d3886141a8f15c1",
-    "src/desktop_2fa/app/vault_window.py": "5a1a3a32e46426ca7887432360e6b64aa30e579d3bab00006c6136d5067bd1c1",
+    "src/desktop_2fa/app/vault_window.py": "e97aa6d72ffcbd7300967a6f211e8801ecd09df8a509ff154653481a58d210c9",
     "src/desktop_2fa/app/translations/en.qm": "5a0f3db72d9a311c3d30841f2bcb2e693c1c780f7f24631b63a1888262e87ca7",
     "src/desktop_2fa/app/translations/pl.qm": "901a4fa86c79023bf0ca4d4228ca6cb8b53b36728126f0b5d881472aaa5766c1",
     "scripts/capture_windows_onboarding.py": "37bebe4ebc84ee2d59bdaea9dc1d8b8055044082bd652db3b0af90879c2fb5ea"
