@@ -365,3 +365,110 @@ and approval under AGENTS.md.
 
 This review follow-up changes a build-time diagnostic and documentation only;
 it does not alter the accepted application payload or compiled installer bytes.
+
+## CI candidates (#126)
+
+The existing CI workflow builds unsigned Windows candidates on GUI/full changes,
+main pushes, tags and manual dispatch. Docs-only changes do not rebuild them.
+The job runs after the selected quality, GUI and Python/package/CLI checks have
+passed. The final `CI gate` requires a successful Windows build for these scopes;
+failure, cancellation or unexpected skipping blocks it and therefore tag-based
+PyPI publishing. Manual dispatch cannot publish, even when run against a tag.
+No workflow here creates a GitHub Release or publishes a Windows binary.
+
+Build inputs are Windows Server 2025 x64 on GitHub's `windows-2025` hosted image,
+Python 3.13.11, the exact versions in `scripts/gui-windows-requirements.txt`, and
+Inno Setup 7.1.1. The compiler bootstrap verifies the previously approved SHA256
+and a valid Pyrsys B.V. Authenticode signature before running the official
+installer. The build account is disposable; the CI bootstrap and installed-smoke
+scripts refuse ordinary local execution. Build downloads need network access;
+this does not add networking to the application.
+Native dependencies require wheels. Only the pinned pure-Python pyperclip and
+zxcvbn-python inputs may build from source, using the pinned setuptools already
+installed in the build environment without a separate unpinned build isolation.
+
+Each successful run retains `windows-candidate-<checkout SHA>-attempt-<number>`
+for 14 days. Inside
+the GitHub artifact, `Desktop2FA-<version>-win11-x64-candidate.zip` contains:
+
+- The complete `Desktop2FA/` executable directory, with its verified inventory.
+- The ordinary installer and adjacent compiler/installer/manifest hash evidence.
+- The EXE manifest, isolated copied-payload smoke and actual installed-smoke reports.
+- `provenance.json`, including actual checkout SHA, PR head SHA when applicable,
+  run ID/attempt, runner image, dependency versions and hashes of included files.
+
+An adjacent `.zip.sha256` checks the candidate ZIP. Download the artifact from
+the successful Actions run, unpack the outer GitHub archive, and verify with
+`Get-FileHash -Algorithm SHA256 <candidate.zip>` before transferring it. For PRs,
+the actual checkout is GitHub's test merge commit, recorded separately from the
+PR head. Hashes identify bytes; they do not prove that the builder is trusted or
+replace a signature. Hosted image and package indexes can change, so this is not
+a claim of bit-for-bit reproducible builds or a cryptographically attested build.
+
+Validation layers:
+
+1. The existing EXE verifier checks source bytecode, PE metadata/icon, catalogs,
+   licenses, dependency pins, native inventory and the installer guard protocol.
+2. The copied payload runs without checkout imports or installed site-packages,
+   using temporary synthetic vaults/preferences/images.
+3. A native Inno/Python marker test runs with the actual pinned compiler.
+4. On the fresh runner account, the ordinary installer is executed; every
+   installed inventory hash, PE version, registration and Start target is
+   checked. The real EXE must create a window. Running-app install/uninstall
+   guards, same-version repair and uninstall preservation of an unknown synthetic
+   marker are exercised. No real vault is read, and only the process started by
+   this smoke is closed or terminated.
+5. Candidate assembly rejects mismatched source, payload or installer evidence
+   and unsuccessful/missing smoke reports. Only declared verified files are
+   included. ZIP/checksum pairs are staged together and published as an immutable
+   directory per run/attempt; a failed ZIP or checksum write preserves earlier
+   pairs. Upload selects only the current committed pair and runs only
+   after every preceding step succeeds.
+
+The runner is Windows Server with Python/build tools installed. These checks do
+not establish clean Windows 11/Python-free operation, accessibility, translation
+quality, offline OS behavior or application-version upgrade compatibility. Keep
+the maintainer's exact-artifact Windows 11 checks and final #128 acceptance.
+Same-version repair here supplements the separately recorded 0.11.0 → 0.11.1
+maintainer upgrade test; it is not a replacement for it.
+
+Local #126 checks: 97 focused gate/candidate/build/installer tests passed, with
+Ruff, Black, mypy source (71 files), workflow lint and PowerShell syntax checks.
+Black checks include project files and exclude the unrelated untracked
+`native/tools/check_replay.py`, which was left unchanged.
+
+Hosted evidence (2026-12-05):
+
+- [Run 47567573828](https://github.com/wrogistefan/desktop-2fa/actions/runs/47567573828)
+  failed on the initial all-wheels-only dependency policy. Subsequent build,
+  upload and publishing steps were skipped and the CI gate failed, demonstrating
+  that packaging failure cannot produce a retained candidate or pass the gate.
+- [Run 47568884489](https://github.com/wrogistefan/desktop-2fa/actions/runs/47568884489)
+  passed the full existing CI graph and the new Windows job, including compiler
+  bootstrap, both builds, copied-payload smoke, native Inno/Python guard test,
+  actual install/EXE-window/running-app guards/repair/uninstall and artifact upload.
+  Branch head: `b0327b370e51c20eaa86ae0d3dd690f8d3e6044d`; actual merge checkout:
+  `9ea64ad75f62e92ec4fc3035b4d1e57b70c9eb8f`.
+- Downloaded artifact `15953423531` was checked independently after upload:
+  ZIP/sidecar, exact required members, every provenance/inventory hash, source
+  identity, installer hash and installed-smoke results agree. The payload has
+  231 files and records cryptography 51.0.1. Compared with the earlier local
+  176-file build, this runner collected additional Windows API-set/UCRT DLLs and
+  pip REQUESTED metadata. This host-dependent inventory is recorded, not silently
+  pruned or presented as the previously accepted clean-Windows binary.
+- Candidate ZIP SHA256:
+  `278689d495ea81f80edf4a3a784491c4bbcba1bb02e7d04f955cdeca977d08ad`.
+- Contained installer SHA256:
+  `5efea559359cc784e44a5cbd76e7eaa00c49bf5961ba524e2ec4108b8cd86cdb`.
+
+These are automated hosted-runner results; no new maintainer Windows 11 result
+is inferred for this candidate. This evidence does not authorize merge/publication.
+
+Review follow-up for #126: the download now has a 30-second connection timeout
+and a 120-second stalled-read timeout in PowerShell >=7.4 (Kilo); the job's
+30-minute total bound remains in effect.
+Candidate CLI input/I/O failures report a concise error; direct helper calls keep
+their standard Python exception types for callers and regression tests (Kilo).
+The immutable per-attempt pair, unique artifact name and exact required-member
+assertion address Sourcery's three candidate-publication/test findings. Maintainer
+approval of the Kilo dispositions remains required before merge.

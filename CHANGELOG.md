@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Gate CI on verified Windows EXE/installer candidates, packaged and installed
+  smoke checks, exact source/build evidence and versioned ZIP checksums. Retain
+  unsigned candidates for testing without publishing a Windows release.
+
 - Prepare a per-user offline Windows installer from the verified EXE manifest,
   with normal shortcuts and version-separated payloads. Maintainer clean-Windows
   checks passed for install/reinstall/uninstall and installer revision lifecycle.

@@ -38,8 +38,10 @@ def test_release_always_requires_full_validation() -> None:
 
 def graph(scope: str) -> dict:
     results = {"changes": {"result": "success"}, "docs": {"result": "success"}}
-    for job in ("quality", "tests", "package", "cli-minimum", "gui"):
-        required = scope == "full" or (scope == "gui" and job in {"quality", "gui"})
+    for job in ("quality", "tests", "package", "cli-minimum", "gui", "windows-release"):
+        required = scope == "full" or (
+            scope == "gui" and job in {"quality", "gui", "windows-release"}
+        )
         results[job] = {"result": "success" if required else "skipped"}
     return results
 

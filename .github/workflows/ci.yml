@@ -6,6 +6,7 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -220,10 +221,73 @@ jobs:
           cd "$smoke_dir"
           env -u PYTHONPATH "$smoke_dir/venv/bin/python" -I smoke_cli.py
 
+  windows-release:
+    name: Windows release artifacts
+    needs: [changes, quality, tests, package, cli-minimum, gui]
+    if: >-
+      always() && needs.quality.result == 'success' && needs.gui.result == 'success' &&
+      (needs.changes.outputs.scope == 'gui' ||
+       (needs.changes.outputs.scope == 'full' && needs.tests.result == 'success' &&
+        needs.package.result == 'success' && needs.cli-minimum.result == 'success'))
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Install pinned Windows build inputs
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --only-binary=:all: setuptools==84.2.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --no-build-isolation --only-binary=:all: --no-binary=pyperclip,zxcvbn-python -r scripts/gui-windows-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bootstrap checksum-pinned Inno Setup 7.1.1
+        shell: pwsh
+        run: ./scripts/bootstrap_inno_ci.ps1
+      - name: Build and verify Windows EXE
+        shell: pwsh
+        run: ./scripts/build_gui_windows.ps1
+      - name: Exercise isolated copied payload
+        shell: pwsh
+        run: .venv/Scripts/python.exe scripts/gui_windows_smoke.py
+      - name: Build and verify installer
+        shell: pwsh
+        run: ./scripts/build_windows_installer.ps1 -Compiler build/tooling/InnoSetup/ISCC.exe
+      - name: Test native Python and Inno guard interoperability
+        shell: pwsh
+        run: |
+          python -m pip install pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests/test_gui_installation_guard.py
+      - name: Exercise actual install, EXE, repair and uninstall
+        shell: pwsh
+        run: ./scripts/smoke_windows_installer_ci.ps1
+      - name: Verify evidence and assemble versioned candidate
+        id: candidate
+        shell: pwsh
+        run: .venv/Scripts/python.exe scripts/windows_release.py
+      - name: Retain verified candidate and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-candidate-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ steps.candidate.outputs.directory }}/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
   gate:
     name: CI gate
     if: always()
-    needs: [changes, docs, quality, tests, package, cli-minimum, gui]
+    needs: [changes, docs, quality, tests, package, cli-minimum, gui, windows-release]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -239,7 +303,7 @@ jobs:
     name: Publish validated artifacts to PyPI
     needs: [gate, package]
     if: >-
-      always() && startsWith(github.ref, 'refs/tags/v') &&
+      always() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
       needs.gate.result == 'success' && needs.package.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
