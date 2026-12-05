@@ -1,4 +1,4 @@
-"""Collect only the native Qt plugins used by the offline Widgets application."""
+"""Source of the generated PySide6.QtGui packaging hook (not runtime code)."""
 
 from pathlib import PurePath
 

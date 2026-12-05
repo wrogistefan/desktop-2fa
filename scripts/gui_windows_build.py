@@ -203,6 +203,11 @@ def prepare(root: Path, work: Path) -> None:
         )
     )
     work.mkdir(parents=True, exist_ok=True)
+    hooks = work / "hooks"
+    hooks.mkdir(exist_ok=True)
+    (hooks / "hook-PySide6.QtGui.py").write_bytes(
+        (root / "scripts/gui_windows_qt_hook.py").read_bytes()
+    )
     metadata = dict(
         product="Desktop-2FA",
         version=version,

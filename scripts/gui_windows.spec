@@ -23,7 +23,7 @@ analysis = Analysis(
     [str(root / "scripts/gui_shell.py")],
     pathex=[str(root / "src")],
     datas=datas,
-    hookspath=[str(root / "scripts/gui_windows_hooks")],
+    hookspath=[str(work / "hooks")],
     excludes=["desktop_2fa.transfer", "desktop_2fa.ui_textual", "desktop_2fa.cli",
               "textual", "zeroconf", "ifaddr", "mypy", "pydantic.mypy", "pydantic.v1.mypy",
               "pytest", "black", "ruff", "PyInstaller", "PySide6.QtNetwork",
