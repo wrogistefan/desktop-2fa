@@ -244,7 +244,9 @@ jobs:
         run: |
           python -m venv .venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          .venv/Scripts/python.exe -m pip install --only-binary=:all: -r scripts/gui-windows-requirements.txt
+          .venv/Scripts/python.exe -m pip install --only-binary=:all: setuptools==84.2.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --no-build-isolation --only-binary=:all: --no-binary=pyperclip,zxcvbn-python -r scripts/gui-windows-requirements.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .venv/Scripts/python.exe -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -270,15 +272,14 @@ jobs:
         shell: pwsh
         run: ./scripts/smoke_windows_installer_ci.ps1
       - name: Verify evidence and assemble versioned candidate
+        id: candidate
         shell: pwsh
         run: .venv/Scripts/python.exe scripts/windows_release.py
       - name: Retain verified candidate and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: windows-candidate-${{ github.sha }}
-          path: |
-            dist/windows/*-candidate.zip
-            dist/windows/*-candidate.zip.sha256
+          name: windows-candidate-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ steps.candidate.outputs.directory }}/*
           if-no-files-found: error
           retention-days: 14
           compression-level: 0

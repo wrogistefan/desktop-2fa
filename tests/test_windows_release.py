@@ -2,7 +2,10 @@
 
 import hashlib
 import json
+import subprocess
+import sys
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -104,6 +107,14 @@ def test_candidate_carries_only_verified_inputs_and_matching_checksums(tmp_path)
         assert set(archive.namelist()) == set(provenance["files_sha256"]) | {
             "provenance.json"
         }
+        assert set(archive.namelist()) == {
+            "Desktop2FA-0.11.0-win11-x64-setup.exe",
+            "Desktop2FA-0.11.0-win11-x64-setup.exe.json",
+            "Desktop2FA-manifest.json",
+            "smoke-report.json",
+            "installed-smoke.json",
+            "provenance.json",
+        } | {"Desktop2FA/" + name for name in manifest["files_sha256"]}
         assert not any("UNRELATED" in name for name in archive.namelist())
         for name, digest in provenance["files_sha256"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == digest
@@ -149,6 +160,8 @@ def test_interrupted_candidate_write_preserves_previous_archive(tmp_path, monkey
     manifest, run = prepare(tmp_path)
     archive = candidate(tmp_path, manifest, run)
     before = archive.read_bytes()
+    before_checksum = archive.with_suffix(".zip.sha256").read_bytes()
+    run["run_attempt"] = "2"
 
     def fail(*args, **kwargs):
         raise OSError("SYNTHETIC ZIP I/O failure")
@@ -157,4 +170,61 @@ def test_interrupted_candidate_write_preserves_previous_archive(tmp_path, monkey
     with pytest.raises(OSError, match="SYNTHETIC"):
         candidate(tmp_path, manifest, run)
     assert archive.read_bytes() == before
-    assert not list(archive.parent.glob("*.zip.tmp"))
+    assert archive.with_suffix(".zip.sha256").read_bytes() == before_checksum
+    assert not (archive.parent.parent / "123-2").exists()
+    assert not list(archive.parent.parent.glob(".candidate-*"))
+
+
+def test_checksum_write_failure_preserves_previous_pair(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    manifest, run = prepare(tmp_path)
+    archive = candidate(tmp_path, manifest, run)
+    before = archive.read_bytes(), archive.with_suffix(".zip.sha256").read_bytes()
+    run["run_attempt"] = "2"
+    original = Path.write_text
+
+    def fail_checksum(path, *args, **kwargs):
+        if path.name.endswith(".zip.sha256"):
+            raise OSError("SYNTHETIC checksum I/O failure")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fail_checksum)
+    with pytest.raises(OSError, match="SYNTHETIC"):
+        candidate(tmp_path, manifest, run)
+    assert (
+        archive.read_bytes(),
+        archive.with_suffix(".zip.sha256").read_bytes(),
+    ) == before
+    assert not (archive.parent.parent / "123-2").exists()
+    assert not list(archive.parent.parent.glob(".candidate-*"))
+
+
+def test_rerun_retains_distinct_pairs_and_never_overwrites_an_attempt(tmp_path):
+    manifest, run = prepare(tmp_path)
+    first = candidate(tmp_path, manifest, run)
+    before = first.read_bytes(), first.with_suffix(".zip.sha256").read_bytes()
+    run["run_attempt"] = "2"
+    second = candidate(tmp_path, manifest, run)
+    assert first.parent != second.parent
+    assert (first.read_bytes(), first.with_suffix(".zip.sha256").read_bytes()) == before
+    assert second.exists() and second.with_suffix(".zip.sha256").exists()
+    with pytest.raises(FileExistsError, match="already committed"):
+        candidate(tmp_path, manifest, run)
+
+
+def test_cli_reports_corrupt_evidence_without_a_traceback(tmp_path, monkeypatch):
+    event = tmp_path / "synthetic-event.json"
+    event.write_text("SYNTHETIC invalid JSON")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
+    script = Path(__file__).resolve().parents[1] / "scripts/windows_release.py"
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode != 0
+    assert "Windows candidate validation failed:" in result.stderr
+    assert "Traceback" not in result.stderr

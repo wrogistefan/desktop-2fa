@@ -383,8 +383,12 @@ and a valid Pyrsys B.V. Authenticode signature before running the official
 installer. The build account is disposable; the CI bootstrap and installed-smoke
 scripts refuse ordinary local execution. Build downloads need network access;
 this does not add networking to the application.
+Native dependencies require wheels. Only the pinned pure-Python pyperclip and
+zxcvbn-python inputs may build from source, using the pinned setuptools already
+installed in the build environment without a separate unpinned build isolation.
 
-Each successful run retains `windows-candidate-<checkout SHA>` for 14 days. Inside
+Each successful run retains `windows-candidate-<checkout SHA>-attempt-<number>`
+for 14 days. Inside
 the GitHub artifact, `Desktop2FA-<version>-win11-x64-candidate.zip` contains:
 
 - The complete `Desktop2FA/` executable directory, with its verified inventory.
@@ -416,7 +420,9 @@ Validation layers:
    this smoke is closed or terminated.
 5. Candidate assembly rejects mismatched source, payload or installer evidence
    and unsuccessful/missing smoke reports. Only declared verified files are
-   included; a failed write preserves an earlier complete ZIP. Upload runs only
+   included. ZIP/checksum pairs are staged together and published as an immutable
+   directory per run/attempt; a failed ZIP or checksum write preserves earlier
+   pairs. Upload selects only the current committed pair and runs only
    after every preceding step succeeds.
 
 The runner is Windows Server with Python/build tools installed. These checks do
@@ -429,3 +435,12 @@ maintainer upgrade test; it is not a replacement for it.
 Local #126 preparation: 40 gate/candidate tests, targeted Ruff/Black, workflow
 lint and PowerShell syntax checks passed. Actual hosted-runner evidence is
 pending; this preparation does not close #126 or authorize merge/publication.
+
+Review follow-up for #126: the download now has a 30-second connection timeout
+and a 120-second stalled-read timeout in PowerShell >=7.4 (Kilo); the job's
+30-minute total bound remains in effect.
+Candidate CLI input/I/O failures report a concise error; direct helper calls keep
+their standard Python exception types for callers and regression tests (Kilo).
+The immutable per-attempt pair, unique artifact name and exact required-member
+assertion address Sourcery's three candidate-publication/test findings. Maintainer
+approval of the Kilo dispositions remains required before merge.

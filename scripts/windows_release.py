@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -103,14 +104,20 @@ def candidate(root: Path, manifest: dict, run: dict) -> Path:
         if sha256(source) != expected_hash:
             raise ValueError("Candidate payload changed after verification")
         files["Desktop2FA/" + relative] = source
-    output = folder / f"Desktop2FA-{version}-win11-x64-candidate.zip"
-    temporary = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            dir=folder, suffix=".zip.tmp", delete=False
-        ) as stream:
-            temporary = Path(stream.name)
-        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
+    if any(not re.fullmatch(r"[0-9]+", run[key]) for key in ("run_id", "run_attempt")):
+        raise ValueError("Invalid candidate run identity")
+    candidates = folder / "candidates"
+    candidates.mkdir(exist_ok=True)
+    output_directory = candidates / f"{run['run_id']}-{run['run_attempt']}"
+    if output_directory.exists():
+        raise FileExistsError("Candidate attempt is already committed")
+    archive_name = f"Desktop2FA-{version}-win11-x64-candidate.zip"
+    # Publish an immutable directory, so ZIP and checksum become visible together.
+    # A new attempt gets a separate directory; previous complete pairs survive.
+    with tempfile.TemporaryDirectory(dir=candidates, prefix=".candidate-") as temporary:
+        staging = Path(temporary)
+        output = staging / archive_name
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
             for name, path in sorted(files.items()):
                 archive.write(path, name)
             archive.writestr(
@@ -128,14 +135,11 @@ def candidate(root: Path, manifest: dict, run: dict) -> Path:
                     indent=2,
                 ),
             )
-        temporary.replace(output)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-    output.with_suffix(".zip.sha256").write_text(
-        f"{sha256(output)}  {output.name}\n", encoding="utf-8"
-    )
-    return output
+        output.with_suffix(".zip.sha256").write_text(
+            f"{sha256(output)}  {output.name}\n", encoding="utf-8"
+        )
+        staging.rename(output_directory)
+    return output_directory / archive_name
 
 
 def main() -> None:
@@ -157,8 +161,14 @@ def main() -> None:
         "runner_os": os.environ["RUNNER_OS"],
         "runner_image": os.environ.get("ImageVersion"),
     }
-    print(candidate(root, verify(root), run))
+    output = candidate(root, verify(root), run)
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
+        stream.write(f"directory={output.parent.as_posix()}\n")
+    print(output)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError) as error:
+        raise SystemExit(f"Windows candidate validation failed: {error}") from None
