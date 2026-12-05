@@ -89,5 +89,18 @@
 <message><source>Delete account, entry %1</source><translation>Delete account, entry %1</translation></message>
 <message><source>The TOTP key and code settings remain unchanged.</source><translation>The TOTP key and code settings remain unchanged.</translation></message>
 <message><source>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</source><translation>This permanently removes the local account. It does not disable two-factor authentication at the service. Keep your recovery codes.</translation></message>
+<message><source>Import QR</source><translation>Import QR</translation></message>
+<message><source>Choose image</source><translation>Choose image</translation></message>
+<message><source>Paste image</source><translation>Paste image</translation></message>
+<message><source>QR images (*.png *.jpg *.jpeg)</source><translation>QR images (*.png *.jpg *.jpeg)</translation></message>
+<message><source>Algorithm: %1 · Digits: %2 · Period: %3 s</source><translation>Algorithm: %1 · Digits: %2 · Period: %3 s</translation></message>
+<message><source>Choose a valid PNG or JPEG image.</source><translation>Choose a valid PNG or JPEG image.</translation></message>
+<message><source>Image too large. Use an image up to 16 MB, 16 million pixels and 8192 pixels per side.</source><translation>Image too large. Use an image up to 16 MB, 16 million pixels and 8192 pixels per side.</translation></message>
+<message><source>This QR code does not contain supported TOTP account data.</source><translation>This QR code does not contain supported TOTP account data.</translation></message>
+<message><source>No readable QR code found. Try a clearer image.</source><translation>No readable QR code found. Try a clearer image.</translation></message>
+<message><source>Several QR codes found. Crop the image to one account.</source><translation>Several QR codes found. Crop the image to one account.</translation></message>
+<message><source>Could not read the image. Choose another image and try again.</source><translation>Could not read the image. Choose another image and try again.</translation></message>
+<message><source>Choose a QR image first.</source><translation>Choose a QR image first.</translation></message>
+<message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>The clipboard does not contain an image. Copy a screenshot first.</translation></message>
 </context>
 </TS>

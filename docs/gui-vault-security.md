@@ -89,3 +89,7 @@ and encrypted-revision checks; see [their safety review](design/gui-edit-account
 Secret text and TOTP settings are retained exactly during label edits.
 Export/backup remains a separate task. No networking, pairing
 or transfer features are included.
+
+Offline QR import reuses the authenticated add-account writer. Image processing,
+resource limits, clipboard ownership and stale-worker handling are documented in
+the [QR input safety review](design/gui-qr-import.md#input-and-secret-handling-review).

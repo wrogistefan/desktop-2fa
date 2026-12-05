@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Add offline GUI TOTP import from PNG/JPEG and explicitly pasted clipboard images,
+  with a non-secret preview, preserved code settings and authenticated confirmation.
+  Reject oversized images, unsupported provisioning and multiple QR codes.
+
 - Standardize new default vaults and generated backups on `.d2fa` across CLI,
   Textual and GUI. Preserve legacy filenames and explicit paths without migration;
   require an explicit choice when both default vault names exist. GUI creation
