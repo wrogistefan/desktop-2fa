@@ -106,7 +106,7 @@ def stage_payload(root: Path) -> dict:
     return manifest
 
 
-def bundle_lifecycle_tests(root: Path) -> Path:
+def bundle_lifecycle_tests(root: Path, upgrade_root: Path | None = None) -> Path:
     """Deliver hash-checked fixtures and a Python-free runner, never run them here."""
     folder = root / "dist/windows"
     manifest_path = folder / "Desktop2FA-manifest.json"
@@ -122,25 +122,45 @@ def bundle_lifecycle_tests(root: Path) -> Path:
     entries = []
     contents = {}
     for revision in (1, 2):
-        name = f"Desktop2FA-LIFECYCLE-TEST-{version}.{revision}.exe"
-        data = (folder / name).read_bytes()
+        package_folder = folder
+        package_manifest_path = manifest_path
+        package_manifest = manifest
+        if revision == 2 and upgrade_root is not None:
+            package_folder = upgrade_root / "dist/windows"
+            package_manifest_path = package_folder / "Desktop2FA-manifest.json"
+            package_manifest = json.loads(
+                package_manifest_path.read_text(encoding="utf-8")
+            )
+            if package_manifest["build"]["version"] != "0.11.1":
+                raise ValueError("Expected the isolated 0.11.1 TEST ONLY payload")
+        package_version = package_manifest["build"]["version"]
+        name = f"Desktop2FA-LIFECYCLE-TEST-{package_version}.{revision}.exe"
+        data = (package_folder / name).read_bytes()
         evidence = json.loads(
-            (folder / (name + ".json")).read_text(encoding="utf-8-sig")
+            (package_folder / (name + ".json")).read_text(encoding="utf-8-sig")
         )
         digest = hashlib.sha256(data).hexdigest()
         if (
             evidence["lifecycle_test_only"] is not True
-            or evidence["installer_version"] != f"{version}.{revision}"
-            or evidence["product_version"] != version
+            or evidence["installer_version"] != f"{package_version}.{revision}"
+            or evidence["product_version"] != package_version
             or evidence["installer_sha256"].lower() != digest
             or evidence["payload_manifest_sha256"].lower()
-            != hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+            != hashlib.sha256(package_manifest_path.read_bytes()).hexdigest()
             or evidence["installer_script_sha256"].lower() != script_hash
         ):
             raise ValueError("Lifecycle test evidence does not match current inputs")
-        entries.append({"name": name, "sha256": digest})
+        entries.append(
+            {
+                "name": name,
+                "sha256": digest,
+                "installer_version": evidence["installer_version"],
+                "product_version": package_version,
+                "files_sha256": package_manifest["files_sha256"],
+            }
+        )
         contents[name] = data
-        contents[name + ".json"] = (folder / (name + ".json")).read_bytes()
+        contents[name + ".json"] = (package_folder / (name + ".json")).read_bytes()
     contents["lifecycle-bundle.json"] = json.dumps(
         {
             "test_only": True,
@@ -162,6 +182,9 @@ def bundle_lifecycle_tests(root: Path) -> Path:
         "pause\r\n"
         "exit /b %testExitCode%\r\n"
     ).encode("ascii")
+    contents["Start-Upgrade-Check.cmd"] = contents["Start-Tests.cmd"].replace(
+        b" -PackageDirectory", b" -Interactive -PackageDirectory"
+    )
     archive = folder / "Desktop2FA-installer-lifecycle-tests.zip"
     temporary = None
     try:
@@ -181,11 +204,17 @@ def bundle_lifecycle_tests(root: Path) -> Path:
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
-    if sys.argv[1:] == ["bundle-tests"]:
-        print(bundle_lifecycle_tests(root))
+    if len(sys.argv) in (2, 3) and sys.argv[1] == "bundle-tests":
+        print(
+            bundle_lifecycle_tests(
+                root, Path(sys.argv[2]) if len(sys.argv) == 3 else None
+            )
+        )
         raise SystemExit(0)
     if sys.argv[1:]:
-        raise SystemExit("Usage: windows_installer.py [bundle-tests]")
+        raise SystemExit(
+            "Usage: windows_installer.py [bundle-tests [upgrade-checkout]]"
+        )
     prepare_wizard_artwork(root)
     result = stage_payload(root)
     print(f"Staged {len(result['files_sha256'])} verified payload files")

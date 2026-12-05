@@ -1,6 +1,6 @@
 # Run only on a disposable Windows 11 account with synthetic application data.
 # No Python, internet, administrator rights or real vaults are required.
-param([string]$PackageDirectory = $PSScriptRoot)
+param([string]$PackageDirectory = $PSScriptRoot, [switch]$Interactive)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -28,7 +28,15 @@ $testRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Programs\Deskto
 $testRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{87DD5004-8E0A-4C6E-B725-647D1C1B1101}_is1'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Desktop-2FA TEST ONLY.lnk'
 $desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desktop-2FA TEST ONLY.lnk'
-Assert-Test (-not (Test-Path -LiteralPath $testRoot)) 'Test installation directory already exists. Use a fresh test account.'
+if (Test-Path -LiteralPath $testRoot) {
+    $remaining = @(Get-ChildItem -LiteralPath $testRoot -Force)
+    Assert-Test ($remaining.Count -eq 1 -and $remaining[0].Name -eq 'SYNTHETIC-user-file.txt' -and -not $remaining[0].PSIsContainer) 'Unexpected files in test directory. Use a fresh test account.'
+    $knownBytes = [Text.Encoding]::UTF8.GetBytes('SYNTHETIC preservation marker; not a vault.')
+    $knownHasher = [Security.Cryptography.SHA256]::Create()
+    try { $knownHash = ([BitConverter]::ToString($knownHasher.ComputeHash($knownBytes))).Replace('-', '') }
+    finally { $knownHasher.Dispose() }
+    Assert-Test ((Get-FileHash -LiteralPath $remaining[0].FullName -Algorithm SHA256).Hash -eq $knownHash) 'Unexpected content in leftover synthetic marker.'
+}
 Assert-Test (-not (Test-Path -LiteralPath $testRegistry)) 'Test installer registration already exists.'
 Assert-Test (-not (Test-Path -LiteralPath $shortcut)) 'Test shortcut already exists.'
 Assert-Test (-not (Test-Path -LiteralPath $desktopShortcut)) 'Test desktop shortcut already exists.'
@@ -39,22 +47,27 @@ Assert-Test ($bundle.test_only -eq $true) 'Expected a TEST ONLY bundle.'
 Assert-Test ($bundle.product_version -eq '0.11.0') 'Unexpected payload version for this test procedure.'
 Assert-Test (@($bundle.packages).Count -eq 2) 'Expected exactly two test installers.'
 foreach ($entry in $bundle.packages) {
-    Assert-Test ($entry.name -match '^Desktop2FA-LIFECYCLE-TEST-0\.11\.0\.[12]\.exe$') 'Unexpected test package name.'
+    Assert-Test ($entry.name -match '^Desktop2FA-LIFECYCLE-TEST-0\.11\.[01]\.[12]\.exe$') 'Unexpected test package name.'
     $hash = (Get-FileHash -LiteralPath (Join-Path $PackageDirectory $entry.name) -Algorithm SHA256).Hash
     Assert-Test ($hash -eq $entry.sha256) 'Test package hash mismatch.'
 }
-$first = Join-Path $PackageDirectory 'Desktop2FA-LIFECYCLE-TEST-0.11.0.1.exe'
-$second = Join-Path $PackageDirectory 'Desktop2FA-LIFECYCLE-TEST-0.11.0.2.exe'
-$oldDirectory = Join-Path $testRoot 'versions\0.11.0.1'
-$newDirectory = Join-Path $testRoot 'versions\0.11.0.2'
-$expectedExe = $bundle.exe_sha256
+$oldPackage = $bundle.packages[0]
+$newPackage = $bundle.packages[1]
+Assert-Test ($oldPackage.installer_version -eq '0.11.0.1') 'Unexpected old installer version.'
+Assert-Test ($newPackage.installer_version -in @('0.11.0.2', '0.11.1.2')) 'Unexpected new installer version.'
+$first = Join-Path $PackageDirectory $oldPackage.name
+$second = Join-Path $PackageDirectory $newPackage.name
+$oldDirectory = Join-Path $testRoot ('versions\' + $oldPackage.installer_version)
+$newDirectory = Join-Path $testRoot ('versions\' + $newPackage.installer_version)
 
 function Assert-Installed([string]$Version, [string]$Directory) {
     $installed = Get-ItemProperty -LiteralPath $testRegistry
     Assert-Test ($installed.DisplayVersion -eq $Version) 'Installed version registration mismatch.'
     $exe = Join-Path $Directory 'Desktop2FA.exe'
-    Assert-Test ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -eq $expectedExe) 'Installed EXE hash mismatch.'
-    foreach ($entry in $bundle.files_sha256.PSObject.Properties) {
+    $package = @($bundle.packages | Where-Object { $_.installer_version -eq $Version })
+    Assert-Test ($package.Count -eq 1) 'Ambiguous package inventory.'
+    Assert-Test ((Get-Item -LiteralPath $exe).VersionInfo.FileVersion -eq $package[0].product_version) 'Application PE version mismatch.'
+    foreach ($entry in $package[0].files_sha256.PSObject.Properties) {
         $relative = $entry.Name.Replace('/', '\')
         $file = [IO.Path]::GetFullPath((Join-Path $Directory $relative))
         Assert-Test ($file.StartsWith($Directory + '\', [StringComparison]::OrdinalIgnoreCase)) 'Inventory path escaped test version directory.'
@@ -80,6 +93,10 @@ Write-Output 'PASS: installer refuses an active native application marker'
 Invoke-TestInstaller $first $true 'desktopicon'
 Assert-Installed '0.11.0.1' $oldDirectory
 Write-Output 'PASS: fresh TEST ONLY installation and Start shortcut'
+if ($Interactive) {
+    Write-Output 'Open Desktop-2FA TEST ONLY from Start. Check About version 0.11.0, create/open ONLY a synthetic vault, choose another language, then close the app.'
+    $null = Read-Host 'Press Enter after completing the old-version GUI checks'
+}
 
 # Unknown files must survive uninstall, even inside the installation directory.
 $marker = Join-Path $testRoot 'SYNTHETIC-user-file.txt'
@@ -99,18 +116,29 @@ Assert-Test ([IO.Path]::GetFullPath($newDirectory).StartsWith($testRoot + '\', [
 Remove-Item -LiteralPath $newDirectory
 
 Invoke-TestInstaller $second $true
-Assert-Installed '0.11.0.2' $newDirectory
+Assert-Installed $newPackage.installer_version $newDirectory
 Assert-Test (Test-Path -LiteralPath (Join-Path $oldDirectory 'lifecycle-old-only.txt')) 'Missing old-version fixture.'
 Assert-Test (-not (Test-Path -LiteralPath (Join-Path $newDirectory 'lifecycle-old-only.txt'))) 'New version contains the old-only fixture.'
 Write-Output 'PASS: installer revision upgrade and separated version directories'
+if ($Interactive) {
+    Write-Output ('Open Desktop-2FA TEST ONLY from Start. Check About version ' + $newPackage.product_version + ', retained language and unlock the SAME synthetic vault. Close the app.')
+    $null = Read-Host 'Press Enter after completing the new-version GUI checks'
+}
 
 Invoke-TestInstaller $first $false
-Assert-Installed '0.11.0.2' $newDirectory
+Assert-Installed $newPackage.installer_version $newDirectory
 Write-Output 'PASS: downgrade rejected and newer installation preserved'
 
 Invoke-TestInstaller $second $true
-Assert-Installed '0.11.0.2' $newDirectory
+Assert-Installed $newPackage.installer_version $newDirectory
 Write-Output 'PASS: same-revision repair'
+
+$appMarker = New-Object Threading.Mutex($false, ('Global\Desktop2FA.' + $identity + '.Application'))
+try {
+    Invoke-TestInstaller (Join-Path $testRoot 'unins000.exe') $false
+    Assert-Installed $newPackage.installer_version $newDirectory
+} finally { $appMarker.Dispose() }
+Write-Output 'PASS: uninstall refuses an active native application marker'
 
 Invoke-TestInstaller (Join-Path $testRoot 'unins000.exe') $true
 Assert-Test (-not (Test-Path -LiteralPath $testRegistry)) 'Uninstall registration was retained.'
@@ -120,4 +148,4 @@ Assert-Test (-not (Test-Path -LiteralPath (Join-Path $oldDirectory 'Desktop2FA.e
 Assert-Test (-not (Test-Path -LiteralPath (Join-Path $newDirectory 'Desktop2FA.exe'))) 'New executable was retained.'
 Assert-Test ((Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash -eq $markerHash) 'Uninstall changed the unknown synthetic file.'
 Write-Output 'PASS: uninstall removes both installed versions and preserves unknown synthetic file byte-for-byte'
-Write-Output 'DONE: installer lifecycle checks passed; no real vault or GUI preferences were read.'
+Write-Output 'DONE: installer lifecycle checks passed; the runner did not read vaults or GUI preferences.'

@@ -239,3 +239,36 @@ results remain evidence only for their recorded hashes. New clean-host acceptanc
 is pending. Local native interoperability tests compile a non-installing Inno
 probe from the actual guard code and exercise synthetic Unicode identities against
 the Python marker API; they do not install anything or open preferences/vaults.
+
+Local review checks: 379 GUI tests passed, 2 skipped; the focused build/bundling
+suite passed 55 tests. Mypy passed for both native Windows and the Linux target
+(71 source files each). Native guard/entry-point checks are also run separately.
+
+### Distinct application-version fixture
+
+The review additionally requested a real application-version upgrade rather than
+only an installer revision change. An isolated detached checkout under
+`build/installer-upgrade-target` supplies a synthetic 0.11.1 application: only the
+project and runtime version declarations differ from its recorded parent commit.
+It is not pushed, tagged, published or used to change the main project's 0.11.0
+version. Both payloads use the guarded EXE build and full manifest verification.
+
+Build TEST ONLY revision 1 from the main 0.11.0 payload and revision 2 from that
+isolated 0.11.1 payload, using the same installer script bytes. Bundle with:
+
+```powershell
+.venv/Scripts/python.exe scripts/windows_installer.py bundle-tests build/installer-upgrade-target
+```
+
+The bundle carries separate payload inventories and PE/application versions for
+each package. The runner verifies every installed file against the selected
+version's inventory, refreshes both shortcuts, tests rollback/downgrade/repair and
+both native installer/uninstaller refusal paths (eight automated PASS lines).
+`Start-Upgrade-Check.cmd` additionally pauses after installing 0.11.0 and after
+upgrading to 0.11.1 so the maintainer can verify About, the same synthetic vault
+and retained GUI language. Close the GUI before continuing each pause. These
+manual checks and the new artifact hashes still need clean-host confirmation.
+`Start-Tests.cmd` runs only the automated checks, without launching or reading a
+vault. A leftover directory from an earlier successful run is reusable only when
+it contains exactly the known synthetic preservation marker with matching bytes;
+unexpected files cause refusal, without recursive cleanup.

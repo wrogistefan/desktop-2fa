@@ -172,6 +172,36 @@ def test_bundle_rejects_changed_inputs_without_replacing_previous_bundle(
     assert archive.read_bytes() == before
 
 
+def test_bundle_carries_distinct_application_versions_and_inventories(tmp_path):
+    prepare_bundle(tmp_path)
+    upgrade = tmp_path / "isolated-upgrade"
+    folder = prepare_bundle(upgrade)
+    manifest_path = folder / "Desktop2FA-manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["build"]["version"] = "0.11.1"
+    changed_hash = hashlib.sha256(b"SYNTHETIC changed application").hexdigest()
+    manifest["files_sha256"]["Desktop2FA.exe"] = changed_hash
+    manifest_path.write_text(json.dumps(manifest))
+    old_name = "Desktop2FA-LIFECYCLE-TEST-0.11.0.2.exe"
+    new_name = "Desktop2FA-LIFECYCLE-TEST-0.11.1.2.exe"
+    (folder / old_name).rename(folder / new_name)
+    evidence = json.loads((folder / (old_name + ".json")).read_text())
+    evidence.update(
+        installer_version="0.11.1.2",
+        product_version="0.11.1",
+        payload_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+    )
+    (folder / (new_name + ".json")).write_text(json.dumps(evidence))
+    with zipfile.ZipFile(installer.bundle_lifecycle_tests(tmp_path, upgrade)) as bundle:
+        metadata = json.loads(bundle.read("lifecycle-bundle.json"))
+        first, second = metadata["packages"]
+        assert first["product_version"] == "0.11.0"
+        assert second["product_version"] == "0.11.1"
+        assert second["files_sha256"]["Desktop2FA.exe"] == changed_hash
+        assert first["files_sha256"] != second["files_sha256"]
+        assert b" -Interactive " in bundle.read("Start-Upgrade-Check.cmd")
+
+
 def test_interrupted_bundle_write_preserves_previous_archive(tmp_path, monkeypatch):
     prepare_bundle(tmp_path)
     archive = installer.bundle_lifecycle_tests(tmp_path)

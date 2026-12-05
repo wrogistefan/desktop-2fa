@@ -28,6 +28,8 @@ def mutex_names(local_app_data: str) -> tuple[str, str]:
 
 class WindowsMutexAPI:
     def __init__(self) -> None:
+        if sys.platform != "win32":
+            raise OSError("Windows installation guard is unavailable")
         self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         self.kernel.CreateMutexW.argtypes = [
             ctypes.c_void_p,
@@ -45,6 +47,8 @@ class WindowsMutexAPI:
         self.kernel.CloseHandle.restype = ctypes.c_int
 
     def create(self, name: str) -> tuple[int, bool]:
+        if sys.platform != "win32":
+            raise OSError("Windows installation guard is unavailable")
         ctypes.set_last_error(0)
         handle = self.kernel.CreateMutexW(None, 0, name)
         error = ctypes.get_last_error()
@@ -53,6 +57,8 @@ class WindowsMutexAPI:
         return int(handle), error == 183  # ERROR_ALREADY_EXISTS
 
     def exists(self, name: str) -> bool:
+        if sys.platform != "win32":
+            raise OSError("Windows installation guard is unavailable")
         ctypes.set_last_error(0)
         handle = self.kernel.OpenMutexW(0x00100000, 0, name)  # SYNCHRONIZE
         error = ctypes.get_last_error()
@@ -64,6 +70,8 @@ class WindowsMutexAPI:
         return False
 
     def close(self, handle: int) -> None:
+        if sys.platform != "win32":
+            raise OSError("Windows installation guard is unavailable")
         if not self.kernel.CloseHandle(handle):
             raise OSError("Could not close installation guard")
 
@@ -109,6 +117,8 @@ def application_guard() -> Iterator[None]:
 
 def show_guard_error() -> None:
     """Fixed startup error before Qt/preferences can be loaded during removal."""
+    if sys.platform != "win32":
+        return
     messages = {
         0x15: "Nie można teraz uruchomić Desktop-2FA. Poczekaj na zakończenie instalacji lub usuwania i spróbuj ponownie.",
         0x07: "Desktop-2FA kann derzeit nicht gestartet werden. Warten Sie, bis die Installation oder Deinstallation abgeschlossen ist, und versuchen Sie es erneut.",
