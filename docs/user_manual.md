@@ -1289,7 +1289,8 @@ For issues and questions:
 
 ---
 
-*This manual covers desktop-2fa 0.11.0.*
+*This manual covers the unpublished desktop-2fa 1.0.0 candidate and the retained
+CLI/Textual contracts introduced in 0.11.0. Public release approval remains pending.*
 
 ## Documentation and verification
 

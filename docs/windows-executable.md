@@ -49,8 +49,9 @@ before rebuilding and the new manifest is published by atomic replacement only
 after all checks succeed.
 
 The entire `Desktop2FA` folder, including `_internal`, is required. End users do
-not install Python. The actual version stays 0.11.0 during development; this task
-does not publish v1.0, create a release tag, sign the EXE or install the product.
+not install Python. Version 0.11.0 identifies the historical #124 builds. The
+unpublished #128 candidate uses 1.0.0; see the [current release checklist](release-v1.0.md).
+Building does not publish v1.0, create a release tag, sign the EXE or install the product.
 
 ## Artifact checks
 
