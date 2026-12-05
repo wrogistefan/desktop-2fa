@@ -335,11 +335,13 @@ run 47558948009; evidence-only follow-up `05f2adf` also passed its main CI.
   locking and early output invalidation remain intentional despite the newer
   review's suggestions to shorten/reorder them, which would undo earlier fixes.
 
-### Kilo review dispositions awaiting maintainer approval
+### Kilo review dispositions
 
 The following covers the open Kilo threads on PR #150 as reviewed on
 2026-12-05, including repeated comments. No thread is treated as approved merely
-because CI passed. The maintainer must approve these dispositions before merge.
+because CI passed. The maintainer explicitly approved these dispositions in the
+2026-12-05 chat and authorized merge after green CI. New findings require review
+and approval under AGENTS.md.
 
 | Thread suffix(es) (`discussion_r...`) | Disposition and evidence |
 | --- | --- |
