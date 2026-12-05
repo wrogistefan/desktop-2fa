@@ -19,7 +19,9 @@ def test_approved_icon_is_available_in_window_and_all_windows_sizes(shell):
     for size in expected:
         assert not icon.pixmap(size, size).isNull()
     source = files("desktop_2fa.app").joinpath("resources")
-    assert source.joinpath("desktop2fa.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert (
+        source.joinpath("desktop2fa.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    )
     data = source.joinpath("desktop2fa.ico").read_bytes()
     assert struct.unpack_from("<HHH", data) == (0, 1, len(expected))
     for index in range(len(expected)):
