@@ -16,6 +16,28 @@ application has no server-side password verifier or key recovery service.
 
 ## Algorithms and parameters
 
+### Dependency security maintenance
+
+The runtime requires `cryptography>=51.0.1`; Windows build inputs pin 51.0.1.
+This replaces 46.0.3, affected by GHSA-r6ph-v2qm-q3c2,
+GHSA-m959-cc7f-wv43, GHSA-p423-j2cm-9vmq, GHSA-537c-gmf6-5ccf,
+GHSA-g6cj-pr64-35w5, GHSA-jwv3-5hgf-82ww and GHSA-m2h6-j472-rp4c.
+See the [upstream changelog](https://cryptography.io/en/latest/changelog/).
+
+The application uses the `AESGCM` API with contiguous byte strings. It does not
+use the affected X.509 verifier, SECT curves or PKCS#7 decryption APIs. The
+OpenSSL advisory also covers CMS, TLS/QUIC and cipher modes distinct from this
+vault's AES-GCM. This code-path review reduces the identified exposure; it does
+not establish absence of other vulnerabilities. Updating bundled libraries is
+still required before distribution.
+
+The update changes neither the D2FA v1 format nor password encoding, Argon2id
+parameters, nonce/tag lengths or authenticated encryption. Existing supported
+vaults and backups require no migration. Historical compatibility fixtures must
+remain unchanged. Python >=3.11 and Windows 11 x64 remain supported targets;
+upstream no longer provides 32-bit Windows or Intel macOS wheels, so those
+platforms cannot assume a prebuilt dependency wheel.
+
 ### Key derivation
 
 The implementation calls Argon2id through `argon2-cffi` with:
