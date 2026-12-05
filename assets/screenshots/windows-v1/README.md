@@ -1,0 +1,73 @@
+# Windows desktop screenshots for the v1.0 guide
+
+These are captures of the actual Qt GUI widgets, using source execution on
+Windows with the native `windows` Qt platform and Segoe UI. They are not
+mockups, terminal/Textual images, or proof of installation on a clean computer.
+The build version is currently **0.11.0**, as shown truthfully in About; the
+guide targets v1.0, whose version bump and final artifact acceptance belong to
+#128. The development-preview label has been removed in all five languages.
+
+All accounts are explicitly synthetic (`demo@example.invalid`). The keys are
+public test data, unrelated to any real service. Password/secret fields are
+empty in captures. The account clock is fixed at Unix second 59, so displayed
+codes/countdowns are examples, not current credentials. No system clipboard,
+real vault, personal preferences or desktop screenshot was read.
+
+## First use
+
+![Locked Desktop-2FA with Create/Open actions](01-locked-en.png)
+
+![Create vault form with an illustrative synthetic filename and empty passwords](02-create-en.png)
+
+The create-form path is an illustrative relative filename; normal file selection
+uses the native dialog and the directory policy in the [user guide](../../../docs/windows-user-guide.md).
+File dialogs and installer wizard are not captured by this script.
+
+## Accounts and import
+
+![Two synthetic accounts, live-code examples and explicit Copy/Edit/Delete actions](03-accounts-en.png)
+
+![Manual account creation with empty key and password fields](04-add-en.png)
+
+![QR import image selection and explicit clipboard-image action](05-qr-en.png)
+
+The QR capture shows the source-selection state, not evidence that a specific
+QR image was decoded or an account saved. No source QR image is included.
+
+## Backups and recovery
+
+![Encrypted export and restore actions](06-backups-en.png)
+
+![Restore-to-new-file form before source and destination selection](07-restore-en.png)
+
+These show the real forms before submission, not a completed backup/restore test.
+
+## Settings and About
+
+![Language settings, idle-lock and vault-file guidance](08-settings-en.png)
+
+![About with the actual version, author and license, without a preview label](09-about-en.png)
+
+![Polish About screen without the demonstration label](10-about-pl.png)
+
+![Polish account list containing synthetic entries only](11-accounts-pl.png)
+
+## Reproduce and inspect
+
+From the repository root with the existing GUI-enabled virtual environment:
+
+```powershell
+.venv/Scripts/python.exe scripts/capture_windows_onboarding.py
+```
+
+The script uses a temporary synthetic encrypted vault and temporary INI
+preferences under `build/`, cleans them up and writes only these PNGs plus
+[capture-report.json](capture-report.json). Copy is stubbed; no secrets or codes
+are printed to diagnostics. Source and image SHA256 values identify the captured
+snapshot. The report records Qt binding version, platform, controlled clock and
+the distinction from installed-artifact acceptance. A fresh capture can vary
+with system fonts, focus and Qt version; it is not a pixel-comparison test.
+
+The sandbox's offscreen rendering initially produced missing-font boxes. Those
+images were replaced with native-font captures and are not the published images.
+Final clean-Windows installed testing remains #128.

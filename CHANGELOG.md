@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Prepare Windows v1.0 onboarding, account/QR and encrypted recovery guidance
+  with synthetic GUI screenshots. Remove the development-preview label from
+  About in all five languages; continue showing the actual package version.
+
 - Start desktop Create/Open vault dialogs in the CLI default directory
   (`~/.desktop-2fa`), while retaining explicit file selection and custom paths.
   An unavailable default directory does not prevent choosing another location.

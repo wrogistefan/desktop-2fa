@@ -1,0 +1,30 @@
+{
+  "version": "0.11.0",
+  "pyside6": "6.12.1",
+  "method": "Qt widget grab; source execution",
+  "qt_platform": "windows",
+  "synthetic_data_only": true,
+  "account_clock_unix_seconds": 59,
+  "system_clipboard_used": false,
+  "native_installed_acceptance": false,
+  "images_sha256": {
+    "01-locked-en.png": "244050a4ca06f791d660809ed3b023f9ace7970d34da0a4f6781e32095f69a74",
+    "02-create-en.png": "d6775d3513688a25a897dfbd6cafba3f5606b49b55270138c1e8d2466c305fa8",
+    "03-accounts-en.png": "46c489a2719f1266b6f18f8f8d3ebc76cd49a5d4347c92bcad74dd35a595a0fd",
+    "04-add-en.png": "15c2f4c19a21f55dfdade8db1bc3a880c84f5cae67fbd1d4c13e639440688dca",
+    "05-qr-en.png": "6aa36928b81feddd158d81123f6e009ac9426dd8a08c5fa7abca3cc44cb6196d",
+    "06-backups-en.png": "026a9c153717d4934869ae2402054fb0b22f2188503da5cb8f55b6371a41beee",
+    "07-restore-en.png": "eafc07ed76cf21152de8694b6446ed5dbfa4aab114278870108caa1916c3184c",
+    "08-settings-en.png": "af056acc23d539c2913a9e1b79f2fad5a6a49e1590e750ca9a0d19a8a339a076",
+    "09-about-en.png": "061dcc15d3ddeea8d4d1cbf0d584ae81d07d1238c99dd84fac3ba7109ed4c80d",
+    "10-about-pl.png": "336d9f53d3dddea26ccb3ff561e6fd50c38e9819ef6bf4fb2b235ca0336d8b8d",
+    "11-accounts-pl.png": "f811bcdba97130172b4eecb22b954be49eb8ec18fdc529eaae061dffc29ada60"
+  },
+  "sources_sha256": {
+    "src/desktop_2fa/app/window.py": "403bc319db2ab9119d79c119271c3d8dc3bc5c934dcd4e968d3886141a8f15c1",
+    "src/desktop_2fa/app/vault_window.py": "5a1a3a32e46426ca7887432360e6b64aa30e579d3bab00006c6136d5067bd1c1",
+    "src/desktop_2fa/app/translations/en.qm": "5a0f3db72d9a311c3d30841f2bcb2e693c1c780f7f24631b63a1888262e87ca7",
+    "src/desktop_2fa/app/translations/pl.qm": "901a4fa86c79023bf0ca4d4228ca6cb8b53b36728126f0b5d881472aaa5766c1",
+    "scripts/capture_windows_onboarding.py": "37bebe4ebc84ee2d59bdaea9dc1d8b8055044082bd652db3b0af90879c2fb5ea"
+  }
+}

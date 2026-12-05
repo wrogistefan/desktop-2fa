@@ -1,5 +1,11 @@
 # GUI Settings and About — issue #122
 
+Current onboarding is in the [v1.0 Windows guide](../windows-user-guide.md).
+For #127, About no longer displays the development-preview label in any of the
+five languages. It still shows the actual package version, author and license.
+The preview descriptions and captures below preserve historical #122 evidence;
+current captures are in [windows-v1](../../assets/screenshots/windows-v1/README.md).
+
 Status: scope and layout approved by the maintainer on 2026-12-05.
 Branch `feat/gui-settings-about`; one cohesive PR for #122. Final automated,
 standalone and maintainer acceptance evidence is tracked in the issue/PR.

@@ -17,7 +17,6 @@
 <message><source>Could not change language.</source><translation>Die Sprache konnte nicht geändert werden.</translation></message>
 <message><source>Vault locked</source><translation>Tresor gesperrt</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Entsperren Sie Ihren Tresor, um fortzufahren.</translation></message>
-<message><source>Development preview</source><translation>Entwicklungsvorschau</translation></message>
 <message><source>Create vault</source><translation>Tresor erstellen</translation></message>
 <message><source>Open existing vault</source><translation>Vorhandenen Tresor öffnen</translation></message>
 <message><source>Unlock vault</source><translation>Tresor entsperren</translation></message>

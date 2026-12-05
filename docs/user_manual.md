@@ -1,5 +1,11 @@
 # Desktop-2FA User Manual
 
+For the Windows desktop application, use the
+[v1.0 Windows user guide](windows-user-guide.md). It covers installation without
+Python and the current desktop workflows. The CLI/Textual instructions below
+retain their existing command contracts; historical preview links record the
+development process, not the current Windows onboarding path.
+
 Selected-account transfer to Wear OS is [planned](transfer/README.md), not an
 available feature in 0.11.0. Its interface will be part of Textual, with no new
 transfer CLI. Local device-to-device transfer needs a LAN, not Internet or cloud
@@ -21,15 +27,14 @@ Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for des
 
 ## Quick Start
 
-### Windows GUI development preview
+### Windows desktop application
 
-The v1.0 desktop preview supports creating a vault, opening an existing file,
-password unlock, manual/idle lock and five interface languages. It is not the
-published 0.11.0 interface or a finished v1.0 release. The development account
-screen adds search, live codes and explicit Copy; see its [scope and current
-limits](design/gui-accounts.md). Manual account creation is available in the new development preview;
-encrypted backup export and restore to new files are also available. See the [vault preview guide and
-screenshots](design/gui-vault.md); keep the entire preview folder together.
+The v1.0 desktop application supports creating/opening vaults, password unlock,
+manual/idle lock and five interface languages. Public v1.0 release approval is
+pending; it is separate from the published 0.11.0 CLI/Textual package.
+The desktop includes account search, live codes, explicit Copy, manual account
+creation, editing/deletion, QR import and encrypted backup/restore. Follow the
+[Windows guide](windows-user-guide.md) for installation and first use.
 Create/open uses an explicitly selected file and never replaces an existing
 destination during creation. Keep your password safe: it cannot be reset.
 
@@ -41,17 +46,17 @@ directory but never selects or opens a vault automatically. If that directory
 is unavailable, choose another location in the file dialog. For legacy files
 without `.d2fa`, select **All files**. No existing vault is moved or renamed.
 
-In the accounts preview, unlock an existing test vault to view codes. Search by
+Unlock a vault to view codes. Search by
 service or account name and activate **Copy** beside the intended account.
 Check the validity countdown before pasting. Locking removes the codes from the
-window; it does not clear Windows clipboard history. Never use the development
-preview as your only copy of important accounts.
+window; it does not clear Windows clipboard history. Keep a separate encrypted
+backup and the services' recovery codes.
 
 Lists show up to 50 accounts per page. Use **Previous** and **Next** above the
 rows for larger lists. Search always covers every account, including other pages;
 changing the search returns to the first result page.
 
-### Add an account manually (development preview)
+### Add an account manually
 
 Unlock your vault and choose **Add account** above the list. Enter the service,
 account name and the Base32 setup key provided by the service. In **Advanced
@@ -64,7 +69,7 @@ locking or closing cannot stop a file operation already in progress. If the file
 changed elsewhere or a message says it may have been saved, reopen the vault to
 check its state before trying again. An occupied account name is refused.
 
-### Edit or delete an account (development preview)
+### Edit or delete an account
 
 Choose **Edit** beside the intended account. Service and account name are separate
 fields; changing them preserves the exact TOTP key, algorithm, digits and period.
@@ -87,7 +92,7 @@ session: reopen it and inspect the file before retrying. Lock/close clears forms
 but cannot cancel a save already in progress. See [scope, safety review and preview
 screenshots](design/gui-edit-account.md).
 
-### Import an account from QR (development preview)
+### Import an account from QR
 
 Unlock your vault, choose **Import QR**, then **Choose image** for a PNG/JPEG file
 or **Paste image** after copying a screenshot (for example with **Win+Shift+S**).
@@ -105,7 +110,7 @@ can still contain your setup key; protect them as you would the original setup k
 The app does not automatically erase source images or clipboard history. See the
 [QR import scope and safety review](design/gui-qr-import.md).
 
-### Export or restore an encrypted backup (development preview)
+### Export or restore an encrypted backup
 
 Open **Backups** in the sidebar. To export, first unlock your vault, choose
 **Export backup**, select a **new file**, enter the vault password and confirm.
@@ -125,7 +130,7 @@ If the app says a file may have been saved, inspect that destination before retr
 do not assume it was rolled back. A forgotten backup password cannot be recovered.
 See the [backup/restore scope and safety review](design/gui-backup-restore.md).
 
-### Settings and About (development preview)
+### Settings and About
 
 Both screens are available before unlocking a vault. In **Settings**, choose
 **Automatic (Windows)** or English, Polski, Deutsch, Italiano or 日本語. The change
@@ -136,7 +141,7 @@ The screen also explains the existing five-minute idle lock and selecting a vaul
 file during creation/opening. The timeout remains fixed; settings do not move
 vaults or remember a vault path. Keep encrypted backups separately.
 
-**About** shows the actual package version, development-preview status, author and
+**About** shows the actual package version, author and
 Apache License 2.0. **License** opens the included LICENSE and NOTICE locally as
 read-only text; no internet connection is needed. The legal text stays in English.
 Close it with **Close** or Escape. See the [scope and native previews](design/gui-settings-about.md).

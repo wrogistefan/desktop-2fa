@@ -1,7 +1,8 @@
 # Desktop-2FA v1.0 — Windows release roadmap
 
 Status: scope and implementation order approved by the maintainer on 2026-12-03.
-Implementation and release validation are pending. Track delivery in
+Core GUI, Windows packaging, installer and artifact CI are delivered. Windows
+onboarding (#127) and final release-candidate validation (#128) remain. Track delivery in
 [GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
 
 ## Milestone
@@ -22,10 +23,10 @@ Existing modules are not removed or developed as part of this milestone.
 
 ## Baseline and compatibility
 
-Repository baseline: 0.11.0, commit `d625a70`. CLI/Textual already provide many
-account and vault workflows; `src/desktop_2fa/app/` contains placeholders rather
-than a complete desktop GUI. QR decoding, standalone Windows packaging and an
-installer are missing. Existing CI validates Python distributions.
+Planning baseline: 0.11.0, commit `d625a70`. At that checkpoint CLI/Textual
+provided account and vault workflows, while the desktop GUI, QR decoding,
+standalone Windows packaging and installer were missing. These components and
+Windows artifact CI have since been delivered; see the status table below.
 
 Reuse the existing vault, TOTP engine and validation. Argon2id, AES-256-GCM,
 cryptographic parameters, vault format and security architecture remain unchanged.
@@ -42,17 +43,18 @@ this is packaging scope, not authorization to redesign transfer.
 Each row is a tracked task with a proposed branch. New work uses one cohesive
 PR per issue, including tests and documentation. PRs close issues only after
 their acceptance criteria are met.
-All rows are pending unless their status explicitly says otherwise.
+Rows include historical implementation evidence. Current acceptance updates
+supersede earlier preview-only notes; final exact-artifact checks belong to #128.
 
 | Stage | Branch | Deliverable / acceptance evidence | Status |
 | --- | --- | --- | --- |
 | M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |
-| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | Corrected build accepted by maintainer on second host; Narrator unverified |
-| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Sidebar A, colors, Segoe UI and spacing approved; icons and missing states pending |
+| M0 | `spike/windows-gui` | GUI technology comparison and minimal EXE tested on Windows without Python | PR #129 merged; #113 closed after maintainer confirmed Narrator acceptance on 2026-12-05 |
+| M1 | `design/gui-foundation` | Product-site-inspired screen mockups approved by the maintainer | Layout/forms and final icon approved; #114 closed by maintainer decision on 2026-12-05; scaling evaluation confirmed |
 | M1 | `feat/gui-localization` | Pure language-selection policy | Implemented; PR #132; 26 policy tests |
 | M1 | `feat/windows-ui-language` | Read ordered Windows display-language preferences | Implemented; PR #134; 7 synthetic adapter tests and native read-only probe |
-| M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135; 65 focused + 44 package/release tests; GUI CI 3.11/3.13 passed; full GUI/translation review pending |
-| M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | PR #136; 71 GUI + 44 package tests; GUI CI passed; manual acceptance pending |
+| M1 | `feat/gui-localization-qt` | Offline TS/QM catalogs, persistent preference and live retranslation | PR #135 merged; integrated five-language Settings accepted; #131 closed after maintainer confirmed translation evaluation on 2026-12-05 |
+| M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | PR #136 merged; #115 closed after maintainer confirmed Narrator/scaling evaluation on 2026-12-05; final RC confirmation in #128 |
 | M1 | `feat/gui-vault-worker` | #116, part 1: background create/unlock and result/session ownership | PR #137; 23 local regressions and Windows GUI CI passed; integrated full regression passed in #138 |
 | M1 | `feat/gui-vault-forms` | #116, part 2: approved file dialogs, create/unlock forms and session controls | PR #138; 107 GUI tests, full suite 1698 passed/8 skipped, GUI CI passed; maintainer confirmed create/lock/wrong-password/unlock; clean-host details and visual acceptance pending |
 | M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | PRs #137/#138 merged; #116 closed after 2026-12-05 evidence audit and later integrated Windows-without-Python acceptance; release-wide checks in #128 |
@@ -67,8 +69,8 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |
 | M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149 merged; final icon and r3 accepted by maintainer on Windows without Python; see windows-executable.md |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150 merged; installer/wizard and lifecycle tests accepted on Windows 11 without Python, including explicit 0.11.0 → 0.11.1 About/language/same-vault checks. Patched-dependency installer also accepted in #151 / PR #152; final release checks in #128; see windows-installer.md |
-| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153: hosted run 47568884489 passed, including actual install/EXE/repair/uninstall; candidate ZIP independently verified; 97 local focused tests passed. Maintainer approval/merge pending; see windows-installer.md#ci-candidates-126 |
-| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |
+| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153 merged as 8a2ece0; final run 47570216239 passed, including Windows artifacts and CI gate. Earlier candidate independently verified; see windows-installer.md#ci-candidates-126 |
+| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 in progress: v1.0 Windows guide and synthetic GUI captures; About retains actual version without development-preview wording |
 | M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | Pending |
 
 The early packaging spike precedes full GUI implementation to expose distribution
@@ -80,12 +82,13 @@ rows consolidate and verify them rather than postponing them.
 
 Technology research and the proposed prototype procedure are recorded in
 [Windows GUI spike](windows-gui-spike.md). Recommendations await maintainer
-approval of product visuals; technical choices were approved separately. This
-work does not close issue #113 until the prototype acceptance evidence is complete.
+approval of product visuals at that historical checkpoint; technical choices
+were approved separately. Issue #113 is now closed following maintainer-reported
+acceptance on 2026-12-05.
 
 GUI proposals are available in [the design review](design/README.md).
 Sidebar A, dark palette, blue accents, Segoe UI and spacing are approved;
-icons and missing operation states await review.
+icons and subsequent operation states were reviewed during the feature previews.
 English, Polish, German, Italian and Japanese with automatic Windows UI-language
 selection and manual override are required for v1.0. See
 [localization requirements](design/localization.md). Build this infrastructure
@@ -130,13 +133,13 @@ approved decision can proceed without repeated approval.
 | --- | --- |
 | v1.0 scope and small-PR delivery order | Approved 2026-12-03 |
 | GUI framework and packaging tools | PySide6 Widgets + PyInstaller onedir approved 2026-12-03 for the spike |
-| GUI appearance, layout, typography, colors and icons | Open; propose mockups using https://desktop-2fa.org as reference |
+| GUI appearance, layout, typography, colors and icons | Approved through individual feature previews and final logo; #114 closed by maintainer decision on 2026-12-05 |
 | Supported Windows versions and CPU architectures | Windows 11 x64 approved 2026-12-03; Windows 10 and ARM64 outside v1.0 declared support |
-| UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; final translations pending |
+| UI language(s) and onboarding copy | EN/PL/DE/IT/JA, automatic Windows UI-language mode, manual override and English fallback approved; translation evaluation confirmed 2026-12-05; onboarding copy in #127 |
 | Localization implementation | Qt TS/QM, QTranslator, separate QSettings INI and live language changes approved; no restart/re-unlock |
-| Editable account fields | Open; define separately from existing rename behavior |
+| Editable account fields | Separate service/account label edits approved and delivered in #119; preserve key and code settings |
 | QR input sources | Approved: PNG/JPEG files and explicitly pasted clipboard images, zxing-cpp; one TOTP QR per import. Camera and automatic screen capture deferred |
-| GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
+| GUI settings and vault location behavior | Five-language Settings and explicit file choice approved; shared suggested directory approved in #154; no implicit migration |
 | Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; initial unsigned test build; public signing remains open. MSIX/Store are separate future work from the same verified payload |
 | Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |
 
@@ -181,11 +184,13 @@ versions, results and platform limitations. Tests do not establish security.
 
 ## Progress updates
 
-GUI foundation: the maintainer approved sidebar A, dark palette, blue accents,
+Historical GUI foundation checkpoint: the maintainer approved sidebar A, dark palette, blue accents,
 Segoe UI and spacing. #115 now has a native Qt shell on `feat/gui-shell`, with
 locked startup, four navigation sections and the five-language Settings control.
 See [scope and evidence](design/gui-shell.md). #116 supplies vault operations;
-icons, remaining states and manual accessibility/DPI acceptance remain pending.
+icons, remaining states and manual accessibility/DPI acceptance were pending at
+that checkpoint. Later feature previews and the 2026-12-05 maintainer acceptance
+supersede those pending notes; #113/#114/#115/#131 are now closed.
 
 Update this roadmap in each milestone PR with completed rows, decision outcomes,
 validation evidence and remaining blockers. Link the GitHub milestone and PRs
@@ -198,3 +203,10 @@ No application changes or baseline test campaign performed in this planning step
 Windows 11 x64. Technical probe built; source/frozen and Unicode-path smoke
 checks passed locally. Clean-Windows evidence and manual accessibility/DPI checks
 remain pending; see [build evidence](windows-gui-spike.md#local-build-evidence).
+
+2026-12-05: #126 / PR #153 merged with passing Windows artifact CI. The
+maintainer confirmed Narrator, scaling and translation evaluation and requested
+closure of #113/#114/#115/#131. Final confirmation on the exact RC stays in #128.
+#154 separately aligns desktop directory suggestions with CLI defaults. #127
+adds Windows onboarding, recovery guidance and current synthetic GUI captures,
+and removes the About preview label without changing the package version.

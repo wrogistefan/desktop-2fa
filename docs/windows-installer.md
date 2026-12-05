@@ -1,5 +1,9 @@
 # Windows installer — #125
 
+For installation and everyday use, start with the
+[v1.0 Windows user guide](windows-user-guide.md). This document contains the
+packaging policy, build procedure and verification evidence for maintainers.
+
 The maintainer approved Inno Setup for direct Windows distribution. MSIX and
 Microsoft Store publication are separate future work, using the same verified
 PyInstaller payload rather than requiring conversion of the EXE installer.
@@ -75,8 +79,9 @@ vault and GUI language, running-app guards, installer revision upgrade/downgrade
 and a destination-write failure. No real vaults were used.
 
 Release-wide checks in #128 still include explicit OS build/architecture details,
-Unicode account paths, full translation/scaling review and any final signing
-decision. Test fixtures cover a changed installer revision with unchanged
+Unicode account paths, confirmation on the exact final artifact and any final
+signing decision. The maintainer confirmed Narrator, scaling and translation
+evaluation on 2026-12-05; #113/#114/#115/#131 are closed. Test fixtures cover a changed installer revision with unchanged
 application code; each future changed application payload needs its own upgrade
 regression. Cancellation, full-disk behavior and every possible I/O error are not
 claimed. Byte-for-byte preservation was checked for a synthetic marker; synthetic

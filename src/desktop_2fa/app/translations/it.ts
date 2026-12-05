@@ -17,7 +17,6 @@
 <message><source>Could not change language.</source><translation>Impossibile cambiare la lingua.</translation></message>
 <message><source>Vault locked</source><translation>Cassaforte bloccata</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Sblocca la cassaforte per continuare.</translation></message>
-<message><source>Development preview</source><translation>Anteprima di sviluppo</translation></message>
 <message><source>Create vault</source><translation>Crea cassaforte</translation></message>
 <message><source>Open existing vault</source><translation>Apri una cassaforte esistente</translation></message>
 <message><source>Unlock vault</source><translation>Sblocca cassaforte</translation></message>

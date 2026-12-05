@@ -17,7 +17,6 @@
 <message><source>Could not change language.</source><translation>Could not change language.</translation></message>
 <message><source>Vault locked</source><translation>Vault locked</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Unlock your vault to continue.</translation></message>
-<message><source>Development preview</source><translation>Development preview</translation></message>
 <message><source>Create vault</source><translation>Create vault</translation></message>
 <message><source>Open existing vault</source><translation>Open existing vault</translation></message>
 <message><source>Unlock vault</source><translation>Unlock vault</translation></message>
