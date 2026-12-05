@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Start desktop Create/Open vault dialogs in the CLI default directory
+  (`~/.desktop-2fa`), while retaining explicit file selection and custom paths.
+  An unavailable default directory does not prevent choosing another location.
+
 - Gate CI on verified Windows EXE/installer candidates, packaged and installed
   smoke checks, exact source/build evidence and versioned ZIP checksums. Retain
   unsigned candidates for testing without publishing a Windows release.

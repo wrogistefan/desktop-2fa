@@ -4,6 +4,7 @@ import os
 import threading
 import time
 from functools import partial
+from pathlib import Path
 
 import pytest
 
@@ -30,7 +31,8 @@ def wait_until(predicate):
 
 
 @pytest.fixture
-def form(tmp_path):
+def form(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])
     service = Localization(app, GuiPreferences(tmp_path / "gui.ini"), lambda: ["en"])
@@ -229,7 +231,7 @@ def test_save_dialog_default_extension_and_explicit_names(
 
     monkeypatch.setattr(QFileDialog, "getSaveFileName", choose)
     window.choose_file(True)
-    assert calls[0][2] == "vault.d2fa"
+    assert calls[0][2] == str(folder / ".desktop-2fa" / "vault.d2fa")
     assert "*.d2fa" in calls[0][3] and "All files (*)" in calls[0][3]
     assert window._selected == folder / expected
     assert not (folder / expected).exists()
@@ -238,8 +240,80 @@ def test_save_dialog_default_extension_and_explicit_names(
 @pytest.mark.parametrize("name", ["legacy", "legacy.bin", "current.d2fa"])
 def test_open_dialog_never_rewrites_legacy_name(form, monkeypatch, name):
     _, window, folder = form
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *a, **k: (str(folder / name), "")
-    )
+    calls = []
+
+    def choose(*args, **kwargs):
+        calls.append(args)
+        return str(folder / name), ""
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", choose)
     window.choose_file(False)
+    assert calls[0][2] == str(folder / ".desktop-2fa")
     assert window._selected == folder / name
+
+
+@pytest.mark.parametrize("create", [False, True])
+def test_default_dialog_cancellation_never_selects_or_changes_vaults(
+    form, monkeypatch, create
+):
+    _, window, folder = form
+    directory = folder / ".desktop-2fa"
+    directory.mkdir()
+    original = {"vault": b"SYNTHETIC legacy", "vault.d2fa": b"SYNTHETIC current"}
+    for name, contents in original.items():
+        (directory / name).write_bytes(contents)
+    monkeypatch.setenv("DESKTOP_2FA_VAULT", str(folder / "cli-only.d2fa"))
+    calls = []
+
+    def cancel(*args, **kwargs):
+        calls.append(args)
+        return "", ""
+
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName" if create else "getOpenFileName", cancel
+    )
+    window.choose_file(create)
+    expected = directory / "vault.d2fa" if create else directory
+    assert calls[0][2] == str(expected)
+    assert window._selected is None and window.session.vault is None
+    assert {p.name: p.read_bytes() for p in directory.iterdir()} == original
+
+
+@pytest.mark.parametrize("create", [False, True])
+@pytest.mark.parametrize("failure", ["home", "permission", "occupied"])
+def test_unavailable_default_still_allows_explicit_file_selection(
+    form, monkeypatch, create, failure
+):
+    _, window, folder = form
+    directory = folder / ".desktop-2fa"
+    if failure == "home":
+
+        def unavailable_home():
+            raise RuntimeError("Synthetic unavailable home")
+
+        monkeypatch.setattr(Path, "home", unavailable_home)
+    elif failure == "permission":
+        original_mkdir = Path.mkdir
+
+        def denied(path, *args, **kwargs):
+            if path == directory:
+                raise PermissionError("Synthetic inaccessible directory")
+            return original_mkdir(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "mkdir", denied)
+    else:
+        directory.write_bytes(b"SYNTHETIC occupied directory name")
+    selected = folder / "custom.d2fa"
+    calls = []
+
+    def choose(*args, **kwargs):
+        calls.append(args)
+        return str(selected), ""
+
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName" if create else "getOpenFileName", choose
+    )
+    window.choose_file(create)
+    assert calls[0][2] == ("vault.d2fa" if create else "")
+    assert window._selected == selected and window._create == create
+    assert not selected.exists() and window.session.vault is None

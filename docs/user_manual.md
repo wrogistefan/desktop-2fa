@@ -33,6 +33,14 @@ screenshots](design/gui-vault.md); keep the entire preview folder together.
 Create/open uses an explicitly selected file and never replaces an existing
 destination during creation. Keep your password safe: it cannot be reset.
 
+Create/Open dialogs suggest `~/.desktop-2fa`, also used by the CLI when no
+explicit path or `DESKTOP_2FA_VAULT` override is supplied. On Windows this is
+normally `C:\Users\<username>\.desktop-2fa`. Create suggests `vault.d2fa`;
+you can choose another name or directory. The desktop may prepare the empty
+directory but never selects or opens a vault automatically. If that directory
+is unavailable, choose another location in the file dialog. For legacy files
+without `.d2fa`, select **All files**. No existing vault is moved or renamed.
+
 In the accounts preview, unlock an existing test vault to view codes. Search by
 service or account name and activate **Copy** beside the intended account.
 Check the validity countdown before pasting. Locking removes the codes from the

@@ -18,7 +18,11 @@ from PySide6.QtWidgets import (
 )
 
 from desktop_2fa.vault import Vault
-from desktop_2fa.vault_paths import DEFAULT_VAULT_NAME, new_gui_vault_path
+from desktop_2fa.vault_paths import (
+    DEFAULT_VAULT_NAME,
+    default_vault_directory,
+    new_gui_vault_path,
+)
 
 from .account_changes import AccountChangeForm
 from .accounts import AccountsPanel
@@ -487,11 +491,19 @@ class VaultWindow(DesktopWindow):
     def choose_file(self, create: bool) -> None:
         if self.session.busy or self.session.closing:
             return
+        directory = ""
+        try:
+            suggested = default_vault_directory()
+            suggested.mkdir(parents=True, exist_ok=True)
+            directory = str(suggested)
+        except OSError:
+            # A suggestion must not prevent selecting a different location.
+            pass
         if create:
             selected, _ = QFileDialog.getSaveFileName(
                 self,
                 text("Create vault"),
-                DEFAULT_VAULT_NAME,
+                str(Path(directory) / DEFAULT_VAULT_NAME),
                 text("Vault files (*.d2fa);;All files (*)"),
                 options=QFileDialog.Option.DontConfirmOverwrite,
             )
@@ -499,7 +511,7 @@ class VaultWindow(DesktopWindow):
             selected, _ = QFileDialog.getOpenFileName(
                 self,
                 text("Open existing vault"),
-                "",
+                directory,
                 text("Vault files (*.d2fa);;All files (*)"),
             )
         if selected:
