@@ -240,8 +240,9 @@ def test_failed_build_invalidates_outputs_and_preserves_approved_preview(tmp_pat
             "missing-compiler.exe",
         ],
         cwd=tmp_path,
-        capture_output=True,
-        timeout=20,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=60,
     )
     assert result.returncode != 0
     assert not stale.exists() and not evidence.exists()
@@ -273,8 +274,9 @@ def test_overlapping_build_fails_before_invalidating_active_build(tmp_path):
             base64.b64encode(code.encode("utf-16-le")).decode("ascii"),
         ],
         cwd=tmp_path,
-        capture_output=True,
-        timeout=20,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        timeout=60,
     )
     assert result.returncode == 0
     assert active.read_bytes() == b"SYNTHETIC active build"

@@ -272,3 +272,27 @@ manual checks and the new artifact hashes still need clean-host confirmation.
 vault. A leftover directory from an earlier successful run is reusable only when
 it contains exactly the known synthetic preservation marker with matching bytes;
 unexpected files cause refusal, without recursive cleanup.
+
+Both guarded payloads built and passed source/PE/resource/dependency inspection:
+173 files each. Both isolated payload smoke probes passed (five languages,
+PNG/JPEG, synthetic vault roundtrip, wrong-password file preservation, locked
+startup/manual lock). The 0.11.0 source is `99b631d`; synthetic 0.11.1 source is
+local detached commit `6e6acbc`, whose diff from its parent contains only
+`pyproject.toml` and `src/desktop_2fa/__init__.py` version declarations.
+
+Delivered reviewed artifacts (clean-host confirmation still pending):
+
+- Application-upgrade ZIP SHA256:
+  `adda4cdfb1cbb07a29e541ee1cd4c2f4323e95050cf3733b3992b47d56d7f6a8`.
+- Ordinary guarded 0.11.0 installer SHA256:
+  `fde2a43cba59a4cbc187063e21510b76c1c492b9cad7380a306d9754eedad870`.
+- TEST ONLY 0.11.1.2 installer SHA256:
+  `6cb2706b168c5a0ea3c608f701185e19b510a594f2cea668673e0efc01da16ee`.
+- Both installers use identical installer-script SHA256:
+  `e0de79f4a9d9ff265f7b4fe2756f0e27a1fd02a66a299bd2ec4f4072588527dd`.
+
+CI for `99b631d` passed all jobs except one Windows 3.12 build-wrapper test,
+which exceeded a 20-second subprocess deadline. The wrapper tests now allow
+60 seconds for cold PowerShell startup and discard unused stdout/stderr streams;
+their file assertions are unchanged. Both affected tests passed
+locally after the adjustment. The next CI result remains pending.
