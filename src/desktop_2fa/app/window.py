@@ -1,6 +1,6 @@
 """Approved desktop shell, without vault operations or secret data."""
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer
 from PySide6.QtGui import QCloseEvent, QFont, QKeyEvent
 from PySide6.QtWidgets import (
     QComboBox,
@@ -206,7 +206,18 @@ class DesktopWindow(QMainWindow):
 
     def license_closed(self) -> None:
         self.license_dialog, self.license_close = None, None
-        self.license_button.setFocus()
+        # Native window activation follows dialog teardown; do not focus a hidden
+        # About action when the user has navigated away or closed the parent.
+        QTimer.singleShot(0, self, self.restore_license_focus)
+
+    def restore_license_focus(self) -> None:
+        if (
+            self.isVisible()
+            and self.pages.currentIndex() == 3
+            and self.license_dialog is None
+        ):
+            self.activateWindow()
+            self.license_button.setFocus()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.license_dialog is not None:

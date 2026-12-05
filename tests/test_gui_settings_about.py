@@ -164,3 +164,14 @@ def test_parent_close_closes_license_window(shell):
     window.close()
     app.processEvents()
     assert window.license_dialog is None and not window.isVisible()
+
+
+def test_license_close_does_not_focus_hidden_about_action(shell):
+    app, _, window = shell
+    window.navigate(3)
+    window.show_license()
+    window.navigate(2)
+    window.license_dialog.close()
+    app.processEvents()
+    assert window.pages.currentIndex() == 2 and window.license_dialog is None
+    assert app.focusWidget() is not window.license_button
