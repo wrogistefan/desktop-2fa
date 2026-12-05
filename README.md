@@ -16,7 +16,7 @@ A secure, offline two-factor authentication (2FA) manager for desktop environmen
 
 The Windows desktop v1.0 workflow has a graphical interface, QR image import,
 encrypted backup/restore and an offline installer requiring no Python. See the
-[Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/windows-user-guide.md).
+[Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/74fb4b7d92a86bc3e6b3d3d253635972bea250ce/docs/windows-user-guide.md).
 Public Windows release approval remains pending; About reports the actual build
 version. The published 0.11.0 Python package and its CLI/Textual interface are
 documented separately below.
@@ -37,7 +37,7 @@ documented separately below.
 
 ## 📸 Screenshots
 
-Current [Windows desktop screenshots](https://github.com/wrogistefan/desktop-2fa/blob/main/assets/screenshots/windows-v1/README.md)
+Current [Windows desktop screenshots](https://github.com/wrogistefan/desktop-2fa/blob/74fb4b7d92a86bc3e6b3d3d253635972bea250ce/assets/screenshots/windows-v1/README.md)
 show the graphical interface with synthetic accounts. The terminal screenshots
 below are historical CLI/Textual captures, not the Windows desktop interface.
 
@@ -69,8 +69,8 @@ See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/bl
 ### Installation
 
 The Windows desktop installer is being prepared for v1.0; it runs without Python.
-See the [Windows installation and first-use guide](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/windows-user-guide.md)
-and [installer validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/windows-installer.md).
+See the [Windows installation and first-use guide](https://github.com/wrogistefan/desktop-2fa/blob/74fb4b7d92a86bc3e6b3d3d253635972bea250ce/docs/windows-user-guide.md)
+and [installer validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/74fb4b7d92a86bc3e6b3d3d253635972bea250ce/docs/windows-installer.md).
 Public Windows release approval remains pending. The Python CLI installation is:
 
 ```bash
