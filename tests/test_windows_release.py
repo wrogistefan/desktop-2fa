@@ -29,10 +29,14 @@ def prepare(root):
     (folder / "Desktop2FA-manifest.json").write_text(json.dumps(manifest))
     setup = folder / "Desktop2FA-0.11.0-win11-x64-setup.exe"
     setup.write_bytes(b"SYNTHETIC installer")
+    compiler = root / "build/tooling/InnoSetup/ISCC.exe"
+    compiler.parent.mkdir(parents=True)
+    compiler.write_bytes(b"SYNTHETIC compiler")
     (folder / (setup.name + ".json")).write_text(
         json.dumps(
             {
                 "compiler": "7.1.1",
+                "compiler_sha256": sha256(compiler),
                 "installer_sha256": sha256(setup),
                 "payload_manifest_sha256": sha256(folder / "Desktop2FA-manifest.json"),
                 "payload_source_commit": "a" * 40,

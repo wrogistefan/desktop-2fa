@@ -31,6 +31,7 @@ def candidate(root: Path, manifest: dict, run: dict) -> Path:
     evidence = json.loads(evidence_path.read_text(encoding="utf-8-sig"))
     expected = {
         "compiler": "7.1.1",
+        "compiler_sha256": sha256(root / "build/tooling/InnoSetup/ISCC.exe"),
         "installer_sha256": sha256(folder / setup_name),
         "payload_manifest_sha256": sha256(folder / "Desktop2FA-manifest.json"),
         "payload_source_commit": build["source_commit"],
