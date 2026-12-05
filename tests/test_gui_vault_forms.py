@@ -280,29 +280,15 @@ def test_default_dialog_cancellation_never_selects_or_changes_vaults(
 
 
 @pytest.mark.parametrize("create", [False, True])
-@pytest.mark.parametrize("failure", ["home", "permission", "occupied"])
 def test_unavailable_default_still_allows_explicit_file_selection(
-    form, monkeypatch, create, failure
+    form, monkeypatch, create
 ):
     _, window, folder = form
-    directory = folder / ".desktop-2fa"
-    if failure == "home":
 
-        def unavailable_home():
-            raise RuntimeError("Synthetic unavailable home")
+    def unavailable_home():
+        raise RuntimeError("Synthetic unavailable home")
 
-        monkeypatch.setattr(Path, "home", unavailable_home)
-    elif failure == "permission":
-        original_mkdir = Path.mkdir
-
-        def denied(path, *args, **kwargs):
-            if path == directory:
-                raise PermissionError("Synthetic inaccessible directory")
-            return original_mkdir(path, *args, **kwargs)
-
-        monkeypatch.setattr(Path, "mkdir", denied)
-    else:
-        directory.write_bytes(b"SYNTHETIC occupied directory name")
+    monkeypatch.setattr(Path, "home", unavailable_home)
     selected = folder / "custom.d2fa"
     calls = []
 
@@ -317,3 +303,29 @@ def test_unavailable_default_still_allows_explicit_file_selection(
     assert calls[0][2] == ("vault.d2fa" if create else "")
     assert window._selected == selected and window._create == create
     assert not selected.exists() and window.session.vault is None
+
+
+@pytest.mark.parametrize("create", [False, True])
+def test_suggesting_directory_never_inspects_or_creates_files(
+    form, monkeypatch, create
+):
+    _, window, folder = form
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("A dialog suggestion must not perform filesystem I/O")
+
+    def cancel(*args, **kwargs):
+        calls.append(args)
+        return "", ""
+
+    with monkeypatch.context() as isolated:
+        for operation in ("mkdir", "stat", "lstat"):
+            isolated.setattr(Path, operation, forbidden)
+        isolated.setattr(
+            QFileDialog, "getSaveFileName" if create else "getOpenFileName", cancel
+        )
+        window.choose_file(create)
+    directory = folder / ".desktop-2fa"
+    assert calls[0][2] == str(directory / "vault.d2fa" if create else directory)
+    assert not directory.exists() and window._selected is None

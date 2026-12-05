@@ -493,9 +493,7 @@ class VaultWindow(DesktopWindow):
             return
         directory = ""
         try:
-            suggested = default_vault_directory()
-            suggested.mkdir(parents=True, exist_ok=True)
-            directory = str(suggested)
+            directory = str(default_vault_directory())
         except OSError:
             # A suggestion must not prevent selecting a different location.
             pass
