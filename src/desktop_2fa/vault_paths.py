@@ -1,4 +1,4 @@
-"""Filename policy only; encrypted vault formats are independent of suffixes."""
+"""Vault location/filename policy; encrypted formats are independent of paths."""
 
 from pathlib import Path
 
@@ -25,11 +25,16 @@ def _present(path: Path) -> bool:
     return True
 
 
-def default_vault_path() -> Path:
+def default_vault_directory() -> Path:
+    """Return the shared directory without inspecting or creating any files."""
     try:
-        directory = Path.home() / ".desktop-2fa"
+        return Path.home() / ".desktop-2fa"
     except RuntimeError:
         raise HomeDirectoryUnavailable() from None
+
+
+def default_vault_path() -> Path:
+    directory = default_vault_directory()
     current = directory / DEFAULT_VAULT_NAME
     legacy = directory / LEGACY_VAULT_NAME
     current_present, legacy_present = _present(current), _present(legacy)

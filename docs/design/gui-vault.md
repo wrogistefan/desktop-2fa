@@ -31,6 +31,27 @@ See [threat/lifetime analysis](../gui-vault-security.md).
 
 ## Build and verification
 
+### Shared dialog directory (#154)
+
+Create/Open dialogs now suggest `~/.desktop-2fa`, the CLI's default directory.
+The suggestion performs no directory creation or file inspection. Create suggests
+`vault.d2fa`; Open starts at the directory without choosing a vault automatically.
+Both dialogs still allow any explicit location. If the home directory cannot be
+resolved, the native dialog falls
+back to its normal location (with `vault.d2fa` still suggested for Create).
+
+CLI `--vault` / `DESKTOP_2FA_VAULT` precedence and legacy-name resolution are
+unchanged. Desktop dialogs do not inherit that CLI-only environment override,
+choose between existing default files, migrate data, or unlock anything.
+If the directory is absent/inaccessible, native dialog fallback follows Windows;
+the user can browse elsewhere or explicitly create a directory using the dialog.
+Cancellation never creates a directory or modifies a vault in application code.
+If a legacy `vault` already exists, use Open rather than creating a second default.
+Explicitly creating `vault.d2fa` alongside it makes CLI defaults ambiguous; CLI
+requires `--vault` and never arbitrarily selects one. This existing safety rule is
+unchanged; the desktop still requires both file selection and password confirmation.
+Existing-file refusal, encrypted formats and cryptographic parameters are unchanged.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_gui_vault.ps1
 ```
