@@ -365,3 +365,67 @@ and approval under AGENTS.md.
 
 This review follow-up changes a build-time diagnostic and documentation only;
 it does not alter the accepted application payload or compiled installer bytes.
+
+## CI candidates (#126)
+
+The existing CI workflow builds unsigned Windows candidates on GUI/full changes,
+main pushes, tags and manual dispatch. Docs-only changes do not rebuild them.
+The job runs after the selected quality, GUI and Python/package/CLI checks have
+passed. The final `CI gate` requires a successful Windows build for these scopes;
+failure, cancellation or unexpected skipping blocks it and therefore tag-based
+PyPI publishing. Manual dispatch cannot publish, even when run against a tag.
+No workflow here creates a GitHub Release or publishes a Windows binary.
+
+Build inputs are Windows Server 2025 x64 on GitHub's `windows-2025` hosted image,
+Python 3.13.11, the exact versions in `scripts/gui-windows-requirements.txt`, and
+Inno Setup 7.1.1. The compiler bootstrap verifies the previously approved SHA256
+and a valid Pyrsys B.V. Authenticode signature before running the official
+installer. The build account is disposable; the CI bootstrap and installed-smoke
+scripts refuse ordinary local execution. Build downloads need network access;
+this does not add networking to the application.
+
+Each successful run retains `windows-candidate-<checkout SHA>` for 14 days. Inside
+the GitHub artifact, `Desktop2FA-<version>-win11-x64-candidate.zip` contains:
+
+- The complete `Desktop2FA/` executable directory, with its verified inventory.
+- The ordinary installer and adjacent compiler/installer/manifest hash evidence.
+- The EXE manifest, isolated copied-payload smoke and actual installed-smoke reports.
+- `provenance.json`, including actual checkout SHA, PR head SHA when applicable,
+  run ID/attempt, runner image, dependency versions and hashes of included files.
+
+An adjacent `.zip.sha256` checks the candidate ZIP. Download the artifact from
+the successful Actions run, unpack the outer GitHub archive, and verify with
+`Get-FileHash -Algorithm SHA256 <candidate.zip>` before transferring it. For PRs,
+the actual checkout is GitHub's test merge commit, recorded separately from the
+PR head. Hashes identify bytes; they do not prove that the builder is trusted or
+replace a signature. Hosted image and package indexes can change, so this is not
+a claim of bit-for-bit reproducible builds or a cryptographically attested build.
+
+Validation layers:
+
+1. The existing EXE verifier checks source bytecode, PE metadata/icon, catalogs,
+   licenses, dependency pins, native inventory and the installer guard protocol.
+2. The copied payload runs without checkout imports or installed site-packages,
+   using temporary synthetic vaults/preferences/images.
+3. A native Inno/Python marker test runs with the actual pinned compiler.
+4. On the fresh runner account, the ordinary installer is executed; every
+   installed inventory hash, PE version, registration and Start target is
+   checked. The real EXE must create a window. Running-app install/uninstall
+   guards, same-version repair and uninstall preservation of an unknown synthetic
+   marker are exercised. No real vault is read, and only the process started by
+   this smoke is closed or terminated.
+5. Candidate assembly rejects mismatched source, payload or installer evidence
+   and unsuccessful/missing smoke reports. Only declared verified files are
+   included; a failed write preserves an earlier complete ZIP. Upload runs only
+   after every preceding step succeeds.
+
+The runner is Windows Server with Python/build tools installed. These checks do
+not establish clean Windows 11/Python-free operation, accessibility, translation
+quality, offline OS behavior or application-version upgrade compatibility. Keep
+the maintainer's exact-artifact Windows 11 checks and final #128 acceptance.
+Same-version repair here supplements the separately recorded 0.11.0 → 0.11.1
+maintainer upgrade test; it is not a replacement for it.
+
+Local #126 preparation: 40 gate/candidate tests, targeted Ruff/Black, workflow
+lint and PowerShell syntax checks passed. Actual hosted-runner evidence is
+pending; this preparation does not close #126 or authorize merge/publication.

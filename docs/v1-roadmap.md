@@ -66,7 +66,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |
 | M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149 merged; final icon and r3 accepted by maintainer on Windows without Python; see windows-executable.md |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150: distribution/wizard and rebuilt final artifact accepted; maintainer reports normal install/reinstall/uninstall and running-app guards passed on separate Windows 11 without Python, retaining language/synthetic vault; six TEST ONLY installer revision upgrade/downgrade/rollback/repair/uninstall checks passed, exit 0; no SmartScreen warning observed; CI/review pending, final release checks in #128; see windows-installer.md |
-| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |
+| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126: implementation on ci/windows-release; local gate/bundling checks passed; actual runner build and review pending |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |
 | M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | Pending |
 

@@ -126,3 +126,12 @@ For Settings/About and offline license resources, run
 `./scripts/build_gui_vault.ps1 -Preview Settings`. Distribute the complete
 `dist/gui-settings/Desktop2FA-Settings/` folder, including the bundled LICENSE and
 NOTICE. Keep `src/desktop_2fa/app/legal/` byte-identical to the root legal files.
+
+### Windows release candidates in CI
+
+The CI workflow builds Windows candidates after the selected Python/GUI checks
+pass. See [candidate contents, checks and limits](windows-installer.md#ci-candidates-126).
+The protected `CI gate` also requires this build for GUI/full changes and tags;
+docs-only changes skip it. Manual workflow dispatch runs full validation and
+never publishes to PyPI. Existing push-tag publishing remains gated by the full
+validation result, including Windows packaging.

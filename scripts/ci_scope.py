@@ -55,8 +55,10 @@ def validate_selected_gate(needs: dict, scope: str, *, release: bool = False) ->
     if scope not in {"docs", "gui", "full"} or (release and scope != "full"):
         raise ValueError("Invalid validation scope")
     expected = {"changes": "success", "docs": "success"}
-    for job in ("quality", "tests", "package", "cli-minimum", "gui"):
-        required = (scope == "full") or (scope == "gui" and job in {"quality", "gui"})
+    for job in ("quality", "tests", "package", "cli-minimum", "gui", "windows-release"):
+        required = (scope == "full") or (
+            scope == "gui" and job in {"quality", "gui", "windows-release"}
+        )
         expected[job] = "success" if required else "skipped"
     problems = []
     for name, result in expected.items():
