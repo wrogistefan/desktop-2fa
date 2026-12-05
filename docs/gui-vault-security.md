@@ -98,3 +98,13 @@ GUI encrypted backups and restore authenticate the source and use the existing
 create-only atomic writer. They never replace an existing destination; restored
 vaults require an explicit Open and password unlock. See the [backup/restore safety
 review](design/gui-backup-restore.md#compatibility-and-threat-review).
+
+## Consolidated desktop session review (#123)
+
+The session/error review and regression map are maintained in
+[GUI session boundaries](design/gui-session-errors.md). Worker-start failures for
+explicit code copying and QR decoding release the pending code/image reference
+and busy state, allowing an explicit retry. Clipboard image-read exceptions use
+an existing fixed localized image-error message; raw exception details are never
+displayed. This does not guarantee erasure of Python, Qt or operating-system
+copies, cancellation of an already executing native call, or clipboard history.

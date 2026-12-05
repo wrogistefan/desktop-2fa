@@ -62,8 +62,8 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-edit-account` | #119: independent service/account label edits and confirmed selected-row deletion; preserve exact secret/TOTP parameters | Scope and layout approved 2026-12-04; implementation complete, final verification tracked in #119 |
 | M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Implemented; validation and acceptance tracked in #120 |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Approved create-only policy and layout 2026-12-05; implemented, final validation/acceptance tracked in #121 |
-| M1 | `feat/gui-settings-about` | Agreed settings and About screens | Scope/layout approved 2026-12-05; implemented, final validation/acceptance tracked in #122 |
-| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | Pending |
+| M1 | `feat/gui-settings-about` | Agreed settings and About screens | PR #147 merged; r2 accepted 2026-12-05; #122 closed |
+| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | #123: consolidated review and clipboard/QR recovery implemented; verification and standalone acceptance in progress; see design/gui-session-errors.md |
 | M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | Pending |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |

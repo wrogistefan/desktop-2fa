@@ -182,7 +182,15 @@ class QrImportForm(QWidget):
         worker = _QrWork(self, source, self._generation)
         self._worker = worker
         worker.finished.connect(self._finished)
-        worker.start()
+        try:
+            worker.start()
+        except Exception:
+            self._worker = None
+            worker.source = None
+            worker.deleteLater()
+            self.error_source = (
+                "Could not read the image. Choose another image and try again."
+            )
         self.retranslate()
 
     def _finished(self) -> None:

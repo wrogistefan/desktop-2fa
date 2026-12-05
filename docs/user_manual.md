@@ -1085,6 +1085,15 @@ d2fa import transfer.bin
 
 ## Troubleshooting
 
+### Desktop clipboard or QR operation failed
+
+If copying a code or reading a QR image fails, you can retry the operation.
+For QR import, you can also select a PNG/JPEG file instead of pasting an image.
+These errors do not save an account or change the vault. If closing the window
+while an operation is running, allow it to finish before the application exits.
+Locking clears the displayed codes, but cannot undo a clipboard call already in
+progress or remove a code from Windows clipboard history.
+
 ### Vault Not Found
 
 If you get "No vault found" errors:

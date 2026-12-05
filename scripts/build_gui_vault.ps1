@@ -1,6 +1,6 @@
 # Run from repository root with the approved GUI/build tools installed.
 param(
-    [ValidateSet('Vault', 'Accounts', 'AddAccount', 'EditAccount', 'QrImport', 'Backups', 'Settings')]
+    [ValidateSet('Vault', 'Accounts', 'AddAccount', 'EditAccount', 'QrImport', 'Backups', 'Settings', 'SessionErrors')]
     [string]$Preview = 'Vault'
 )
 $ErrorActionPreference = 'Stop'
@@ -12,7 +12,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Catalog compilation failed.' }
 $catalogDirectory = (Resolve-Path -LiteralPath 'src/desktop_2fa/app/translations').Path
 $legalDirectory = (Resolve-Path -LiteralPath 'src/desktop_2fa/app/legal').Path
 $previewName = "Desktop2FA-$Preview"
-$previewSlug = if ($Preview -eq 'Backups') { 'backups' } elseif ($Preview -eq 'QrImport') { 'qr-import' } elseif ($Preview -eq 'AddAccount') { 'add-account' } elseif ($Preview -eq 'EditAccount') { 'edit-account' } else { $Preview.ToLowerInvariant() }
+$previewSlug = if ($Preview -eq 'SessionErrors') { 'session-errors' } elseif ($Preview -eq 'Backups') { 'backups' } elseif ($Preview -eq 'QrImport') { 'qr-import' } elseif ($Preview -eq 'AddAccount') { 'add-account' } elseif ($Preview -eq 'EditAccount') { 'edit-account' } else { $Preview.ToLowerInvariant() }
 $previewBuild = "build/gui-$previewSlug"
 $previewDist = "dist/gui-$previewSlug"
 & .venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onedir --windowed `

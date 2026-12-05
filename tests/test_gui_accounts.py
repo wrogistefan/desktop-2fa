@@ -24,6 +24,33 @@ from desktop_2fa.vault.models import TotpEntry, VaultData
 RFC_KEY = base64.b32encode(b"12345678901234567890").decode()
 
 
+def test_copy_thread_start_failure_releases_code_and_allows_retry(
+    panel, monkeypatch, capsys
+):
+    from desktop_2fa.app.accounts import _CopyWork
+
+    _, widget, _, copied = panel
+    widget.set_vault(vault(entry()))
+    original_start = _CopyWork.start
+    failed = []
+
+    def fail_start(worker):
+        failed.append(worker)
+        raise RuntimeError("SYNTHETIC private clipboard diagnostic")
+
+    monkeypatch.setattr(_CopyWork, "start", fail_start)
+    widget.copy_row(0)
+    assert not widget.busy and widget._copy_context is None
+    assert failed[0]._code == ""
+    assert widget._message == "Copy failed. Clipboard unavailable. Try again."
+    assert not copied
+    assert "SYNTHETIC private" not in str(capsys.readouterr())
+    monkeypatch.setattr(_CopyWork, "start", original_start)
+    widget.copy_row(0)
+    wait_until(lambda: not widget.busy)
+    assert len(copied) == 1
+
+
 def entry(**kwargs):
     return TotpEntry(
         **{

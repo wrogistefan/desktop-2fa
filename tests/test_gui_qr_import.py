@@ -42,6 +42,91 @@ def image_for(value=URI):
     ).copy()
 
 
+def test_qr_thread_start_failure_releases_source_and_allows_retry(
+    form, monkeypatch, capsys
+):
+    window, _, _, _ = form
+    window.show_qr_form()
+    panel = window.qr_form
+    original_start = qr_import._QrWork.start
+    failed = []
+
+    def fail_start(worker):
+        failed.append(worker)
+        raise RuntimeError("SYNTHETIC private image diagnostic")
+
+    monkeypatch.setattr(qr_import._QrWork, "start", fail_start)
+    panel.start(image_for())
+    assert not panel.decoding and panel.entry is None
+    assert failed[0].source is None
+    assert (
+        panel.error_source
+        == "Could not read the image. Choose another image and try again."
+    )
+    assert "SYNTHETIC private" not in str(capsys.readouterr())
+    monkeypatch.setattr(qr_import._QrWork, "start", original_start)
+    panel.start(image_for())
+    wait_until(lambda: not panel.decoding)
+    assert panel.entry is not None
+
+
+def test_clipboard_read_failure_preserves_vault_and_allows_retry(
+    form, monkeypatch, capsys
+):
+    window, path, _, _ = form
+    before = path.read_bytes()
+    window.show_qr_form()
+
+    class BrokenClipboard:
+        def image(self):
+            raise RuntimeError("SYNTHETIC private clipboard diagnostic")
+
+    clipboard = QApplication.clipboard()
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            QApplication, "clipboard", staticmethod(lambda: BrokenClipboard())
+        )
+        window.paste_qr_image()
+    assert not window.qr_form.decoding and window.qr_form.entry is None
+    assert (
+        window.qr_form.error_source
+        == "Could not read the image. Choose another image and try again."
+    )
+    assert path.read_bytes() == before
+    assert window.session.vault is not None
+    assert "SYNTHETIC private" not in str(capsys.readouterr())
+    try:
+        clipboard.setImage(image_for())
+        window.paste_qr_image()
+        wait_until(lambda: not window.qr_form.decoding)
+        assert window.qr_form.entry is not None
+    finally:
+        clipboard.clear()
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_clipboard_nested_lock_cannot_restore_preview_or_error(form, monkeypatch, fail):
+    window, path, _, _ = form
+    before = path.read_bytes()
+    window.show_qr_form()
+
+    class LockingClipboard:
+        def image(self):
+            window.lock_session()
+            if fail:
+                raise RuntimeError("SYNTHETIC clipboard provider failed after lock")
+            return image_for()
+
+    monkeypatch.setattr(
+        QApplication, "clipboard", staticmethod(lambda: LockingClipboard())
+    )
+    window.paste_qr_image()
+    assert window.session.vault is None
+    assert not window.qr_form.decoding
+    assert window.qr_form.entry is None and not window.qr_form.error_source
+    assert path.read_bytes() == before
+
+
 def begin(window, source=None):
     window.show_qr_form()
     panel = window.qr_form
