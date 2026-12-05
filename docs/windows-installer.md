@@ -1,0 +1,205 @@
+# Windows installer — #125
+
+The maintainer approved Inno Setup for direct Windows distribution. MSIX and
+Microsoft Store publication are separate future work, using the same verified
+PyInstaller payload rather than requiring conversion of the EXE installer.
+
+## Installation policy
+
+- Windows 11 x64, current user, no administrator requirement.
+- Fixed application directory: `%LOCALAPPDATA%\Programs\Desktop-2FA`.
+- Start menu shortcut; desktop shortcut is optional and unchecked by default.
+- Offline installer; no downloads, updater, file associations or automatic launch.
+- Version-specific payload directories prevent mixing DLLs from different releases.
+  Previously installed versions remain until uninstall; this costs disk space.
+- Downgrades are rejected; reinstalling the same version is allowed for repair.
+- Installation and uninstall check for `Desktop2FA.exe` through Windows WMI and
+  ask for manual closure. No process is terminated. WMI failure stops the operation.
+  The process-name check may also detect another user's running copy; an app
+  starting after the check remains a race that must be assessed during acceptance.
+- Vaults and preferences are not installer inputs and are not migrated or removed.
+  Uninstall removes only files recorded by the installer, without wildcard cleanup.
+- Initial test artifacts are unsigned. Public signing and SmartScreen observations
+  require separate assessment; no warning-free installation is promised.
+- Standard Inno wizard with the approved icon and designer PNG on welcome,
+  completed and header panels; the maintainer approved the wizard appearance
+  with this logo on 2026-12-05. Build-time artwork
+  preserves aspect ratio and original colors on black padding, without cropping.
+
+The GUI's vault format, encryption, preferences implementation and CLI remain
+unchanged. No migration is introduced. MSIX needs its own data-retention and
+coexistence assessment before Store publication.
+
+## Build
+
+First produce and verify the GUI artifact using `scripts/build_gui_windows.ps1`.
+Then run from the repository root with the existing virtual environment:
+
+```powershell
+& scripts/build_windows_installer.ps1 -Compiler 'path\to\ISCC.exe'
+```
+
+Use Inno Setup 7.1.1. If PowerShell blocks local scripts, a process-only invocation
+is `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build_windows_installer.ps1 -Compiler 'path\to\ISCC.exe'`;
+this does not change the saved system execution policy.
+
+Preparation checks the clean-build flag and each payload hash against
+`dist/windows/Desktop2FA-manifest.json`. Only explicitly listed files enter the
+installer; additional files beside the EXE are excluded. This trusts the local
+manifest and build host; hashes alone do not authenticate an external download.
+Compiler inputs are invalidated before preparation so a failure cannot reuse
+previous generated inputs through the build script.
+
+## Validation scope and remaining release checks
+
+Maintainer-reported clean-host results are recorded below, separately from local
+checks. They cover normal install/launch/reinstall/uninstall, retained synthetic
+vault and GUI language, running-app guards, installer revision upgrade/downgrade
+and a destination-write failure. No real vaults were used.
+
+Release-wide checks in #128 still include explicit OS build/architecture details,
+Unicode account paths, full translation/scaling review and any final signing
+decision. Test fixtures cover a changed installer revision with unchanged
+application code; each future changed application payload needs its own upgrade
+regression. Cancellation, full-disk behavior and every possible I/O error are not
+claimed. Byte-for-byte preservation was checked for a synthetic marker; synthetic
+vault preservation was confirmed by successful unlock rather than hash comparison.
+
+## Local development evidence
+
+- 49 installer/build-policy and fixture-bundling tests passed using synthetic fixtures.
+- Targeted Ruff and Black checks passed; `mypy src` passed for 70 source files.
+- Wizard compilation including process and downgrade guards succeeded using
+  Inno Setup 7.1.1. Maintainer-reported runtime results are recorded below.
+- Compiler bootstrap: official `jrsoftware/issrc` release `is-7_1_1`, x64 installer
+  SHA256 `8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0`;
+  Windows Authenticode validation returned `Valid`, publisher `Pyrsys B.V.`.
+- The payload is the previously accepted r3 build at source `585c525`. No installer
+  lifecycle operation was run in the development account; the maintainer performed
+  the clean-host checks separately using synthetic vaults.
+- The build writes installer/compiler/manifest hashes to the adjacent `.exe.json`.
+- The maintainer approved the logo-bearing wizard preview on 2026-12-05. This is
+  visual acceptance, not evidence of install/upgrade/uninstall or data retention.
+  Approved preview SHA256:
+  `6b2051f17d0d5b3221ab5163786ee297f57a0866844fcf9d756031eb97759525`.
+- The maintainer reported all first-batch manual steps successful on a separate
+  Windows 11 computer without Python: offline installation from a normal account,
+  desktop shortcut left unchecked, launch from Start, creation of a synthetic
+  vault outside the application directory, GUI language selection, normal close,
+  same-version reinstallation, retained language and successful vault unlock.
+  This is maintainer-reported evidence, not an automated runtime result.
+  Exact Windows build and explicit x64 confirmation were not supplied.
+  Same-version reinstallation does not establish upgrade compatibility.
+- The maintainer subsequently reported all second-batch steps successful on the
+  same Windows 11 computer without Python: installation and uninstall refused
+  while the application was open and left it running; after normal close,
+  uninstall succeeded, removed the Start shortcut and preserved the synthetic
+  vault; reinstallation retained the selected language and the vault could be
+  unlocked. These are manual observations; byte-for-byte vault preservation was
+  not independently measured or confirmed with hashes. Installer revision
+  upgrade/downgrade results are recorded in the fixture section below.
+- The maintainer reported no SmartScreen or unknown-publisher warning during the
+  clean-host tests. The installer is unsigned; this observation does not establish
+  reputation or guarantee warning-free installation elsewhere.
+
+## Manual handoff for the approved preview
+
+Use a disposable Windows 11 x64 account or VM without Python, with networking
+disabled. Do not select any real vault. Windows Sandbox and common VM command-line
+tools were not found on the development host; no isolated runtime run is claimed.
+
+1. Verify the installer SHA256 against the approved preview above. Run it from a
+   normal, non-elevated account. Check Polish/non-ASCII paths if available.
+2. Leave the desktop shortcut unchecked. Install and launch from Start. Confirm
+   that the application starts locked and the logo/version are correct.
+3. Create a synthetic vault outside the application directory, add a synthetic
+   account, select a different GUI language, then close the application normally.
+   Record the vault SHA256 locally; no vault, secret or code belongs in reports.
+4. Run the same installer again. Confirm the synthetic vault still opens and
+   language persists. This verifies reinstallation, not a distinct-version upgrade.
+5. With Desktop-2FA open, try the installer and uninstaller. Both should refuse
+   to proceed and leave the application running. Close it normally before retrying.
+6. Uninstall through Windows Settings. Check removal of Start/desktop shortcuts
+   and that the synthetic vault still exists with the same SHA256. Reinstall and
+   check that the GUI language persists and the synthetic vault opens.
+
+Report Windows version/architecture, whether Python was absent, steps completed,
+and any fixed error message or SmartScreen observation. Do not report user paths
+or credentials. Installer revision upgrade/downgrade and failure-path evidence
+are recorded below. Public release and signing approval remain separate from
+installer acceptance; no publication is authorized by these test results.
+
+## Installer revision lifecycle fixtures
+
+For #125, two explicitly labelled TEST ONLY installers use the accepted 0.11.0
+payload unchanged, with installer revisions `0.11.0.1` and `0.11.0.2`. They are
+not application releases and do not claim compatibility with a future application
+version. The ordinary build still derives its version from the payload manifest;
+the project/runtime version remains unchanged.
+
+Build them sequentially (they share staging inputs):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build_windows_installer.ps1 -Compiler build/tooling/InnoSetup/ISCC.exe -LifecycleTestRevision 1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build_windows_installer.ps1 -Compiler build/tooling/InnoSetup/ISCC.exe -LifecycleTestRevision 2
+.venv/Scripts/python.exe scripts/windows_installer.py bundle-tests
+```
+
+The fixtures share the production installer script, guards and file inventory,
+but use a separate AppId, `Desktop-2FA TEST ONLY` shortcut/uninstall name and
+`%LOCALAPPDATA%\Programs\Desktop-2FA-Installer-Test` directory. Revision 1 installs
+an extra synthetic text marker, absent from revision 2, to detect cross-version
+file mixing. Neither fixture changes the accepted product installation. If
+manually launched, their unchanged EXE would still use the ordinary GUI preference
+identity; the automated script never launches the application or reads settings.
+
+`scripts/test_windows_installer_lifecycle.ps1` requires a fresh test directory,
+verifies both package hashes, and tests:
+
+- Fresh revision 1 installation, registry version, Start target and all payload hashes.
+- Revision 2 destination occupied by a synthetic file: installation must fail,
+  preserving that file and revision 1 registration, shortcut and all payload hashes.
+- Successful upgrade to revision 2, with separate old/new payload directories.
+- Downgrade rejection and same-revision repair, preserving revision 2.
+- Uninstall removes both executable versions and the test registration/shortcut,
+  while an unknown synthetic file survives byte-for-byte, even inside the app directory.
+
+The script uses silent mode, with no administrator rights, network or Python.
+It only deletes the exact synthetic collision file it created, without recursive
+cleanup; the preservation marker is deliberately retained. An unexpected failure
+stops the script and leaves evidence for inspection. Use a disposable account,
+close Desktop-2FA first, and do not substitute a real vault for either marker.
+Cancellation, full-disk behavior, arbitrary future payload upgrades and all
+possible I/O failures are not established by this procedure.
+
+Transfer `dist/windows/Desktop2FA-installer-lifecycle-tests.zip` to the clean test
+computer, extract it, close Desktop-2FA and run `Start-Tests.cmd` normally. Do not
+run it from inside the ZIP or elevate it. The launcher bypasses execution policy
+only for that PowerShell process. Expect six `PASS` lines, a final `DONE` line and
+exit code 0; report the first failing step otherwise. Bundling verifies both installer
+hashes and their common payload-manifest/installer-script provenance first.
+
+The maintainer reported all six fixture steps successful, with exit code 0,
+on the same separate Windows 11 computer without Python. This includes failed
+destination-write rollback preserving revision 1 files/registration/shortcut,
+upgrade to revision 2, downgrade rejection, repair, and uninstall preserving the
+unknown synthetic file byte-for-byte. These are reported results of the delivered
+runner, not locally observed runtime execution. Exact OS build, explicit x64 and
+the package-level hashes were not separately returned by the maintainer.
+
+Both TEST ONLY revisions compiled with Inno Setup 7.1.1. The delivered lifecycle
+ZIP SHA256 is `b877f78aa905b00d53dc1f7b397e1137c51d643beee45bdb77b2c908f6b9b562`.
+The runner passed PowerShell syntax validation; targeted Ruff, Black and
+`git diff --check` passed. No installer lifecycle operations were run locally.
+The accepted ordinary installer is retained unchanged as
+`Desktop2FA-0.11.0-win11-x64-approved-preview.exe`.
+
+After introducing the isolated fixture mode and suppressible silent-mode guard
+messages, the ordinary installer was compiled again from the same final installer
+script as both fixtures (script SHA256
+`d3dd15432f056fa93fe89e0429f407fed8314bad4900533ff6ed4e31b65b4192`).
+Its SHA256 is `60a3cfdd775090ee1ac2b1f32e6e9927af6cb1473358fe021f0f4d5c90b18d96`.
+This rebuilt ordinary artifact passed compilation; its exact-hash clean-host
+launch/reinstall confirmation remains pending. Earlier ordinary acceptance and
+the final-script fixture results must not be presented as that exact artifact's
+runtime evidence.

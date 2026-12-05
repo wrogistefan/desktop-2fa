@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Prepare a per-user offline Windows installer from the verified EXE manifest,
+  with normal shortcuts and version-separated payloads. Maintainer clean-Windows
+  checks passed for install/reinstall/uninstall and installer revision lifecycle.
+  Show the approved logo on welcome/completed pages and in the wizard header.
+  Add isolated TEST ONLY installer revisions and a Python-free lifecycle runner
+  for upgrade, downgrade, destination-write failure and uninstall verification.
+
 - Prepare the Windows product executable build with consistent version resources,
   pinned inputs, artifact hashes and reduced offline Qt dependency collection.
   Use the approved d2FA icon with an enlarged digit 2 for the EXE, window and taskbar.

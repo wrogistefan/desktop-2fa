@@ -2,7 +2,9 @@
 
 The [Windows executable build](windows-executable.md) defines the product onedir
 build, pinned inputs, Windows version resources and packaged-payload checks.
-It is separate from the historical feature-preview scripts and the future installer.
+It is separate from the historical feature-preview scripts. The
+[per-user Windows installer](windows-installer.md) packages that verified payload
+with Inno Setup and documents clean-host lifecycle checks.
 
 The experimental [shared transfer native boundary](../native/README.md) has
 separate developer source/ABI/build gates. Ordinary vault/TOTP use does not
