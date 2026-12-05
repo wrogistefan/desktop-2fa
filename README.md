@@ -58,7 +58,7 @@ See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/bl
 ### Installation
 
 The Windows desktop installer is being prepared for v1.0; it runs without Python.
-See [installer instructions and validation evidence](docs/windows-installer.md).
+See [installer instructions and validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/89c59d601acff4a754c564cad38b2df56d2f7e17/docs/windows-installer.md).
 Public Windows release approval remains pending. The Python CLI installation is:
 
 ```bash

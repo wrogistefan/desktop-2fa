@@ -199,7 +199,7 @@ messages, the ordinary installer was compiled again from the same final installe
 script as both fixtures (script SHA256
 `d3dd15432f056fa93fe89e0429f407fed8314bad4900533ff6ed4e31b65b4192`).
 Its SHA256 is `60a3cfdd775090ee1ac2b1f32e6e9927af6cb1473358fe021f0f4d5c90b18d96`.
-This rebuilt ordinary artifact passed compilation; its exact-hash clean-host
-launch/reinstall confirmation remains pending. Earlier ordinary acceptance and
-the final-script fixture results must not be presented as that exact artifact's
-runtime evidence.
+The maintainer subsequently confirmed the rebuilt ordinary artifact passed the
+requested clean-host reinstallation, application launch and synthetic vault
+unlock on the separate Windows 11 computer without Python. This final confirmation
+is distinct from the earlier preview and TEST ONLY fixture results.
