@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Require cryptography 51.0.1 or newer and pin Windows builds to 51.0.1,
+  replacing the dependency affected by seven security advisories. Vault format,
+  AES-256-GCM and Argon2id parameters remain unchanged; no migration is needed.
+
 - Recover GUI session state and release the password reference when starting
   a vault worker raises an exception.
 
