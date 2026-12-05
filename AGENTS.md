@@ -5,6 +5,7 @@
 - Wyjaśniaj decyzje i wyniki po polsku, prostym językiem. Zachowuj język i styl istniejącego kodu oraz dokumentacji.
 - Przed większą zmianą przedstaw krótki plan, ryzyka i sposób sprawdzenia wyniku. Kontynuuj pracę w uzgodnionym zakresie bez dodatkowej rundy zatwierdzania planu.
 - Wprowadzaj małe, celowe zmiany. Nie łącz poprawki z przebudową niezwiązanych modułów ani nie nadpisuj cudzych zmian.
+- Przed scaleniem PR przejrzyj uwagi Kilo i przedstaw ich rozstrzygnięcia użytkownikowi. Jeśli Kilo zgłosiło uwagi, scalenie wymaga jawnego zatwierdzenia tych rozstrzygnięć przez użytkownika; zielone CI ani ogólna zgoda na scalenie nie zastępują tej akceptacji.
 - Podawaj uruchomione kontrole, ich wynik i ograniczenia. Nie deklaruj sukcesu testów, których nie uruchomiono, ani bezpieczeństwa na podstawie samych testów.
 
 ## Wspólny standard bezpieczeństwa 2FA

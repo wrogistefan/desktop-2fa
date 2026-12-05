@@ -32,6 +32,9 @@ $compilerVersion = (& $Compiler --version 2>&1 | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or $compilerVersion -ne '7.1.1') {
     throw 'This build requires Inno Setup 7.1.1.'
 }
+if (-not (Test-Path -LiteralPath '.venv/Scripts/python.exe' -PathType Leaf)) {
+    throw 'Virtual environment not found at .venv/Scripts/python.exe. Follow docs/development.md before building.'
+}
 & .venv/Scripts/python.exe scripts/windows_installer.py
 if ($LASTEXITCODE -ne 0) { throw 'Installer payload preparation failed.' }
 $payloadManifest = Get-Content -Raw build/windows-installer/payload-manifest.json | ConvertFrom-Json

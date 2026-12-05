@@ -301,7 +301,8 @@ CI for `99b631d` passed all jobs except one Windows 3.12 build-wrapper test,
 which exceeded a 20-second subprocess deadline. The wrapper tests now allow
 60 seconds for cold PowerShell startup and discard unused stdout/stderr streams;
 their file assertions are unchanged. Both affected tests passed
-locally after the adjustment. The next CI result remains pending.
+locally after the adjustment. Full CI subsequently passed for `b4bcc2f` in
+run 47558948009; evidence-only follow-up `05f2adf` also passed its main CI.
 
 ### Native API review notes
 
@@ -333,3 +334,32 @@ locally after the adjustment. The next CI result remains pending.
   replacement; automatic retries would hide a publication failure. Compiler
   locking and early output invalidation remain intentional despite the newer
   review's suggestions to shorten/reorder them, which would undo earlier fixes.
+
+### Kilo review dispositions awaiting maintainer approval
+
+The following covers the open Kilo threads on PR #150 as reviewed on
+2026-12-05, including repeated comments. No thread is treated as approved merely
+because CI passed. The maintainer must approve these dispositions before merge.
+
+| Thread suffix(es) (`discussion_r...`) | Disposition and evidence |
+| --- | --- |
+| 4812852886, 4812852906 | Retain platform guards: Linux mypy requires Windows ctypes code to be narrowed inside each method; the native message function also remains safe to call on other platforms. |
+| 4812852891 | No pointer truncation: declared native argument/return types are pointer-sized, and Python integers have arbitrary precision; frozen support is Windows x64. |
+| 4812852894, 4812852919 | Named SYNCHRONIZE constants are optional readability work; the current value is correct on both sides. No behavior change proposed. |
+| 4812852901 | Keep the supported legacy folder wrapper for this slice. Migrating to the newer known-folder API would require a separate identity/compatibility review; deprecation alone does not mean failure on Windows 11. |
+| 4812852903 | Reject the proposed HRESULT relaxation: Microsoft documents an empty path for S_FALSE. Only S_OK with a non-empty profile identity is accepted. |
+| 4812852909, 4812926112, 4813011759 | Retain ExitStack: it restricts the OSError handler to guard entry while keeping the marker alive through GUI execution. The suggested try/with form would also mask GUI I/O errors; the existing regression checks they propagate. |
+| 4812852913, 4812852944 | Protocol hashing and breaking-change versioning are documented above. Synthetic Unicode native interoperability was exercised locally; protocol changes require mixed-version planning. |
+| 4812852916, 4812852921 | Presence markers have no owner/wait protocol; last-handle closure removes them. Default current-user permissions are assumed and access failures stop installation. These contracts are documented above. |
+| 4812852923 | Keep numeric version validation: three bounded product components and the optional fourth test revision fit Inno version comparison; unsupported version formats are rejected. |
+| 4812852924 | Missing protocol metadata already fails closed because None != 1. Adding a default value would not change the result. |
+| 4812852926 | Hardcoded fixture versions apply only to the QA bundler, not production builds. Update the runner and fixture descriptors together as documented above. |
+| 4812852930 | Retain the launcher generation: existing assertions check the interactive switch, runner command and exit-code propagation. No observed failure requires a template rewrite. |
+| 4812852932 | Path.replace already uses os.replace; the temporary file is cleaned up and the previous bundle survives failure. Do not mask publication failures with retries. |
+| 4812852934, 4812852937, 4812852941 | Keep compilation under the build lock and invalidate outputs early. These prevent mixed payloads and stale delivery artifacts; the second cleanup is harmless defensive handling. |
+| 4812852948, 4812852951 | Native compiler probe is local and synthetic; it checks real Inno/Python UTF-8 hashing, not actual profile lookup. The maintainer's real installed-app/installer tests supplement it. CI compiler provisioning remains #126. |
+| 4812852955, 4812852956 | Unit fixtures intentionally isolate bundling. Real EXEs for 0.11.0 and 0.11.1 were separately rebuilt, and the maintainer explicitly confirmed clean-host About/language/same-vault upgrade checks. Full artifact-build CI remains #126. |
+| 4812926116, 4813011754 | Addressed: the installer build wrapper now reports a clear missing-venv error before invoking Python, after existing compiler validation and stale-output invalidation. |
+
+This review follow-up changes a build-time diagnostic and documentation only;
+it does not alter the accepted application payload or compiled installer bytes.
