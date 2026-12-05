@@ -222,7 +222,12 @@ requested clean-host reinstallation, application launch and synthetic vault
 unlock on the separate Windows 11 computer without Python. This final confirmation
 is distinct from the earlier preview and TEST ONLY fixture results.
 
-## Review follow-up (new artifacts pending)
+## Review follow-up
+
+2026-12-05: after receiving the reviewed lifecycle ZIP identified below, the
+maintainer reported that the tests passed on the separate Windows test host.
+The report did not separately enumerate the two interactive GUI checkpoints;
+do not infer individual About-version, language or vault results from it.
 
 Sourcery's review identified build serialization/stale outputs, the WMI startup
 race and availability limits, an existing desktop shortcut retaining an old
