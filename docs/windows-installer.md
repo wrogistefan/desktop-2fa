@@ -226,8 +226,9 @@ is distinct from the earlier preview and TEST ONLY fixture results.
 
 2026-12-05: after receiving the reviewed lifecycle ZIP identified below, the
 maintainer reported that the tests passed on the separate Windows test host.
-The report did not separately enumerate the two interactive GUI checkpoints;
-do not infer individual About-version, language or vault results from it.
+The maintainer subsequently explicitly confirmed both interactive GUI
+checkpoints: About showed 0.11.0 then 0.11.1, the language was retained and
+the same synthetic vault unlocked successfully after the upgrade.
 
 Sourcery's review identified build serialization/stale outputs, the WMI startup
 race and availability limits, an existing desktop shortcut retaining an old
@@ -241,7 +242,7 @@ checking that both shortcuts advance and are removed by uninstall.
 
 These changes require a newly built guarded EXE and installer; earlier runtime
 results remain evidence only for their recorded hashes. New clean-host acceptance
-is pending. Local native interoperability tests compile a non-installing Inno
+was subsequently reported successful above. Local native interoperability tests compile a non-installing Inno
 probe from the actual guard code and exercise synthetic Unicode identities against
 the Python marker API; they do not install anything or open preferences/vaults.
 
@@ -285,7 +286,7 @@ startup/manual lock). The 0.11.0 source is `99b631d`; synthetic 0.11.1 source is
 local detached commit `6e6acbc`, whose diff from its parent contains only
 `pyproject.toml` and `src/desktop_2fa/__init__.py` version declarations.
 
-Delivered reviewed artifacts (clean-host confirmation still pending):
+Delivered reviewed artifacts (maintainer clean-host confirmation recorded above):
 
 - Application-upgrade ZIP SHA256:
   `adda4cdfb1cbb07a29e541ee1cd4c2f4323e95050cf3733b3992b47d56d7f6a8`.
