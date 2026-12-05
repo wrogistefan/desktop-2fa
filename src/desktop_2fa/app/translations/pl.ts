@@ -17,7 +17,6 @@
 <message><source>Could not change language.</source><translation>Nie udało się zmienić języka.</translation></message>
 <message><source>Vault locked</source><translation>Skarbiec zablokowany</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>Odblokuj vault, aby kontynuować.</translation></message>
-<message><source>Development preview</source><translation>Wersja demonstracyjna</translation></message>
 <message><source>Create vault</source><translation>Utwórz skarbiec</translation></message>
 <message><source>Open existing vault</source><translation>Otwórz istniejący skarbiec</translation></message>
 <message><source>Unlock vault</source><translation>Odblokuj skarbiec</translation></message>

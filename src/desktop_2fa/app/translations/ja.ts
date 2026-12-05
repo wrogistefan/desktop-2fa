@@ -17,7 +17,6 @@
 <message><source>Could not change language.</source><translation>言語を変更できませんでした。</translation></message>
 <message><source>Vault locked</source><translation>保管庫はロックされています</translation></message>
 <message><source>Unlock your vault to continue.</source><translation>続行するには保管庫のロックを解除してください。</translation></message>
-<message><source>Development preview</source><translation>開発プレビュー</translation></message>
 <message><source>Create vault</source><translation>保管庫を作成</translation></message>
 <message><source>Open existing vault</source><translation>既存の保管庫を開く</translation></message>
 <message><source>Unlock vault</source><translation>保管庫のロックを解除</translation></message>

@@ -1,6 +1,11 @@
 # Documentation
 
-Start with the [user manual](user_manual.md) for current commands, global option
+For the Windows desktop v1.0 workflow, start with the
+[Windows user guide](windows-user-guide.md): installation without Python, first
+vault, accounts/QR, encrypted backups and recovery. Public release approval
+remains pending; check About for your build's actual version.
+
+Use the [CLI/Textual manual](user_manual.md) for commands, global option
 placement, password files, recovery and exit/output contracts. Examples use
 synthetic data; choose a temporary vault with `--vault` when trying them.
 

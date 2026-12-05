@@ -16,6 +16,7 @@ from desktop_2fa.app import about
 from desktop_2fa.app.about import LegalTextUnavailable, legal_text
 from desktop_2fa.app.config import GuiPreferences
 from desktop_2fa.app.localization import Localization
+from desktop_2fa.app.window import text
 from tests.test_gui_shell import shell as shell
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,9 +28,8 @@ def test_offline_metadata_matches_project_and_exact_legal_documents(shell):
         "project"
     ]["version"]
     assert about.PRODUCT_VERSION == __version__ == version
-    assert (
-        version in window.about.text() and "Development preview" in window.about.text()
-    )
+    assert version in window.about.text()
+    assert "Development preview" not in window.about.text()
     assert (
         "Łukasz Perek" in window.about.text()
         and "Apache License 2.0" in window.about.text()
@@ -90,6 +90,16 @@ def test_live_languages_persist_and_retranslate_open_license(
     assert window.license_dialog.windowTitle() == license_label
     assert viewer.toPlainText() == original
     assert __version__ in window.about.text() and "%1" not in window.about.text()
+    assert window.about.text() == "\n".join(
+        [
+            about.PRODUCT_NAME,
+            "",
+            text("Version: %1").replace("%1", __version__),
+            "",
+            text("Author: %1").replace("%1", about.AUTHOR),
+            text("License: %1").replace("%1", about.LICENSE_NAME),
+        ]
+    )
     window.license_dialog.close()
     app.processEvents()
     assert window.license_dialog is None

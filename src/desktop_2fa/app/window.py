@@ -280,8 +280,6 @@ class DesktopWindow(QMainWindow):
             PRODUCT_NAME
             + "\n\n"
             + text("Version: %1").replace("%1", PRODUCT_VERSION)
-            + "\n"
-            + text("Development preview")
             + "\n\n"
             + text("Author: %1").replace("%1", AUTHOR)
             + "\n"
