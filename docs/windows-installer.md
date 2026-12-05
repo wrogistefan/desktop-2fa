@@ -432,9 +432,37 @@ the maintainer's exact-artifact Windows 11 checks and final #128 acceptance.
 Same-version repair here supplements the separately recorded 0.11.0 → 0.11.1
 maintainer upgrade test; it is not a replacement for it.
 
-Local #126 preparation: 40 gate/candidate tests, targeted Ruff/Black, workflow
-lint and PowerShell syntax checks passed. Actual hosted-runner evidence is
-pending; this preparation does not close #126 or authorize merge/publication.
+Local #126 checks: 97 focused gate/candidate/build/installer tests passed, with
+Ruff, Black, mypy source (71 files), workflow lint and PowerShell syntax checks.
+Black checks include project files and exclude the unrelated untracked
+`native/tools/check_replay.py`, which was left unchanged.
+
+Hosted evidence (2026-12-05):
+
+- [Run 47567573828](https://github.com/wrogistefan/desktop-2fa/actions/runs/47567573828)
+  failed on the initial all-wheels-only dependency policy. Subsequent build,
+  upload and publishing steps were skipped and the CI gate failed, demonstrating
+  that packaging failure cannot produce a retained candidate or pass the gate.
+- [Run 47568884489](https://github.com/wrogistefan/desktop-2fa/actions/runs/47568884489)
+  passed the full existing CI graph and the new Windows job, including compiler
+  bootstrap, both builds, copied-payload smoke, native Inno/Python guard test,
+  actual install/EXE-window/running-app guards/repair/uninstall and artifact upload.
+  Branch head: `b0327b370e51c20eaa86ae0d3dd690f8d3e6044d`; actual merge checkout:
+  `9ea64ad75f62e92ec4fc3035b4d1e57b70c9eb8f`.
+- Downloaded artifact `15953423531` was checked independently after upload:
+  ZIP/sidecar, exact required members, every provenance/inventory hash, source
+  identity, installer hash and installed-smoke results agree. The payload has
+  231 files and records cryptography 51.0.1. Compared with the earlier local
+  176-file build, this runner collected additional Windows API-set/UCRT DLLs and
+  pip REQUESTED metadata. This host-dependent inventory is recorded, not silently
+  pruned or presented as the previously accepted clean-Windows binary.
+- Candidate ZIP SHA256:
+  `278689d495ea81f80edf4a3a784491c4bbcba1bb02e7d04f955cdeca977d08ad`.
+- Contained installer SHA256:
+  `5efea559359cc784e44a5cbd76e7eaa00c49bf5961ba524e2ec4108b8cd86cdb`.
+
+These are automated hosted-runner results; no new maintainer Windows 11 result
+is inferred for this candidate. This evidence does not authorize merge/publication.
 
 Review follow-up for #126: the download now has a 30-second connection timeout
 and a 120-second stalled-read timeout in PowerShell >=7.4 (Kilo); the job's
