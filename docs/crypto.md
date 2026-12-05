@@ -38,6 +38,34 @@ remain unchanged. Python >=3.11 and Windows 11 x64 remain supported targets;
 upstream no longer provides 32-bit Windows or Intel macOS wheels, so those
 platforms cannot assume a prebuilt dependency wheel.
 
+Validation for #151 (2026-12-05, source `d3c5ab4`):
+
+- [CI run 47560737287](https://github.com/wrogistefan/desktop-2fa/actions/runs/47560737287)
+  passed the full seven-job OS/Python matrix, Quality, Package and six CLI minimum
+  combinations. Each Windows full-suite job reported 1721 passed / 17 skipped;
+  GUI Windows Python 3.11/3.13 checks passed (378 cases on Python 3.13).
+  This includes the unchanged historical vault fixtures and negative/error cases.
+- Locally: Ruff, Black (169 files), mypy (70 source files), pip check and five
+  focused crypto cases passed with cryptography 51.0.1 / OpenSSL 4.1.1. The first
+  full local run encountered fixture setup errors; the slower workspace-temp
+  retry was stopped after the full CI matrix passed. Neither local attempt is
+  reported as a successful full regression.
+- The clean-source Windows EXE build verified 176 files. Its isolated copied
+  payload passed five-language, PNG/JPEG, synthetic vault roundtrip,
+  wrong-password file preservation and locked-startup/manual-lock checks.
+- An isolated integration checkout (`bbd46115838a878fb0542e6d746d931704f8b4c7`)
+  combines installer PR #150 at `8b735bd` with this dependency change, without
+  merging either PR to main. It built and verified 176 payload files, passed the
+  same isolated smoke, and passed 31 installer/guard tests with one skip.
+  Inno Setup 7.1.1 produced a test installer with SHA256
+  `c3d484bb36bcfd323ad7786b5623777941c39e406ae963b542029144068152e0`.
+  Clean-Windows acceptance of this new artifact remains pending; earlier
+  maintainer results apply only to the previously recorded installer hashes.
+
+The seven Dependabot alerts remain visible until the corrected manifests reach
+the default branch. They were not dismissed. No public release is authorized by
+these checks.
+
 ### Key derivation
 
 The implementation calls Argon2id through `argon2-cffi` with:
