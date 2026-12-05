@@ -1,0 +1,142 @@
+# Desktop-2FA 1.0.0 candidate acceptance — #128
+
+Status: preparation, not a published release. The maintainer approved **1.0.0**
+as the version of the unpublished candidate. No `v1.0.0` tag, public Windows
+release or PyPI publication is authorized by this preparation. Public installer
+signing remains a maintainer decision; candidate builds remain unsigned and
+incur no signing expenditure.
+
+This is the current release checklist. The [0.11.0 checklist](release_checklist.md)
+and earlier captures are historical evidence, not v1.0 acceptance.
+
+## Scope and compatibility
+
+Windows 11 x64 desktop application, installed per user without Python. Includes
+create/open/unlock, account search and live codes, explicit Copy, manual/QR
+account creation, label editing/deletion, encrypted backup/restore, five GUI
+languages, Settings/About, approved branding and offline installer upgrades.
+See the [Windows user guide](windows-user-guide.md).
+
+The major version introduces the Windows desktop product. It does not change
+the encrypted vault format, Argon2id/AES-256-GCM parameters, TOTP settings or
+historical fixture compatibility. CLI/Textual commands and explicit paths remain
+available; `.d2fa` is a filename convention, not a format migration. Existing
+CLI legacy/current default-name ambiguity still requires an explicit path.
+No migration or password reset is introduced. Preserve an encrypted backup and
+the password before upgrading; an older installer is not a recovery mechanism.
+
+The Windows payload excludes Watch/transfer, Textual, CLI and Qt network modules.
+Experimental transfer sources in the repository are outside v1.0 desktop support
+and do not imply a supported Watch feature in the ordinary Python wheel. Windows
+10, ARM64, MSIX/Store and synchronization remain outside this milestone.
+
+## Evidence and candidate identity
+
+Results are recorded against actual sources and hashes, not inferred from a green
+older PR. The live acceptance record is [#128](https://github.com/wrogistefan/desktop-2fa/issues/128)
+and its release PR. Keep the candidate ZIP, checksum, installer evidence,
+payload manifest, smoke reports and provenance together.
+
+| Item | Required evidence / current state |
+| --- | --- |
+| Application/package version | `pyproject.toml`, `__version__`, CLI, wheel metadata, About and EXE/installer resources agree on 1.0.0 |
+| Source | Release PR HEAD plus actual CI checkout SHA and source fingerprint in the candidate provenance |
+| Candidate | Exact CI run/attempt, ZIP SHA256 and contained installer SHA256; record in the release PR before handoff |
+| Local validation | 85 focused version/About/build/release/link tests passed; Ruff, Black (176 tracked Python files) and mypy src (71 files) passed. Full pytest including GUI is running; live result in the release PR |
+| Hosted validation | Full CI gate, cross-platform tests, GUI 3.11/3.13, wheel/sdist checks, isolated wheel/CLI boundaries and Windows candidate lifecycle |
+| Security alerts | 2026-12-05 GitHub API check: 0 open Dependabot alerts and 0 open CodeQL alerts. Recheck before publication; do not dismiss findings to make a release green |
+| Manual acceptance | Maintainer result for the exact handed-off candidate on clean Windows 11 x64 without Python |
+| Public signing | Undecided; candidate is unsigned. Signing changes installer bytes and requires a new checksum and artifact verification |
+| Merge/tag/publication | Separate maintainer authorization; Kilo dispositions require explicit approval if Kilo raises findings |
+
+CI's Windows Server runner has Python. Its real install/launch/repair/uninstall
+checks do not establish clean-Windows-11 acceptance. SHA256 records integrity
+against the recorded bytes; it does not authenticate an untrusted download or
+constitute a security audit. Retained CI candidates expire after 14 days: archive
+the accepted files and evidence before expiry.
+
+## Automated checks
+
+Use the existing virtual environment from the repository root:
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=build/v1-rc-full-tests
+.venv/Scripts/python.exe -m ruff check .
+$trackedPython = @(git ls-files -- '*.py')
+.venv/Scripts/python.exe -m black --check --workers 1 @trackedPython
+.venv/Scripts/python.exe -m mypy src
+```
+
+The tracked-file Black invocation protects unrelated untracked user files; it
+does not exempt tracked code. Do not rerun pytest with an occupied `--basetemp`
+unless that directory contains only disposable test data. Full CI also builds
+wheel/sdist, runs `twine check`, installs the wheel outside the checkout and
+checks minimum Typer/Click combinations. Windows CI validates the frozen source,
+resources/native inventory, copied-payload smoke, native installer guards and
+the real installed lifecycle before retaining the versioned candidate.
+
+The old TEST ONLY installer-revision runner is deliberately tied to 0.11.0 and
+its synthetic 0.11.1 fixture. It is historical #125 evidence, not the 1.0.0
+upgrade procedure. Use the ordinary candidate installer for the checks below.
+
+## Final clean-Windows handoff
+
+Use only clearly synthetic accounts and a disposable vault. Do not send a real
+password, setup QR, setup key, generated code or vault in a report. Record Windows
+edition/build, x64, Python absent, the ZIP/installer checksums and test results.
+
+1. **Verify and install offline.** Compare the transferred ZIP with its supplied
+   SHA256, extract it, then compare the ordinary installer with the hash in its
+   evidence. Disable networking. Install as a normal user with the optional
+   desktop shortcut unchecked; start from Start. Record any Windows warning.
+2. **Version, language and access.** About must show **1.0.0**, author/license
+   and no demonstration label. Check all five language selections and remembered
+   preference after restart. Briefly confirm keyboard/focus, Narrator and native
+   Windows scaling/monitor behavior. Earlier Narrator/scaling/translation-quality
+   acceptance is already recorded under closed #113/#114/#115/#131; this is final
+   packaging confirmation, not a request to repeat the linguistic review.
+3. **Vault and failure safety.** Create a new synthetic `.d2fa` vault, lock it,
+   reject a wrong password, then unlock correctly. Open a separate deliberately
+   damaged *copy* and confirm refusal without replacement. Check native Create/Open
+   directory suggestions and custom location, including a non-ASCII path. Existing
+   destinations must be refused. Confirm manual and five-minute idle lock.
+4. **Account workflow.** Add a synthetic account manually and one through each
+   agreed QR image source (PNG/JPEG selection and explicitly pasted image). Review
+   before saving; cancel another import. Search, inspect changing codes/countdown,
+   copy explicitly into a local disposable text field, edit labels and delete a
+   selected entry with confirmation. Never include a code in the report.
+5. **Recovery.** Export an encrypted backup to a separate file. Restore it to a
+   new destination while locked and unlock it with the backup password. Confirm
+   wrong-password and occupied-destination refusal, with source/working vaults
+   preserved. This does not test forgotten-password recovery: none exists.
+6. **Real upgrade from 0.11.0.** If the approved 0.11.0 installer is still present,
+   use a synthetic vault and chosen language there first. Close every window,
+   install the ordinary 1.0.0 candidate, then check About, language and unlock the
+   **same file**. Record its hash before/after upgrade, before any intentional
+   edits. Otherwise use a disposable clean host/account for the baseline first;
+   do not downgrade a working installation. Keep the baseline installer separate
+   from the candidate and identify both hashes.
+7. **Repair, guards and uninstall.** While the app is open, installation and
+   uninstall must refuse and leave it running. Close it, repair with the same
+   1.0.0 installer and check the same vault/preferences. Uninstall must remove
+   application shortcuts but retain the vault and backup. Reinstall and unlock
+   the retained file. Record results; preserve copies before intentional deletion.
+
+If any check fails, keep #128 open, preserve synthetic evidence and fix the
+blocker. A successful script exit alone does not establish a visual, accessibility
+or backup-recovery result. A previous warning-free unsigned installation does
+not guarantee SmartScreen behavior on another machine.
+
+## Publication gate
+
+- [ ] Exact candidate identity and automated evidence recorded in the release PR.
+- [ ] Final clean-Windows result confirmed by the maintainer; blockers resolved.
+- [ ] Review complete; Kilo dispositions explicitly approved if any were raised.
+- [ ] Changelog, Windows guide, screenshots, version metadata and immutable README links agree with the candidate.
+- [ ] Public signing/unsigned policy explicitly decided; final bytes and hashes verified after any signing.
+- [ ] Separate merge, tag and publication authorization obtained as applicable.
+- [ ] Before publication, confirm tag/version agreement and provenance of the exact distributed artifacts; rerun relevant acceptance if artifact bytes or application behavior change.
+- [ ] After separately authorized publication, verify GitHub/PyPI assets, hashes and rendered documentation; record actual results.
+
+Do not mark unchecked or unperformed work as passed. This checklist does not
+authorize tag creation, publishing, certificate purchases or Store submission.

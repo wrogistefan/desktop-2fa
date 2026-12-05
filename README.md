@@ -17,8 +17,8 @@ A secure, offline two-factor authentication (2FA) manager for desktop environmen
 The Windows desktop v1.0 workflow has a graphical interface, QR image import,
 encrypted backup/restore and an offline installer requiring no Python. See the
 [Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/74fb4b7d92a86bc3e6b3d3d253635972bea250ce/docs/windows-user-guide.md).
-Public Windows release approval remains pending; About reports the actual build
-version. The published 0.11.0 Python package and its CLI/Textual interface are
+The unpublished candidate is version **1.0.0**; public Windows release approval
+remains pending. About reports the actual build version. The published 0.11.0 Python package and its CLI/Textual interface are
 documented separately below.
 
 | Feature | Description |
@@ -81,7 +81,7 @@ Verify installation:
 
 ```bash
 python -c "import desktop_2fa; print(desktop_2fa.__version__)"
-# Output: 0.11.0
+# Prints the installed version (the unpublished candidate is 1.0.0).
 ```
 
 ### Basic Usage

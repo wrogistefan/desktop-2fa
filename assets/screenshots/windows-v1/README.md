@@ -3,9 +3,10 @@
 These are captures of the actual Qt GUI widgets, using source execution on
 Windows with the native `windows` Qt platform and Segoe UI. They are not
 mockups, terminal/Textual images, or proof of installation on a clean computer.
-The build version is currently **0.11.0**, as shown truthfully in About; the
-guide targets v1.0, whose version bump and final artifact acceptance belong to
-#128. The development-preview label has been removed in all five languages.
+The build version is **1.0.0**, the unpublished candidate approved for #128,
+as shown in About. Final installed-artifact acceptance and public release
+authorization remain separate. The development-preview label is absent in all
+five languages. The earlier 0.11.0 captures remain in Git history under #127.
 
 All accounts are explicitly synthetic (`mail@example.invalid`, `code@example.invalid`). The keys are
 public test data, unrelated to any real service. Password/secret fields are

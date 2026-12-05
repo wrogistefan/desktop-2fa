@@ -6,8 +6,9 @@ Python. It supports Windows 11 x64 and English, Polish, German, Italian and
 Japanese. Windows 10, ARM64, Microsoft Store distribution and device
 synchronization are outside the v1.0 release scope.
 
-This guide describes the v1.0 release target. Public release approval is still
-pending; **About** shows the actual version of the build you have installed.
+This guide describes the **1.0.0 candidate**, not an authorized public release.
+**About** shows the actual version of the build you have installed. Final
+acceptance is tracked in the [candidate checklist](release-v1.0.md).
 
 ## Install and start
 

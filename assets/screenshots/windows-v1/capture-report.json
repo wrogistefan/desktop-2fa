@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "1.0.0",
   "pyside6": "6.12.1",
   "method": "Qt widget grab; source execution with in-memory vault fixture",
   "qt_platform": "windows",
@@ -16,13 +16,13 @@
     "06-backups-en.png": "026a9c153717d4934869ae2402054fb0b22f2188503da5cb8f55b6371a41beee",
     "07-restore-en.png": "eafc07ed76cf21152de8694b6446ed5dbfa4aab114278870108caa1916c3184c",
     "08-settings-en.png": "af056acc23d539c2913a9e1b79f2fad5a6a49e1590e750ca9a0d19a8a339a076",
-    "09-about-en.png": "061dcc15d3ddeea8d4d1cbf0d584ae81d07d1238c99dd84fac3ba7109ed4c80d",
-    "10-about-pl.png": "336d9f53d3dddea26ccb3ff561e6fd50c38e9819ef6bf4fb2b235ca0336d8b8d",
+    "09-about-en.png": "ab709950ed30fe1fb4af7a3d7b9cc529f964037e1caaba68d7b4c1ce815f5e4a",
+    "10-about-pl.png": "334d66b49304dae0951ddc9e0d2d40ea706bf79adb10e3140802ed7f12439c76",
     "11-accounts-pl.png": "eb2225d938f85b832664a6aab86e8786339e5e545cf3b4e4cc5d6527efc815a3"
   },
   "sources_sha256": {
     "scripts/capture_windows_onboarding.py": "bf8652ba15244447f9844cd2b735d48c11d70f6aea8f1763efef3ac3f44de046",
-    "src/desktop_2fa/__init__.py": "5fa1f2356a69761a18a23e2d19a8374c5c5ac3334ed39fc578fc3949ec6f6c38",
+    "src/desktop_2fa/__init__.py": "7e5b1b6a9b86b55887ee22a9b27cb9e1cc5ff9df73fb3f9ef0683db49cc5dfc4",
     "src/desktop_2fa/app/__init__.py": "248ba7794840bbe903455a6ab00a1f774b330aff03c22769fb56eff87e7243ac",
     "src/desktop_2fa/app/about.py": "72e41dee57b2a332046e85ef0310f0f1bccf8ea12552b02c801a35d6245dc6cc",
     "src/desktop_2fa/app/account_changes.py": "6b6f17cf1d4b73d4f1a971822719252d3ae9a5297bb510317e65456fa411cb9e",

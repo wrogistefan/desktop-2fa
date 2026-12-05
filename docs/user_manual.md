@@ -161,7 +161,9 @@ pip install desktop-2fa
 The CLI requires Typer >=0.18.0 and Click >=8.0.0; pip resolves these requirements
 automatically. See the [dependency validation policy](ci.md#cli-dependency-bounds).
 
-This manual covers the Desktop-2FA 0.11.0.
+This manual covers the 1.0.0 candidate and the retained CLI/Textual contracts
+introduced in 0.11.0. Public 1.0.0 release approval remains pending; the currently
+published Python package may have an earlier version.
 The public Python `Vault.save()` and
 `Vault.load()` methods require an explicit, non-empty password. If you created
 a passwordless vault through the Python API in an earlier version, open and
