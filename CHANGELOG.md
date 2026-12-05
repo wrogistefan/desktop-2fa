@@ -110,6 +110,9 @@ authorization and exact artifact evidence are tracked in #128 and
 - Gate CI on verified Windows EXE/installer candidates, isolated packaged smoke,
   native guard interoperability, actual install/launch/repair/uninstall and immutable
   versioned candidate/checksum pairs. Verify pinned build inputs and Inno Setup.
+- Separate tag validation from PyPI publication. Uploading requires an explicit
+  manual CI run for a matching version tag with publication enabled, after full
+  validation; ordinary tag pushes and manual validation runs do not publish.
 - Scope documentation and GUI CI while retaining full shared-code, main and tag
   validation; incomplete or inconsistent results fail the required gate.
 
