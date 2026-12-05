@@ -305,6 +305,27 @@ def verify(root: Path) -> dict:
             root / name
         ).read_bytes():
             raise ValueError("Mismatched legal resource")
+    relative = Path("desktop_2fa/app/resources/desktop2fa.ico")
+    if (internal / relative).read_bytes() != (root / "src" / relative).read_bytes():
+        raise ValueError("Mismatched approved application icon")
+    import pefile
+
+    icon_data = (root / "src" / relative).read_bytes()
+    _, kind, count = struct.unpack_from("<HHH", icon_data)
+    if kind != 1 or count != 9:
+        raise ValueError("Invalid approved icon directory")
+    with pefile.PE(str(exe)) as image:
+        embedded = []
+        for resource in image.DIRECTORY_ENTRY_RESOURCE.entries:
+            if resource.id == pefile.RESOURCE_TYPE["RT_ICON"]:
+                for identifier in resource.directory.entries:
+                    for language in identifier.directory.entries:
+                        info = language.data.struct
+                        embedded.append(image.get_data(info.OffsetToData, info.Size))
+    for index in range(count):
+        *_, length, offset = struct.unpack_from("<BBBBHHII", icon_data, 6 + 16 * index)
+        if icon_data[offset : offset + length] not in embedded:
+            raise ValueError("EXE does not embed the approved application icon")
     metadata = json.loads((internal / "BUILD-INFO.json").read_text(encoding="utf-8"))
     if metadata["version"] != project_version(root):
         raise ValueError("Artifact version mismatch")

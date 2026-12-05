@@ -24,6 +24,7 @@ from .about import (
     LegalTextUnavailable,
     legal_text,
 )
+from .branding import application_icon
 from .config import GuiPreferencesError
 from .localization import Localization, TranslationError
 
@@ -48,6 +49,7 @@ class DesktopWindow(QMainWindow):
         self._notice_source = ""
         self._navigation_generation = 0
         self.setWindowTitle("Desktop-2FA")
+        self.setWindowIcon(application_icon())
         self.setFont(QFont("Segoe UI", 11))
         self.resize(1100, 740)
         self.setMinimumSize(800, 560)

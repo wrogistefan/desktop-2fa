@@ -89,14 +89,22 @@ transfer and networking implementation stay deferred.
 - [Versioned spec configuration](https://pyinstaller.org/en/stable/spec-files.html).
 - [Qt for Python with PyInstaller](https://doc.qt.io/qtforpython-6/deployment/deployment-pyinstaller.html).
 
-## Icon decision in progress
+## Approved icon
 
-The maintainer rejected the repository's original shield for this build and
-requested the site's text mark, considering `d2fa` instead of `2FA`.
+The maintainer approved `d2FA` with the digit 2 enlarged from 23 to 25 units
+(approximately 9%) on 2026-12-05, third row of `build/icon-review/comparison-r3.png`.
+The dark rounded background, light monospace letters and blue underline retain
+the site's text-mark style. The earlier shield and other lettering variants are
+not used.
 Reference: [site favicon at 15ed665](https://github.com/wrogistefan/desktop-2fa-site/blob/15ed66541b6ad9904beea8bf7bf4ef0122b80f3a/public/favicon.svg),
 from `experiment/totp-branding` (the default branch still contains the older
-shield). Local comparison: `build/icon-review/comparison.png`, both marks at
-16/24/32/48/64/128 px. These are proposals; neither is approved or installed yet.
+shield). Approved SVG and nine-size ICO are in `app/resources/desktop2fa.*`.
+The EXE resource and Qt window/application icons use that same ICO. A stable
+`Desktop2FA.Desktop` AppUserModelID groups Windows taskbar windows. No file
+association is registered. `scripts/generate_gui_icon.py` regenerates the ICO
+using Qt's SVG renderer and the build host's monospace font; regeneration should
+receive visual review before replacing the versioned icon. The product build
+uses the committed ICO and does not render text or depend on a font at runtime.
 The product name remains Desktop-2FA; changing the icon text does not rename
 CLI commands, settings keys or file formats. No site-repository changes are made.
 
@@ -114,6 +122,6 @@ CLI commands, settings keys or file formats. No site-repository changes are made
   preservation and locked startup/manual lock.
 - Native EXE window creation/normal close passed (exit 0) from a copied Polish/
   Japanese path. This is local developer-host evidence, not clean-host acceptance.
-- These diagnostic builds precede final icon selection and committed-source
+- These diagnostic builds preceded final icon selection and committed-source
   delivery. Exact final hashes and current-source evidence will be recorded in
   the PR/issue. Do not treat them as v1.0 release approval.

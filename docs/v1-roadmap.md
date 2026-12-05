@@ -64,7 +64,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Approved create-only policy and layout 2026-12-05; implemented, final validation/acceptance tracked in #121 |
 | M1 | `feat/gui-settings-about` | Agreed settings and About screens | PR #147 merged; r2 accepted 2026-12-05; #122 closed |
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |
-| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 in progress: product build/metadata/dependency inspection implemented; final icon selection and standalone acceptance pending; see windows-executable.md |
+| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149: product build/metadata/dependency inspection implemented; d2FA with +9% digit approved 2026-12-05 and integrated; final standalone verification/acceptance pending; see windows-executable.md |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |

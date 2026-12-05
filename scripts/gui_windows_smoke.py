@@ -32,6 +32,7 @@ from desktop_2fa.app.config import GuiPreferences
 from desktop_2fa.app.localization import Localization
 from desktop_2fa.app.vault_window import VaultWindow
 from desktop_2fa.app.about import legal_text, PRODUCT_VERSION
+from desktop_2fa.app.branding import application_icon
 from desktop_2fa.app.qr_import import decode_image, read_image
 from desktop_2fa.vault import Vault
 from desktop_2fa.vault.vault import InvalidPassword
@@ -48,6 +49,7 @@ with tempfile.TemporaryDirectory(prefix='synthetic-', dir=internal.parent) as te
     window.show()
     app.processEvents()
     assert window.session.vault is None
+    assert not application_icon().isNull() and not window.windowIcon().isNull()
     for language in ('en', 'pl', 'de', 'it', 'ja'):
         localization.apply(language)
         app.processEvents()

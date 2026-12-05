@@ -18,6 +18,8 @@ for suffix in ("ts", "qm"):
 for name in ("LICENSE", "NOTICE"):
     datas.append((str(root / name), "desktop_2fa/app/legal"))
 datas.append((str(work / "BUILD-INFO.json"), "."))
+icon = root / "src/desktop_2fa/app/resources/desktop2fa.ico"
+datas.append((str(icon), "desktop_2fa/app/resources"))
 
 analysis = Analysis(
     [str(root / "scripts/gui_shell.py")],
@@ -35,6 +37,6 @@ analysis.datas = [item for item in analysis.datas if keep_qt_data(item[0])]
 pyz = PYZ(analysis.pure)
 exe = EXE(pyz, analysis.scripts, [], exclude_binaries=True, name="Desktop2FA",
           console=False, debug=False, strip=False, upx=False,
-          version=str(work / "version-info.txt"))
+          version=str(work / "version-info.txt"), icon=str(icon))
 collection = COLLECT(exe, analysis.binaries, analysis.datas, strip=False,
                      upx=False, name="Desktop2FA")
