@@ -13,10 +13,12 @@ PyInstaller payload rather than requiring conversion of the EXE installer.
 - Version-specific payload directories prevent mixing DLLs from different releases.
   Previously installed versions remain until uninstall; this costs disk space.
 - Downgrades are rejected; reinstalling the same version is allowed for repair.
-- Installation and uninstall check for `Desktop2FA.exe` through Windows WMI and
-  ask for manual closure. No process is terminated. WMI failure stops the operation.
-  The process-name check may also detect another user's running copy; an app
-  starting after the check remains a race that must be assessed during acceptance.
+- Installation/uninstall and GUI startup use per-user native Windows markers.
+  Each side registers before checking the other; the installer holds its marker
+  through exit and the GUI holds its marker through the application lifetime.
+  WMI is not used. No process is terminated; native inspection failures stop the
+  operation. Multiple GUI instances remain permitted. Pre-release r3 binaries
+  predate this protocol and must be closed manually before replacing them.
 - Vaults and preferences are not installer inputs and are not migrated or removed.
   Uninstall removes only files recorded by the installer, without wildcard cleanup.
 - Initial test artifacts are unsigned. Public signing and SmartScreen observations
@@ -47,8 +49,23 @@ Preparation checks the clean-build flag and each payload hash against
 `dist/windows/Desktop2FA-manifest.json`. Only explicitly listed files enter the
 installer; additional files beside the EXE are excluded. This trusts the local
 manifest and build host; hashes alone do not authenticate an external download.
-Compiler inputs are invalidated before preparation so a failure cannot reuse
-previous generated inputs through the build script.
+The supported PowerShell build entry point holds an exclusive file handle over
+preparation, compilation and evidence publication. Concurrent builds fail before
+touching shared staging. It invalidates selected installer/evidence outputs before
+checking the compiler or preparing inputs, without removing archived approved
+previews or the other TEST ONLY revision. Direct staging helpers are internal,
+not an alternative concurrent build entry point. The manifest must attest the
+new startup-guard protocol; unguarded older EXEs cannot be packaged with this
+installer. Test bundles publish through temporary ZIPs and atomic replacement.
+
+## Signing cost decision
+
+The approved test phase uses unsigned artifacts and buys no certificate or paid
+signing service: additional signing expenditure in #125 is zero. Public signing
+remains an explicit #128 decision; any commercial certificate/service would need
+a current quote and maintainer budget approval before purchase. No price, renewal
+commitment or warning-free reputation is assumed. The future MSIX/Store route
+will be assessed separately; test acceptance does not authorize spending.
 
 ## Validation scope and remaining release checks
 
@@ -175,7 +192,8 @@ possible I/O failures are not established by this procedure.
 Transfer `dist/windows/Desktop2FA-installer-lifecycle-tests.zip` to the clean test
 computer, extract it, close Desktop-2FA and run `Start-Tests.cmd` normally. Do not
 run it from inside the ZIP or elevate it. The launcher bypasses execution policy
-only for that PowerShell process. Expect six `PASS` lines, a final `DONE` line and
+  only for that PowerShell process. The original bundle produced six `PASS` lines;
+  the reviewed runner now adds a seventh native-marker refusal check. Expect a final `DONE` line and
 exit code 0; report the first failing step otherwise. Bundling verifies both installer
 hashes and their common payload-manifest/installer-script provenance first.
 
@@ -203,3 +221,21 @@ The maintainer subsequently confirmed the rebuilt ordinary artifact passed the
 requested clean-host reinstallation, application launch and synthetic vault
 unlock on the separate Windows 11 computer without Python. This final confirmation
 is distinct from the earlier preview and TEST ONLY fixture results.
+
+## Review follow-up (new artifacts pending)
+
+Sourcery's review identified build serialization/stale outputs, the WMI startup
+race and availability limits, an existing desktop shortcut retaining an old
+target, non-atomic ZIP replacement, launcher-test coverage and missing signing
+cost detail. The reviewed implementation addresses these together: native
+register-before-check markers replace WMI, existing desktop shortcuts are refreshed
+even with the optional task unchecked, builds hold an exclusive lock and invalidate
+outputs early, and ZIP publication is atomic. The test runner now creates the
+desktop shortcut in revision 1 and leaves the task unchecked on later installs,
+checking that both shortcuts advance and are removed by uninstall.
+
+These changes require a newly built guarded EXE and installer; earlier runtime
+results remain evidence only for their recorded hashes. New clean-host acceptance
+is pending. Local native interoperability tests compile a non-installing Inno
+probe from the actual guard code and exercise synthetic Unicode identities against
+the Python marker API; they do not install anything or open preferences/vaults.

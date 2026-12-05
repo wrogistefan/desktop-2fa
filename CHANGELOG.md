@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Show the approved logo on welcome/completed pages and in the wizard header.
   Add isolated TEST ONLY installer revisions and a Python-free lifecycle runner
   for upgrade, downgrade, destination-write failure and uninstall verification.
+  Coordinate Windows GUI startup and installer operations with per-user native
+  markers; serialize builds, publish test ZIPs atomically and refresh existing
+  desktop shortcuts during upgrades even when the optional task is unchecked.
 
 - Prepare the Windows product executable build with consistent version resources,
   pinned inputs, artifact hashes and reduced offline Qt dependency collection.

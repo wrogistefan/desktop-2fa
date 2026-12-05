@@ -293,7 +293,11 @@ def verify(root: Path) -> dict:
     names = set(archive.toc)
     if any(forbidden_module(name) for name in names):
         raise ValueError("Forbidden GUI package dependency")
-    for name in ("desktop_2fa.app.vault_window", "desktop_2fa.vault.vault"):
+    for name in (
+        "desktop_2fa.app.vault_window",
+        "desktop_2fa.app.installation_guard",
+        "desktop_2fa.vault.vault",
+    ):
         if name not in names:
             raise ValueError("Missing GUI/vault package")
     checked_modules = 0
@@ -375,6 +379,7 @@ def verify(root: Path) -> dict:
         raise ValueError("Artifact version mismatch")
     pe_metadata = verify_pe_metadata(exe, metadata["version"])
     manifest = {
+        "installation_guard_protocol": 1,
         "build": metadata,
         "application_modules_verified": checked_modules,
         "windows_metadata": pe_metadata,

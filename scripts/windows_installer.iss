@@ -69,7 +69,7 @@ Source: "..\build\windows-installer\lifecycle-old-only.txt"; DestDir: "{app}\ver
 
 [Icons]
 Name: "{userprograms}\{#DisplayName}"; Filename: "{app}\versions\{#InstallVersion}\Desktop2FA.exe"; AppUserModelID: "Desktop2FA.Desktop"
-Name: "{userdesktop}\{#DisplayName}"; Filename: "{app}\versions\{#InstallVersion}\Desktop2FA.exe"; Tasks: desktopicon; AppUserModelID: "Desktop2FA.Desktop"
+Name: "{userdesktop}\{#DisplayName}"; Filename: "{app}\versions\{#InstallVersion}\Desktop2FA.exe"; Check: DesktopShortcutWanted; AppUserModelID: "Desktop2FA.Desktop"
 
 ; No wildcard deletion, data migration, network download or automatic app launch.
 
@@ -91,20 +91,53 @@ it.NewerVersion=È già installata una versione più recente di Desktop-2FA. Que
 ja.NewerVersion=新しいバージョンの Desktop-2FA が既にインストールされています。このインストーラーでは置き換えられません。
 
 [Code]
-function ApplicationClosed(): Boolean;
 var
-  Locator, Services, Processes: Variant;
+  InstallationHandle: THandle;
+
+function NativeCreateMutex(Security: NativeUInt; InitialOwner: Integer; Name: String): THandle;
+  external 'CreateMutexW@kernel32.dll stdcall';
+function NativeOpenMutex(Access: Cardinal; Inherit: Integer; Name: String): THandle;
+  external 'OpenMutexW@kernel32.dll stdcall';
+function NativeCloseHandle(Handle: THandle): Integer;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+function DesktopShortcutWanted(): Boolean;
+begin
+  Result := WizardIsTaskSelected('desktopicon') or
+    FileExists(ExpandConstant('{userdesktop}\{#DisplayName}.lnk'));
+end;
+
+function AcquireInstallationGuard(): Boolean;
+var
+  Prefix: String;
+  ActiveHandle: THandle;
+  Error: Cardinal;
 begin
   Result := False;
-  try
-    Locator := CreateOleObject('WbemScripting.SWbemLocator');
-    Services := Locator.ConnectServer('.', 'root\CIMV2');
-    Processes := Services.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''Desktop2FA.exe''');
-    Result := Processes.Count = 0;
-    if not Result then
-      SuppressibleMsgBox(CustomMessage('CloseApp'), mbError, MB_OK, IDOK);
-  except
+  Prefix := 'Global\Desktop2FA.' + Lowercase(GetSHA256OfString(UTF8Encode(ExpandConstant('{localappdata}'))));
+  InstallationHandle := NativeCreateMutex(0, 0, Prefix + '.Installer');
+  Error := DLLGetLastError;
+  if (InstallationHandle = 0) or (Error = 183) then
+  begin
+    if InstallationHandle <> 0 then NativeCloseHandle(InstallationHandle);
+    InstallationHandle := 0;
     SuppressibleMsgBox(CustomMessage('CheckFailed'), mbError, MB_OK, IDOK);
+    exit;
+  end;
+  { Register BEFORE checking the app marker. Keep it until installer exit. }
+  ActiveHandle := NativeOpenMutex($00100000, 0, Prefix + '.Application');
+  Error := DLLGetLastError;
+  if ActiveHandle <> 0 then
+  begin
+    NativeCloseHandle(ActiveHandle);
+    SuppressibleMsgBox(CustomMessage('CloseApp'), mbError, MB_OK, IDOK);
+  end
+  else if Error = 2 then Result := True
+  else SuppressibleMsgBox(CustomMessage('CheckFailed'), mbError, MB_OK, IDOK);
+  if not Result then
+  begin
+    NativeCloseHandle(InstallationHandle);
+    InstallationHandle := 0;
   end;
 end;
 
@@ -130,17 +163,20 @@ begin
       exit;
     end;
   end;
-  Result := ApplicationClosed();
+  Result := AcquireInstallationGuard();
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+procedure DeinitializeSetup();
 begin
-  Result := '';
-  if not ApplicationClosed() then
-    Result := CustomMessage('CloseApp');
+  if InstallationHandle <> 0 then NativeCloseHandle(InstallationHandle);
 end;
 
 function InitializeUninstall(): Boolean;
 begin
-  Result := ApplicationClosed();
+  Result := AcquireInstallationGuard();
+end;
+
+procedure DeinitializeUninstall();
+begin
+  if InstallationHandle <> 0 then NativeCloseHandle(InstallationHandle);
 end;

@@ -3,6 +3,8 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -23,6 +25,7 @@ def prepare(root):
     data = b"SYNTHETIC executable, not runnable"
     (folder / "Desktop2FA.exe").write_bytes(data)
     manifest = {
+        "installation_guard_protocol": 1,
         "build": {
             "product": "Desktop-2FA",
             "version": "0.11.0",
@@ -75,6 +78,17 @@ def test_changed_payload_cannot_reuse_previous_compiler_inputs(tmp_path):
     assert not (tmp_path / "build/windows-installer/inputs.iss").exists()
 
 
+def test_old_payload_without_guard_protocol_is_rejected(tmp_path):
+    folder, manifest = prepare(tmp_path)
+    write_manifest(folder, manifest)
+    installer.stage_payload(tmp_path)
+    manifest.pop("installation_guard_protocol")
+    write_manifest(folder, manifest)
+    with pytest.raises(ValueError, match="verified committed"):
+        installer.stage_payload(tmp_path)
+    assert not (tmp_path / "build/windows-installer/inputs.iss").exists()
+
+
 @pytest.mark.parametrize(
     "field,value",
     [("tracked_changes", True), ("version", "1.0rc1"), ("product", "Other")],
@@ -123,6 +137,13 @@ def test_bundle_delivers_verified_fixtures_and_python_free_runner(tmp_path):
         names = set(bundle.namelist())
         assert "Start-Tests.cmd" in names
         assert "test_windows_installer_lifecycle.ps1" in names
+        launcher = bundle.read("Start-Tests.cmd").decode("ascii")
+        assert (
+            'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0test_windows_installer_lifecycle.ps1"'
+            in launcher
+        )
+        assert 'set "testExitCode=%ERRORLEVEL%"' in launcher
+        assert "exit /b %testExitCode%" in launcher
         metadata = json.loads(bundle.read("lifecycle-bundle.json"))
         assert metadata["test_only"] is True
         assert len(metadata["packages"]) == 2
@@ -149,3 +170,81 @@ def test_bundle_rejects_changed_inputs_without_replacing_previous_bundle(
     with pytest.raises(ValueError, match="evidence"):
         installer.bundle_lifecycle_tests(tmp_path)
     assert archive.read_bytes() == before
+
+
+def test_interrupted_bundle_write_preserves_previous_archive(tmp_path, monkeypatch):
+    prepare_bundle(tmp_path)
+    archive = installer.bundle_lifecycle_tests(tmp_path)
+    before = archive.read_bytes()
+
+    def fail_write(*args, **kwargs):
+        raise OSError("SYNTHETIC ZIP write failure")
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", fail_write)
+    with pytest.raises(OSError, match="SYNTHETIC"):
+        installer.bundle_lifecycle_tests(tmp_path)
+    assert archive.read_bytes() == before
+    assert not list(archive.parent.glob("*.zip.tmp"))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows build wrapper")
+def test_failed_build_invalidates_outputs_and_preserves_approved_preview(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts/build_windows_installer.ps1"
+    (tmp_path / "pyproject.toml").write_text("# SYNTHETIC build root")
+    output = tmp_path / "dist/windows"
+    output.mkdir(parents=True)
+    stale = output / "Desktop2FA-0.11.0-win11-x64-setup.exe"
+    evidence = output / (stale.name + ".json")
+    approved = output / "Desktop2FA-0.11.0-win11-x64-approved-preview.exe"
+    for path in (stale, evidence, approved):
+        path.write_bytes(b"SYNTHETIC artifact")
+    result = subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script),
+            "-Compiler",
+            "missing-compiler.exe",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        timeout=20,
+    )
+    assert result.returncode != 0
+    assert not stale.exists() and not evidence.exists()
+    assert approved.read_bytes() == b"SYNTHETIC artifact"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows build lock")
+def test_overlapping_build_fails_before_invalidating_active_build(tmp_path):
+    import base64
+
+    script = Path(__file__).resolve().parents[1] / "scripts/build_windows_installer.ps1"
+    (tmp_path / "pyproject.toml").write_text("# SYNTHETIC build root")
+    (tmp_path / "build").mkdir()
+    output = tmp_path / "dist/windows"
+    output.mkdir(parents=True)
+    active = output / "Desktop2FA-0.11.0-win11-x64-setup.exe"
+    active.write_bytes(b"SYNTHETIC active build")
+    code = (
+        "$lock = [IO.File]::Open((Join-Path (Get-Location) 'build/windows-installer.lock'), 'OpenOrCreate', 'ReadWrite', 'None'); "
+        "try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File '"
+        + str(script).replace("'", "''")
+        + "' -Compiler missing.exe; if ($LASTEXITCODE -eq 0) { exit 3 } } finally { $lock.Dispose() }; exit 0"
+    )
+    result = subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-EncodedCommand",
+            base64.b64encode(code.encode("utf-16-le")).decode("ascii"),
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        timeout=20,
+    )
+    assert result.returncode == 0
+    assert active.read_bytes() == b"SYNTHETIC active build"

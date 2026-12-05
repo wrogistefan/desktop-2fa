@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -59,6 +60,7 @@ def stage_payload(root: Path) -> dict:
     version = build["version"]
     if (
         build["product"] != "Desktop-2FA"
+        or manifest.get("installation_guard_protocol") != 1
         or build["tracked_changes"] is not False
         or not re.fullmatch(r"\d+\.\d+\.\d+", version)
     ):
@@ -161,9 +163,19 @@ def bundle_lifecycle_tests(root: Path) -> Path:
         "exit /b %testExitCode%\r\n"
     ).encode("ascii")
     archive = folder / "Desktop2FA-installer-lifecycle-tests.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as output:
-        for name, data in contents.items():
-            output.writestr(name, data)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=folder, suffix=".zip.tmp", delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_STORED) as output:
+            for name, data in contents.items():
+                output.writestr(name, data)
+        temporary.replace(archive)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return archive
 
 

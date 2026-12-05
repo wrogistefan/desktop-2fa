@@ -8,9 +8,9 @@ function Assert-Test([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
-function Invoke-TestInstaller([string]$File, [bool]$ExpectSuccess) {
+function Invoke-TestInstaller([string]$File, [bool]$ExpectSuccess, [string]$Tasks = '') {
     $process = Start-Process -FilePath $File -ArgumentList @(
-        '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=pl'
+        '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LANG=pl', ('/TASKS=' + $Tasks)
     ) -WindowStyle Hidden -PassThru
     $null = $process.Handle
     if (-not $process.WaitForExit(120000)) {
@@ -27,9 +27,11 @@ function Invoke-TestInstaller([string]$File, [bool]$ExpectSuccess) {
 $testRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Programs\Desktop-2FA-Installer-Test'))
 $testRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{87DD5004-8E0A-4C6E-B725-647D1C1B1101}_is1'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Desktop-2FA TEST ONLY.lnk'
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Desktop-2FA TEST ONLY.lnk'
 Assert-Test (-not (Test-Path -LiteralPath $testRoot)) 'Test installation directory already exists. Use a fresh test account.'
 Assert-Test (-not (Test-Path -LiteralPath $testRegistry)) 'Test installer registration already exists.'
 Assert-Test (-not (Test-Path -LiteralPath $shortcut)) 'Test shortcut already exists.'
+Assert-Test (-not (Test-Path -LiteralPath $desktopShortcut)) 'Test desktop shortcut already exists.'
 Assert-Test (-not (Get-Process Desktop2FA -ErrorAction SilentlyContinue)) 'Close Desktop-2FA before testing.'
 
 $bundle = Get-Content -LiteralPath (Join-Path $PackageDirectory 'lifecycle-bundle.json') -Raw | ConvertFrom-Json
@@ -60,9 +62,22 @@ function Assert-Installed([string]$Version, [string]$Directory) {
     }
     $shell = New-Object -ComObject WScript.Shell
     Assert-Test ($shell.CreateShortcut($shortcut).TargetPath -eq $exe) 'Start shortcut points to an unexpected version.'
+    Assert-Test ($shell.CreateShortcut($desktopShortcut).TargetPath -eq $exe) 'Desktop shortcut points to an unexpected version.'
 }
 
-Invoke-TestInstaller $first $true
+# Exercise the exact native marker protocol used by the app without reading its data.
+$identityBytes = [Text.Encoding]::UTF8.GetBytes([Environment]::GetFolderPath('LocalApplicationData'))
+$hasher = [Security.Cryptography.SHA256]::Create()
+try { $identity = ([BitConverter]::ToString($hasher.ComputeHash($identityBytes))).Replace('-', '').ToLowerInvariant() }
+finally { $hasher.Dispose() }
+$appMarker = New-Object Threading.Mutex($false, ('Global\Desktop2FA.' + $identity + '.Application'))
+try {
+    Invoke-TestInstaller $first $false
+    Assert-Test (-not (Test-Path -LiteralPath $testRegistry)) 'Blocked install created registration.'
+} finally { $appMarker.Dispose() }
+Write-Output 'PASS: installer refuses an active native application marker'
+
+Invoke-TestInstaller $first $true 'desktopicon'
 Assert-Installed '0.11.0.1' $oldDirectory
 Write-Output 'PASS: fresh TEST ONLY installation and Start shortcut'
 
@@ -100,6 +115,7 @@ Write-Output 'PASS: same-revision repair'
 Invoke-TestInstaller (Join-Path $testRoot 'unins000.exe') $true
 Assert-Test (-not (Test-Path -LiteralPath $testRegistry)) 'Uninstall registration was retained.'
 Assert-Test (-not (Test-Path -LiteralPath $shortcut)) 'Start shortcut was retained.'
+Assert-Test (-not (Test-Path -LiteralPath $desktopShortcut)) 'Desktop shortcut was retained.'
 Assert-Test (-not (Test-Path -LiteralPath (Join-Path $oldDirectory 'Desktop2FA.exe'))) 'Old executable was retained.'
 Assert-Test (-not (Test-Path -LiteralPath (Join-Path $newDirectory 'Desktop2FA.exe'))) 'New executable was retained.'
 Assert-Test ((Get-FileHash -LiteralPath $marker -Algorithm SHA256).Hash -eq $markerHash) 'Uninstall changed the unknown synthetic file.'

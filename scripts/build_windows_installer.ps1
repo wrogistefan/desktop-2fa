@@ -6,6 +6,25 @@ $ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath 'pyproject.toml')) {
     throw 'Run this script from the repository root.'
 }
+New-Item -ItemType Directory -Force -Path 'build' | Out-Null
+# Hold the lock through preparation, compilation and evidence publication.
+# An overlapping supported build fails before it can touch shared staging.
+$buildLock = [IO.File]::Open(
+    (Join-Path (Get-Location) 'build/windows-installer.lock'),
+    [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None
+)
+try {
+$outputPattern = 'Desktop2FA-*-win11-x64-setup.exe'
+if ($LifecycleTestRevision -ne 0) {
+    $outputPattern = 'Desktop2FA-LIFECYCLE-TEST-*.' + $LifecycleTestRevision + '.exe'
+}
+if (Test-Path -LiteralPath 'dist/windows') {
+    foreach ($pattern in @($outputPattern, ($outputPattern + '.json'))) {
+        foreach ($previous in @(Get-ChildItem -LiteralPath 'dist/windows' -Filter $pattern -File)) {
+            Remove-Item -LiteralPath $previous.FullName
+        }
+    }
+}
 if (-not (Test-Path -LiteralPath $Compiler -PathType Leaf)) {
     throw 'Specify the installed Inno Setup ISCC.exe path with -Compiler.'
 }
@@ -46,3 +65,6 @@ $evidence = [ordered]@{
 }
 $evidence | ConvertTo-Json | Set-Content -LiteralPath $evidencePath -Encoding UTF8
 Write-Output $installerPath
+} finally {
+    $buildLock.Dispose()
+}

@@ -13,8 +13,15 @@ The per-user program directory is writable by that user. The installer does not
 protect against malware already running as the same user. It never discovers,
 migrates or deletes vaults/preferences and does not change encryption or file
 formats. Uninstall removes recorded installed files, without wildcard cleanup of
-unknown files. Running-process checks avoid deliberately terminating the app,
-but cannot eliminate an app-start race between the check and file operations.
+unknown files. GUI startup and installer operations register per-user Windows
+kernel markers before checking the opposite marker. The installer holds its
+marker through exit, preventing a new guarded GUI session while files change;
+an active GUI marker prevents installation/removal. Native API errors fail closed.
+The profile identity is derived from the Windows Local AppData path without
+storing it in marker names. No WMI or network lookup is used. This coordinates
+cooperating current binaries; pre-release r3 binaries lack the protocol and must
+be closed manually. It does not prevent deliberate interference by local malware
+or guarantee that native bootloader file access never races with removal.
 
 The planned [local device-to-device transfer](transfer/README.md) has a separate
 [threat model](transfer/security.md) and acceptance gates. It requires no Internet,
