@@ -59,8 +59,9 @@ Validation for #151 (2026-12-05, source `d3c5ab4`):
   same isolated smoke, and passed 31 installer/guard tests with one skip.
   Inno Setup 7.1.1 produced a test installer with SHA256
   `c3d484bb36bcfd323ad7786b5623777941c39e406ae963b542029144068152e0`.
-  Clean-Windows acceptance of this new artifact remains pending; earlier
-  maintainer results apply only to the previously recorded installer hashes.
+  The maintainer subsequently reported this new installer passed the requested
+  clean-Windows update, retained-language and synthetic-vault save/lock/unlock
+  check. This report is separate from the earlier #125 lifecycle artifact results.
 
 The seven Dependabot alerts remain visible until the corrected manifests reach
 the default branch. They were not dismissed. No public release is authorized by
