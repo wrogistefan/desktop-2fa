@@ -25,5 +25,7 @@ def legal_text() -> str:
                 raise LegalTextUnavailable
             documents.append(name + "\n\n" + data.decode("utf-8"))
         return "\n\n".join(documents)
-    except (OSError, UnicodeError, ModuleNotFoundError):
+    except Exception:
+        # Resource providers can raise import/loader errors beyond ordinary I/O.
+        # Keep the GUI boundary fixed and path-free for every read failure.
         raise LegalTextUnavailable from None

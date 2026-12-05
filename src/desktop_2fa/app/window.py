@@ -46,6 +46,7 @@ class DesktopWindow(QMainWindow):
         super().__init__()
         self.localization = localization
         self._notice_source = ""
+        self._navigation_generation = 0
         self.setWindowTitle("Desktop-2FA")
         self.setFont(QFont("Segoe UI", 11))
         self.resize(1100, 740)
@@ -208,11 +209,13 @@ class DesktopWindow(QMainWindow):
         self.license_dialog, self.license_close = None, None
         # Native window activation follows dialog teardown; do not focus a hidden
         # About action when the user has navigated away or closed the parent.
-        QTimer.singleShot(0, self, self.restore_license_focus)
+        generation = self._navigation_generation
+        QTimer.singleShot(0, self, lambda: self.restore_license_focus(generation))
 
-    def restore_license_focus(self) -> None:
+    def restore_license_focus(self, generation: int) -> None:
         if (
-            self.isVisible()
+            generation == self._navigation_generation
+            and self.isVisible()
             and self.pages.currentIndex() == 3
             and self.license_dialog is None
         ):
@@ -225,6 +228,7 @@ class DesktopWindow(QMainWindow):
         super().closeEvent(event)
 
     def navigate(self, index: int) -> None:
+        self._navigation_generation += 1
         self.pages.setCurrentIndex(index)
         for i, button in enumerate(self.buttons):
             button.setChecked(i == index)

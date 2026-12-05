@@ -112,7 +112,10 @@ def test_manual_language_survives_restart_and_can_return_to_windows_auto(shell):
         restored.close()
 
 
-@pytest.mark.parametrize("failure", ["missing", "invalid_utf8", "empty", "oversized"])
+@pytest.mark.parametrize(
+    "failure",
+    ["missing", "invalid_utf8", "empty", "oversized", "runtime", "import", "value"],
+)
 def test_bad_legal_resource_has_fixed_error_and_retry(shell, monkeypatch, failure):
     _, _, window = shell
     original = about.files
@@ -122,6 +125,13 @@ def test_bad_legal_resource_has_fixed_error_and_retry(shell, monkeypatch, failur
             return self
 
         def open(self, mode):
+            if failure in {"runtime", "import", "value"}:
+                error = {
+                    "runtime": RuntimeError,
+                    "import": ImportError,
+                    "value": ValueError,
+                }[failure]
+                raise error("synthetic loader path that must stay hidden")
             if failure == "missing":
                 raise FileNotFoundError("synthetic path that must stay hidden")
             return io.BytesIO(
@@ -175,3 +185,16 @@ def test_license_close_does_not_focus_hidden_about_action(shell):
     app.processEvents()
     assert window.pages.currentIndex() == 2 and window.license_dialog is None
     assert app.focusWidget() is not window.license_button
+
+
+def test_queued_focus_is_invalidated_by_navigation_away_and_back(shell):
+    app, _, window = shell
+    window.navigate(3)
+    window.show_license()
+    window.license_dialog.close()
+    window.navigate(2)
+    window.navigate(3)
+    window.activateWindow()
+    window.buttons[3].setFocus()
+    app.processEvents()
+    assert app.focusWidget() is window.buttons[3]
