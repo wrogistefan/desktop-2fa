@@ -87,9 +87,14 @@ and stale-write protections; see [manual-account security review](design/gui-add
 Label editing and explicit selected-row deletion use the same authenticated-candidate
 and encrypted-revision checks; see [their safety review](design/gui-edit-account.md#compatibility-and-write-safety-review).
 Secret text and TOTP settings are retained exactly during label edits.
-Export/backup remains a separate task. No networking, pairing
+No networking, pairing
 or transfer features are included.
 
 Offline QR import reuses the authenticated add-account writer. Image processing,
 resource limits, clipboard ownership and stale-worker handling are documented in
 the [QR input safety review](design/gui-qr-import.md#input-and-secret-handling-review).
+
+GUI encrypted backups and restore authenticate the source and use the existing
+create-only atomic writer. They never replace an existing destination; restored
+vaults require an explicit Open and password unlock. See the [backup/restore safety
+review](design/gui-backup-restore.md#compatibility-and-threat-review).

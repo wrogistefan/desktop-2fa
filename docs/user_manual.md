@@ -97,6 +97,26 @@ can still contain your setup key; protect them as you would the original setup k
 The app does not automatically erase source images or clipboard history. See the
 [QR import scope and safety review](design/gui-qr-import.md).
 
+### Export or restore an encrypted backup (development preview)
+
+Open **Backups** in the sidebar. To export, first unlock your vault, choose
+**Export backup**, select a **new file**, enter the vault password and confirm.
+The entire authenticated vault is saved as an encrypted copy with the same password.
+Keep the backup separately from your working vault and retain your password.
+
+To recover accounts, choose **Restore backup**, select the backup and a **new
+destination file**, enter the backup's password and confirm. This also works while
+the app is locked. The restored file keeps the backup password; it does not merge
+accounts or replace an existing file. After success, choose **Open restored vault**
+and unlock it with that password. An existing open vault remains intact on disk.
+
+Suffixless new names receive `.d2fa`. Open older backup filenames using **All files**.
+Occupied destinations are refused: choose another name. **Cancel** before submission
+makes no write. Lock/close clears forms but cannot cancel a save already in progress.
+If the app says a file may have been saved, inspect that destination before retrying;
+do not assume it was rolled back. A forgotten backup password cannot be recovered.
+See the [backup/restore scope and safety review](design/gui-backup-restore.md).
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions

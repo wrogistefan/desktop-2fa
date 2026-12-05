@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Add GUI encrypted backup export and restore to new files, preserving source
+  passwords and existing files, with background processing and explicit unlock
+  after restore.
+
 - Add offline GUI TOTP import from PNG/JPEG and explicitly pasted clipboard images,
   with a non-secret preview, preserved code settings and authenticated confirmation.
   Reject oversized images, unsupported provisioning and multiple QR codes.

@@ -109,3 +109,9 @@ remain unchanged. QR import remains #120.
 The maintainer approved PNG/JPEG files, explicitly pasted clipboard images and
 zxing-cpp. See the [interaction, limits and safety review](gui-qr-import.md).
 One account per confirmation; camera and automatic screen capture are future work.
+
+## Encrypted backups and restore — #121
+
+The maintainer approved export/restore to new files only and the Backups forms.
+See the [interaction, compatibility and write-safety review](gui-backup-restore.md).
+Restore is available while locked and keeps the backup password.

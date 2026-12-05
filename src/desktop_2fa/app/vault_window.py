@@ -23,6 +23,7 @@ from desktop_2fa.vault_paths import DEFAULT_VAULT_NAME, new_gui_vault_path
 from .account_changes import AccountChangeForm
 from .accounts import AccountsPanel
 from .add_account import AddAccountForm
+from .backups import BackupsPanel
 from .localization import Localization
 from .password_policy import check_creation_password
 from .qr_import import QrImportForm
@@ -65,6 +66,8 @@ class VaultWindow(DesktopWindow):
         self._adding = False
         self._importing = False
         self._qr_vault: Vault | None = None
+        self._copying = False
+        self._backup_vault: Vault | None = None
         self._changing = False
         self._deleting = False
         self._change_index: int | None = None
@@ -156,6 +159,16 @@ class VaultWindow(DesktopWindow):
         self.qr_form.save_requested.connect(self.submit_qr)
         self.qr_form.cancelled.connect(self.cancel_qr)
         self.qr_form.ready_to_close.connect(self.close)
+        self.backups = BackupsPanel()
+        self.page_layouts[1].insertWidget(1, self.backups)
+        self.locked_labels[1].hide()
+        self.backups.export_requested.connect(lambda: self.begin_backup(restore=False))
+        self.backups.restore_requested.connect(lambda: self.begin_backup(restore=True))
+        self.backups.source_requested.connect(self.choose_backup_source)
+        self.backups.destination_requested.connect(self.choose_backup_destination)
+        self.backups.save_requested.connect(self.submit_backup)
+        self.backups.cancelled.connect(self.cancel_backup)
+        self.backups.open_requested.connect(self.open_restored)
         self.accounts = AccountsPanel(unlocked)
         self.accounts.edit_requested.connect(
             lambda index: self.show_change_form(index, delete=False)
@@ -187,6 +200,100 @@ class VaultWindow(DesktopWindow):
             QPushButton#primaryAction { background: #1f6feb; color: white; }
         """)
         self.session_changed()
+
+    def begin_backup(self, *, restore: bool) -> None:
+        if self.session.busy or self.session.closing:
+            return
+        if not restore and (self.session.vault is None or self.session.path is None):
+            return
+        self._backup_vault = self.session.vault if not restore else None
+        self.backups.begin(
+            restore=restore, source=None if restore else self.session.path
+        )
+        self._last_input = time.monotonic()
+        (
+            self.backups.choose_source if restore else self.backups.choose_destination
+        ).setFocus()
+
+    def backup_available(self) -> bool:
+        return (
+            self.pages.currentIndex() == 1
+            and self.backups.mode is not None
+            and not self.session.busy
+            and not self.session.closing
+            and (
+                self.backups.mode == "restore"
+                or (
+                    self.session.vault is not None
+                    and self._backup_vault is self.session.vault
+                    and self.backups.source == self.session.path
+                )
+            )
+        )
+
+    def choose_backup_source(self) -> None:
+        if not self.backup_available() or self.backups.mode != "restore":
+            return
+        selected, _ = QFileDialog.getOpenFileName(
+            self, text("Choose backup"), "", text("Vault files (*.d2fa);;All files (*)")
+        )
+        if selected and self.backup_available() and self.backups.mode == "restore":
+            self.backups.password.clear()
+            self.backups.source = Path(selected)
+            self.backups.error_source = ""
+            self.backups.retranslate()
+
+    def choose_backup_destination(self) -> None:
+        if not self.backup_available():
+            return
+        mode = self.backups.mode
+        selected, _ = QFileDialog.getSaveFileName(
+            self,
+            text("Choose new file"),
+            "restored.d2fa" if mode == "restore" else "backup.d2fa",
+            text("Vault files (*.d2fa);;All files (*)"),
+            options=QFileDialog.Option.DontConfirmOverwrite,
+        )
+        if selected and self.backup_available() and self.backups.mode == mode:
+            self.backups.password.clear()
+            self.backups.destination = new_gui_vault_path(Path(selected))
+            self.backups.error_source = ""
+            self.backups.retranslate()
+
+    def cancel_backup(self) -> None:
+        if self.session.busy:
+            return
+        self.backups.reset()
+        self._backup_vault = None
+        self.backups.restore.setFocus()
+
+    def submit_backup(self) -> None:
+        if not self.backup_available():
+            return
+        panel = self.backups
+        password = panel.password.text()
+        panel.password.clear()
+        if panel.source is None or panel.destination is None:
+            panel.error_source = "Select a source and a new destination."
+        elif not password:
+            panel.error_source = "Enter a non-empty password."
+        else:
+            panel.error_source = ""
+            self._copying = True
+            if panel.mode == "restore":
+                self.session.restore_backup(panel.source, panel.destination, password)
+            else:
+                self.session.export_backup(panel.destination, password)
+        password = ""
+        panel.retranslate()
+
+    def open_restored(self) -> None:
+        destination = self.backups.completed
+        if destination is None or self.session.busy or self.session.closing:
+            return
+        self.navigate(0)
+        self.lock_session()
+        self.show_form(destination, create=False)
 
     def show_qr_form(self) -> None:
         if self.session.vault is None or self.session.busy or self.session.closing:
@@ -400,6 +507,8 @@ class VaultWindow(DesktopWindow):
             self.delete_form.password.clear()
         if hasattr(self, "qr_form"):
             self.qr_form.password.clear()
+        if hasattr(self, "backups"):
+            self.backups.password.clear()
 
     def show_form(self, path: Path, *, create: bool) -> None:
         if self.session.busy or self.session.closing:
@@ -446,6 +555,9 @@ class VaultWindow(DesktopWindow):
         self.qr_form.reset()
         self._importing = False
         self._qr_vault = None
+        self.backups.reset()
+        self._copying = False
+        self._backup_vault = None
         self._adding = False
         self._selected, self._error_source = None, ""
         self.session.lock()
@@ -454,6 +566,46 @@ class VaultWindow(DesktopWindow):
 
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
+        if self._copying and not self.session.busy:
+            self._copying = False
+            if self.session.failure is None and self.session.completed_path is not None:
+                restored = self.backups.mode == "restore"
+                completed = self.session.completed_path
+                self.backups.reset()
+                self.backups.completed = completed if restored else None
+                self.backups.notice_source = (
+                    "Backup restored to a new file."
+                    if restored
+                    else "Encrypted backup exported."
+                )
+                self._backup_vault = None
+            else:
+                failure = self.session.failure or VaultFailure.UNEXPECTED
+                self.backups.error_source = (
+                    "Incorrect backup password or damaged backup."
+                    if self.backups.mode == "restore"
+                    and failure == VaultFailure.AUTHENTICATION
+                    else (
+                        "Incorrect vault password."
+                        if failure == VaultFailure.AUTHENTICATION
+                        else (
+                            FAILURE_TEXT[VaultFailure.FORMAT]
+                            if failure == VaultFailure.INVALID_INPUT
+                            else FAILURE_TEXT[failure]
+                        )
+                    )
+                )
+        if (
+            self._backup_vault is not None
+            and self._backup_vault is not self.session.vault
+        ):
+            error = self.backups.error_source
+            self.backups.reset()
+            self.backups.error_source = error
+            self._backup_vault = None
+        self.backups.update_state(
+            unlocked=unlocked, busy=self.session.busy, closing=self.session.closing
+        )
         self.accounts.set_vault(self.session.vault)
         self.accounts.set_actions_enabled(
             unlocked and not self.session.busy and not self.session.closing
@@ -558,7 +710,9 @@ class VaultWindow(DesktopWindow):
 
     def check_idle(self) -> None:
         if (
-            self.session.vault is not None or self.session.busy
+            self.session.vault is not None
+            or self.session.busy
+            or self.backups.mode is not None
         ) and time.monotonic() - self._last_input >= 300:
             self.lock_session()
 
@@ -581,6 +735,10 @@ class VaultWindow(DesktopWindow):
         return super().eventFilter(watched, event)
 
     def navigate(self, index: int) -> None:
+        if hasattr(self, "backups") and index != 1:
+            self.backups.reset()
+            self._copying = False
+            self._backup_vault = None
         if hasattr(self, "password") and index != 0:
             self.clear_inputs()
             if hasattr(self, "add_form"):
@@ -599,6 +757,7 @@ class VaultWindow(DesktopWindow):
         self.add_button.setText(text("Add account"))
         self.import_button.setText(text("Import QR"))
         self.qr_form.retranslate()
+        self.backups.retranslate()
         self.add_form.retranslate()
         self.edit_form.retranslate()
         self.delete_form.retranslate()
@@ -629,7 +788,7 @@ class VaultWindow(DesktopWindow):
         else:
             status = "Vault locked"
         self.status.setText(text(status))
-        self.locked_labels[1].setVisible(self.session.vault is None)
+        self.locked_labels[1].hide()
         if self._form_pages.currentIndex() == 1:
             self.headings[0].setText(
                 text("Create vault" if self._create else "Unlock vault")
@@ -656,6 +815,9 @@ class VaultWindow(DesktopWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.clear_inputs()
+        self.backups.reset()
+        self._copying = False
+        self._backup_vault = None
         self.reset_change()
         if not self.qr_form.shutdown():
             self.accounts.shutdown()

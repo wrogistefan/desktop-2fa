@@ -23,9 +23,11 @@ from desktop_2fa.vault.vault import (
 )
 
 from .account_changes import change_selected
+from .backups import copy_verified
 
 WRITE_OPERATIONS = {"add", "edit", "delete"}
-Operation = Literal["create", "unlock", "add", "edit", "delete"]
+COPY_OPERATIONS = {"export", "restore"}
+Operation = Literal["create", "unlock", "add", "edit", "delete", "export", "restore"]
 
 
 class VaultFailure(Enum):
@@ -61,6 +63,7 @@ class _VaultWork(QThread):
         revisions: dict[str, bytes] | None = None,
         index: int | None = None,
         labels: tuple[str, str] | None = None,
+        destination: Path | None = None,
     ) -> None:
         super().__init__(owner)
         self.operation = operation
@@ -72,6 +75,8 @@ class _VaultWork(QThread):
         self._entry = entry
         self._revisions = revisions
         self._index, self._labels = index, labels
+        self.destination = destination
+        self.completed_path: Path | None = None
         self.result: Vault | None = None
         self.failure: VaultFailure | None = None
 
@@ -88,6 +93,18 @@ class _VaultWork(QThread):
                 # Atomic create-only publication; never replace an existing file.
                 vault.save(self.path, self._password, overwrite=False)
                 self.result = vault
+            elif self.operation in COPY_OPERATIONS:
+                if self.destination is None or (
+                    self.operation == "export" and self._revisions is None
+                ):
+                    raise ValueError("Copy context is required")
+                copy_verified(
+                    self.path,
+                    self.destination,
+                    self._password,
+                    self._revisions if self.operation == "export" else None,
+                )
+                self.completed_path = self.destination
             elif self.operation in WRITE_OPERATIONS:
                 candidate = Vault.load(self.path, self._password)
                 if self._revisions is None or any(
@@ -165,6 +182,7 @@ class VaultSession(QObject):
         self.path: Path | None = None
         self.failure: VaultFailure | None = None
         self._worker: _VaultWork | None = None
+        self.completed_path: Path | None = None
         self._generation = 0
         self._closing = False
         self._creation_policy = creation_policy
@@ -192,6 +210,15 @@ class VaultSession(QObject):
         if self.vault is None or self.path is None:
             raise RuntimeError("Unlock the vault before adding an account")
         self._start("add", self.path, password, entry=entry)
+
+    def export_backup(self, destination: Path, password: str) -> None:
+        self._check_thread()
+        if self.vault is None or self.path is None:
+            raise RuntimeError("Unlock the vault before export")
+        self._start("export", self.path, password, destination=destination)
+
+    def restore_backup(self, source: Path, destination: Path, password: str) -> None:
+        self._start("restore", source, password, destination=destination)
 
     def edit_account(self, index: int, issuer: str, name: str, password: str) -> None:
         self._change_account("edit", index, password, labels=(issuer, name))
@@ -228,6 +255,7 @@ class VaultSession(QObject):
         entry: ParsedOtpauth | None = None,
         index: int | None = None,
         labels: tuple[str, str] | None = None,
+        destination: Path | None = None,
     ) -> None:
         self._check_thread()
         if self.busy or self._closing:
@@ -239,7 +267,8 @@ class VaultSession(QObject):
         self._generation += 1
         revisions = dict(self.vault._revisions) if self.vault is not None else None
         self.failure = None
-        if operation not in WRITE_OPERATIONS:
+        self.completed_path = None
+        if operation not in WRITE_OPERATIONS | COPY_OPERATIONS:
             self.vault, self.path = None, None
         worker = _VaultWork(
             self,
@@ -253,6 +282,7 @@ class VaultSession(QObject):
             revisions,
             index,
             labels,
+            destination,
         )
         worker.finished.connect(self._finished)
         self._worker = worker
@@ -271,6 +301,7 @@ class VaultSession(QObject):
         self._check_thread()
         self._generation += 1
         self.vault, self.path, self.failure = None, None, None
+        self.completed_path = None
         self.changed.emit()
 
     def shutdown(self) -> bool:
@@ -289,16 +320,24 @@ class VaultSession(QObject):
         worker.wait()
         self._worker = None
         if worker.generation == self._generation and not self._closing:
-            if worker.operation not in WRITE_OPERATIONS or worker.result is not None:
+            if worker.operation in COPY_OPERATIONS:
+                self.completed_path = worker.completed_path
+            elif worker.operation not in WRITE_OPERATIONS or worker.result is not None:
                 self.vault = worker.result
                 self.path = worker.path if worker.result is not None else None
             self.failure = worker.failure
-            if worker.operation in WRITE_OPERATIONS and worker.failure in {
+            if (
+                worker.operation in WRITE_OPERATIONS or worker.operation == "export"
+            ) and worker.failure in {
                 VaultFailure.CONFLICT,
-                VaultFailure.UNCERTAIN_WRITE,
                 VaultFailure.FORMAT,
                 VaultFailure.NOT_FOUND,
             }:
+                self.vault, self.path = None, None
+            if (
+                worker.operation in WRITE_OPERATIONS
+                and worker.failure == VaultFailure.UNCERTAIN_WRITE
+            ):
                 self.vault, self.path = None, None
         worker.result = None
         worker.deleteLater()

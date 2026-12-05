@@ -102,5 +102,19 @@
 <message><source>Could not read the image. Choose another image and try again.</source><translation>Bild konnte nicht gelesen werden. Wählen Sie ein anderes Bild und versuchen Sie es erneut.</translation></message>
 <message><source>Choose a QR image first.</source><translation>Wählen Sie zuerst ein QR-Bild.</translation></message>
 <message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>Die Zwischenablage enthält kein Bild. Kopieren Sie zuerst einen Screenshot.</translation></message>
+<message><source>Export backup</source><translation>Sicherung exportieren</translation></message>
+<message><source>Restore backup</source><translation>Sicherung wiederherstellen</translation></message>
+<message><source>Choose backup</source><translation>Sicherung auswählen</translation></message>
+<message><source>Choose new file</source><translation>Neue Datei auswählen</translation></message>
+<message><source>Source: %1</source><translation>Quelle: %1</translation></message>
+<message><source>Destination: %1</source><translation>Ziel: %1</translation></message>
+<message><source>Not selected</source><translation>Nicht ausgewählt</translation></message>
+<message><source>The new file keeps the source password. Existing files are never replaced.</source><translation>Die neue Datei behält das Passwort der Quelle. Vorhandene Dateien werden nie ersetzt.</translation></message>
+<message><source>Backup password</source><translation>Passwort der Sicherung</translation></message>
+<message><source>Open restored vault</source><translation>Wiederhergestellten Tresor öffnen</translation></message>
+<message><source>Backup restored to a new file.</source><translation>Sicherung in einer neuen Datei wiederhergestellt.</translation></message>
+<message><source>Encrypted backup exported.</source><translation>Verschlüsselte Sicherung exportiert.</translation></message>
+<message><source>Incorrect backup password or damaged backup.</source><translation>Falsches Sicherungspasswort oder beschädigte Sicherung.</translation></message>
+<message><source>Select a source and a new destination.</source><translation>Wählen Sie eine Quelle und eine neue Zieldatei.</translation></message>
 </context>
 </TS>
