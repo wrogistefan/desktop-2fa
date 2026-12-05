@@ -115,3 +115,9 @@ One account per confirmation; camera and automatic screen capture are future wor
 The maintainer approved export/restore to new files only and the Backups forms.
 See the [interaction, compatibility and write-safety review](gui-backup-restore.md).
 Restore is available while locked and keeps the backup password.
+
+## Settings and About — #122
+
+The maintainer approved the existing language preference, read-only security/file
+guidance and actual version/author/license metadata. See [interaction, resource
+packaging and native previews](gui-settings-about.md). No timeout or crypto controls.

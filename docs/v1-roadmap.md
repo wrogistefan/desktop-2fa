@@ -62,7 +62,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-edit-account` | #119: independent service/account label edits and confirmed selected-row deletion; preserve exact secret/TOTP parameters | Scope and layout approved 2026-12-04; implementation complete, final verification tracked in #119 |
 | M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Implemented; validation and acceptance tracked in #120 |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Approved create-only policy and layout 2026-12-05; implemented, final validation/acceptance tracked in #121 |
-| M1 | `feat/gui-settings-about` | Agreed settings and About screens | Pending |
+| M1 | `feat/gui-settings-about` | Agreed settings and About screens | Scope/layout approved 2026-12-05; implemented, final validation/acceptance tracked in #122 |
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | Pending |
 | M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | Pending |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |

@@ -116,5 +116,16 @@
 <message><source>Encrypted backup exported.</source><translation>Backup crittografato esportato.</translation></message>
 <message><source>Incorrect backup password or damaged backup.</source><translation>Password errata o backup danneggiato.</translation></message>
 <message><source>Select a source and a new destination.</source><translation>Scegli l’origine e un nuovo file di destinazione.</translation></message>
+<message><source>Automatic mode follows Windows language preferences. English is used when no supported language is available.</source><translation>La modalità automatica segue le preferenze di lingua di Windows. Se nessuna lingua è supportata, viene usato l’inglese.</translation></message>
+<message><source>Security</source><translation>Sicurezza</translation></message>
+<message><source>The vault locks after 5 minutes without activity. You can also lock it manually.</source><translation>Il vault si blocca dopo 5 minuti di inattività. Puoi bloccarlo anche manualmente.</translation></message>
+<message><source>Vault file</source><translation>File del vault</translation></message>
+<message><source>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</source><translation>Scegli il file quando crei o apri un vault. Conserva i backup crittografati in un luogo separato.</translation></message>
+<message><source>Version: %1</source><translation>Versione: %1</translation></message>
+<message><source>Author: %1</source><translation>Autore: %1</translation></message>
+<message><source>License: %1</source><translation>Licenza: %1</translation></message>
+<message><source>License</source><translation>Licenza</translation></message>
+<message><source>Close</source><translation>Chiudi</translation></message>
+<message><source>Could not read the bundled license. Reinstall the application.</source><translation>Impossibile leggere la licenza inclusa. Reinstalla l’applicazione.</translation></message>
 </context>
 </TS>

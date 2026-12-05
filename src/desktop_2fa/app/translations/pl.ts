@@ -116,5 +116,16 @@
 <message><source>Encrypted backup exported.</source><translation>Zaszyfrowana kopia została wyeksportowana.</translation></message>
 <message><source>Incorrect backup password or damaged backup.</source><translation>Niepoprawne hasło kopii lub uszkodzona kopia.</translation></message>
 <message><source>Select a source and a new destination.</source><translation>Wybierz źródło i nowy plik docelowy.</translation></message>
+<message><source>Automatic mode follows Windows language preferences. English is used when no supported language is available.</source><translation>Tryb automatyczny korzysta z preferencji językowych Windows. Gdy żaden język nie jest obsługiwany, używany jest angielski.</translation></message>
+<message><source>Security</source><translation>Bezpieczeństwo</translation></message>
+<message><source>The vault locks after 5 minutes without activity. You can also lock it manually.</source><translation>Skarbiec blokuje się po 5 minutach bezczynności. Możesz też zablokować go ręcznie.</translation></message>
+<message><source>Vault file</source><translation>Plik skarbca</translation></message>
+<message><source>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</source><translation>Wybierz plik podczas tworzenia lub otwierania skarbca. Zaszyfrowane kopie zapasowe przechowuj w osobnym miejscu.</translation></message>
+<message><source>Version: %1</source><translation>Wersja: %1</translation></message>
+<message><source>Author: %1</source><translation>Autor: %1</translation></message>
+<message><source>License: %1</source><translation>Licencja: %1</translation></message>
+<message><source>License</source><translation>Licencja</translation></message>
+<message><source>Close</source><translation>Zamknij</translation></message>
+<message><source>Could not read the bundled license. Reinstall the application.</source><translation>Nie można odczytać dołączonej licencji. Zainstaluj aplikację ponownie.</translation></message>
 </context>
 </TS>
