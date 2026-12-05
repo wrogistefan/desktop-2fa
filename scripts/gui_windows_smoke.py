@@ -93,6 +93,17 @@ print(json.dumps({'version': PRODUCT_VERSION, 'languages': 5, 'image_formats': 2
 """
 
 
+def module_output(internal: Path, name: str, package: bool) -> Path:
+    if not name or not all(part.isidentifier() for part in name.split(".")):
+        raise ValueError("Non-canonical archive module name")
+    module = internal.joinpath(*name.split("."))
+    path = module / "__init__.pyc" if package else module.with_suffix(".pyc")
+    path = path.resolve()
+    if not path.is_relative_to(internal.resolve()):
+        raise ValueError("Archive module escapes copied payload")
+    return path
+
+
 def main() -> None:
     from PyInstaller.archive.readers import CArchiveReader
 
@@ -116,8 +127,7 @@ def main() -> None:
             code = archive.extract(name)
             if code is None:
                 continue
-            module = internal.joinpath(*name.split("."))
-            path = module / "__init__.pyc" if kind == 1 else module.with_suffix(".pyc")
+            path = module_output(internal, name, kind == 1)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(
                 importlib.util.MAGIC_NUMBER + b"\x00" * 12 + marshal.dumps(code)

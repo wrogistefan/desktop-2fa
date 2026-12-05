@@ -50,16 +50,27 @@ QT_PLUGINS = {"qwindows.dll", "qjpeg.dll", "qico.dll", "qmodernwindowsstyle.dll"
 
 
 def forbidden_module(name: str) -> bool:
-    if name.startswith("PySide6.Qt"):
-        return name.split(".", 2)[1] not in {"QtCore", "QtGui", "QtWidgets"}
+    name = name.casefold()
+    if name.startswith("pyside6.qt"):
+        return name.split(".", 2)[1] not in {"qtcore", "qtgui", "qtwidgets"}
     return any(
-        name == prefix or name.startswith(prefix + ".") for prefix in FORBIDDEN_MODULES
+        name == prefix.casefold() or name.startswith(prefix.casefold() + ".")
+        for prefix in FORBIDDEN_MODULES
     )
 
 
 def check_native_file(relative: str) -> None:
     normalized = relative.replace("\\", "/").lower()
     filename = normalized.rsplit("/", 1)[-1]
+    if filename.endswith(".pyd"):
+        parts = relative.replace("\\", "/").split("/")
+        if parts[0].lower() == "_internal":
+            parts = parts[1:]
+        parts[-1] = parts[-1].split(".", 1)[0]
+        if parts[-1] == "__init__":
+            parts.pop()
+        if forbidden_module(".".join(parts)):
+            raise ValueError("Forbidden compiled Python module: " + relative)
     if (
         filename.startswith("qt6")
         and filename.endswith(".dll")
@@ -127,7 +138,55 @@ def code_fingerprint(code: types.CodeType) -> tuple:
         code.co_posonlyargcount,
         code.co_kwonlyargcount,
         code.co_flags,
+        code.co_exceptiontable,
     )
+
+
+def source_state(root: Path) -> dict:
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(["git", *args], cwd=root)
+
+    paths = ("src", "scripts", "pyproject.toml", "LICENSE", "NOTICE")
+    digest = hashlib.sha256()
+    for raw in sorted(git("ls-files", "-z", "--", *paths).split(b"\0")):
+        if raw:
+            digest.update(raw + b"\0")
+            digest.update(
+                hashlib.sha256((root / raw.decode("utf-8")).read_bytes()).digest()
+            )
+    dirty = bool(git("status", "--porcelain", "--untracked-files=no")) or bool(
+        git("ls-files", "--others", "--exclude-standard", "--", *paths)
+    )
+    return {
+        "source_commit": git("rev-parse", "HEAD").decode().strip(),
+        "tracked_changes": dirty,
+        "inputs_sha256": digest.hexdigest(),
+    }
+
+
+def invalidate_manifest(root: Path) -> None:
+    (root / "dist/windows/Desktop2FA-manifest.json").unlink(missing_ok=True)
+
+
+def write_manifest(path: Path, manifest: dict) -> None:
+    import tempfile
+
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=".manifest-",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(manifest, stream, indent=2)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def project_version(root: Path) -> str:
@@ -181,31 +240,7 @@ def prepare(root: Path, work: Path) -> None:
         if actual != expected:
             raise ValueError(f"Build dependency mismatch: {name}")
         pinned[name] = actual
-    commit = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=root, text=True
-    ).strip()
-    dirty = bool(
-        subprocess.check_output(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
-            cwd=root,
-            text=True,
-        )
-    )
-    dirty = dirty or bool(
-        subprocess.check_output(
-            [
-                "git",
-                "ls-files",
-                "--others",
-                "--exclude-standard",
-                "--",
-                "src",
-                "scripts",
-            ],
-            cwd=root,
-            text=True,
-        )
-    )
+    state = source_state(root)
     work.mkdir(parents=True, exist_ok=True)
     hooks = work / "hooks"
     hooks.mkdir(exist_ok=True)
@@ -215,8 +250,7 @@ def prepare(root: Path, work: Path) -> None:
     metadata = dict(
         product="Desktop-2FA",
         version=version,
-        source_commit=commit,
-        tracked_changes=dirty,
+        **state,
         python=platform.python_version(),
         architecture=platform.machine(),
         dependencies=pinned,
@@ -253,6 +287,7 @@ def verify(root: Path) -> dict:
     from PyInstaller.archive.readers import CArchiveReader
 
     folder = root / "dist/windows/Desktop2FA"
+    invalidate_manifest(root)
     exe = folder / "Desktop2FA.exe"
     archive = CArchiveReader(str(exe)).open_embedded_archive("PYZ.pyz")
     names = set(archive.toc)
@@ -331,6 +366,11 @@ def verify(root: Path) -> dict:
         if icon_data[offset : offset + length] not in embedded:
             raise ValueError("EXE does not embed the approved application icon")
     metadata = json.loads((internal / "BUILD-INFO.json").read_text(encoding="utf-8"))
+    state = source_state(root)
+    if state["tracked_changes"] or any(
+        metadata.get(key) != value for key, value in state.items()
+    ):
+        raise ValueError("Source state changed during build or is not committed")
     if metadata["version"] != project_version(root):
         raise ValueError("Artifact version mismatch")
     pe_metadata = verify_pe_metadata(exe, metadata["version"])
@@ -340,14 +380,15 @@ def verify(root: Path) -> dict:
         "windows_metadata": pe_metadata,
         "files_sha256": inventory,
     }
-    (folder.parent / "Desktop2FA-manifest.json").write_text(
-        json.dumps(manifest, indent=2), encoding="utf-8"
-    )
+    write_manifest(folder.parent / "Desktop2FA-manifest.json", manifest)
     return manifest
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["invalidate"]:
+        invalidate_manifest(Path(__file__).resolve().parents[1])
+        raise SystemExit(0)
     if sys.argv[1:] != ["verify"]:
-        raise SystemExit("Usage: gui_windows_build.py verify")
+        raise SystemExit("Usage: gui_windows_build.py verify|invalidate")
     result = verify(Path(__file__).resolve().parents[1])
     print(f"Verified {len(result['files_sha256'])} artifact files")

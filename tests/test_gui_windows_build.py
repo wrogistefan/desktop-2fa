@@ -96,8 +96,100 @@ def test_unwanted_native_dependencies_are_rejected(path):
 
 
 def test_native_plugin_check_does_not_match_unrelated_plugin_directories():
-    build.check_native_file("_internal/mypy/plugins/__init__.pyd")
+    build.check_native_file("_internal/approved/plugins/__init__.pyd")
     build.check_native_file("_internal/PySide6/plugins/platforms/qwindows.dll")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "_internal/PySide6/QtNetwork.pyd",
+        "_internal/pyside6/qtnetwork.abi3.pyd",
+        "_internal/mypy/plugins/__init__.cp313-win_amd64.pyd",
+    ],
+)
+def test_compiled_extensions_cannot_bypass_module_policy(path):
+    with pytest.raises(ValueError, match="compiled Python"):
+        build.check_native_file(path)
+
+
+def test_code_comparison_includes_exception_handler_coverage():
+    code = compile(
+        "try:\n    x = 1\nexcept Exception:\n    x = 2\n", "synthetic.py", "exec"
+    )
+    changed = code.replace(co_exceptiontable=b"")
+    assert code.co_code == changed.co_code
+    assert build.code_fingerprint(code) != build.code_fingerprint(changed)
+
+
+def test_failed_manifest_publication_leaves_no_old_or_partial_claim(
+    tmp_path, monkeypatch
+):
+    import json
+
+    path = tmp_path / "dist/windows/Desktop2FA-manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"old":true}')
+    build.invalidate_manifest(tmp_path)
+    assert not path.exists()
+
+    def fail_dump(*args, **kwargs):
+        raise OSError("SYNTHETIC output failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(build.json, "dump", fail_dump)
+        with pytest.raises(OSError):
+            build.write_manifest(path, {"current": True})
+    assert not path.exists() and not list(path.parent.glob(".manifest-*.tmp"))
+    build.write_manifest(path, {"current": True})
+    assert json.loads(path.read_text()) == {"current": True}
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["..\\escape", "../escape", "C:escape", "desktop_2fa...escape", "/absolute", ""],
+)
+def test_archive_module_cannot_escape_temporary_payload(tmp_path, name):
+    smoke_spec = importlib.util.spec_from_file_location(
+        "gui_windows_smoke", ROOT / "scripts/gui_windows_smoke.py"
+    )
+    smoke = importlib.util.module_from_spec(smoke_spec)
+    smoke_spec.loader.exec_module(smoke)
+    with pytest.raises(ValueError):
+        smoke.module_output(tmp_path, name, False)
+    assert not list(tmp_path.iterdir())
+
+
+def test_source_provenance_detects_live_tracked_changes(tmp_path):
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "src").mkdir()
+    source = tmp_path / "src/synthetic.py"
+    source.write_text("value = 1\n")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Synthetic",
+            "-c",
+            "user.email=synthetic@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "synthetic baseline",
+        ],
+        cwd=tmp_path,
+        check=True,
+    )
+    before = build.source_state(tmp_path)
+    source.write_text("value = 2\n")
+    after = build.source_state(tmp_path)
+    assert not before["tracked_changes"] and after["tracked_changes"]
+    assert before["source_commit"] == after["source_commit"]
+    assert before["inputs_sha256"] != after["inputs_sha256"]
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows build preflight")

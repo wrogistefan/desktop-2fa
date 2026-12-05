@@ -43,6 +43,10 @@ and dependency versions, source commit, tracked/source-script dirty state and
 the requirements-file hash. This is repeatable configuration and provenance,
 not a claim of byte-for-byte identical output across hosts/Python patch versions.
 Do not distribute diagnostic builds with uncommitted inputs as release artifacts.
+Verification refreshes commit/dirty state and a hash of tracked source/build inputs
+after packaging; a mismatch fails the build. The previous manifest is invalidated
+before rebuilding and the new manifest is published by atomic replacement only
+after all checks succeed.
 
 The entire `Desktop2FA` folder, including `_internal`, is required. End users do
 not install Python. The actual version stays 0.11.0 during development; this task
@@ -60,6 +64,8 @@ does not publish v1.0, create a release tag, sign the EXE or install the product
 - The Python archive rejects transfer, Textual, CLI, discovery packages, build
   tools and non-Widgets Qt modules. This is not a claim that the bundled Python
   standard library contains no socket code, or proof of zero network activity.
+  Compiled `.pyd` module paths are checked too, including forbidden Qt bindings.
+  Application code fingerprints include Python 3.11+ exception-handler tables.
 - Native extensions include cryptography, Argon2, Pydantic, Qt and zxing-cpp.
   Their exact artifact bytes are covered by the manifest.
 - Runtime distribution metadata/legal resources are retained. Qt metadata in
@@ -83,6 +89,11 @@ without Python. Native EXE launch/close and maintainer clean-Windows tests are
 separate evidence. Final installer, OS scaling, Narrator and full release gates
 are tracked in #125/#128. Tests do not establish security. Watch, pairing,
 transfer and networking implementation stay deferred.
+Extracted module names must be canonical identifiers; resolved output paths must
+remain inside the temporary copied payload before any file is written. The child
+process uses an argv list with `shell=False` and a constant smoke-test program;
+paths are arguments, not shell code. This tool runs only trusted locally built
+artifacts; it is not a sandbox for executing downloaded executables.
 
 ## Build references
 
@@ -124,5 +135,6 @@ CLI commands, settings keys or file formats. No site-repository changes are made
 - Native EXE window creation/normal close passed (exit 0) from a copied Polish/
   Japanese path. This is local developer-host evidence, not clean-host acceptance.
 - These diagnostic builds preceded final icon selection and committed-source
-  delivery. Exact final hashes and current-source evidence will be recorded in
-  the PR/issue. Do not treat them as v1.0 release approval.
+  delivery. Exact hashes and current-source evidence for each delivered build
+  are recorded in [PR #149](https://github.com/wrogistefan/desktop-2fa/pull/149).
+  Artifact delivery does not imply maintainer acceptance or v1.0 release approval.

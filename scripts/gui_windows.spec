@@ -4,6 +4,7 @@ import sys
 
 from PyInstaller.utils.hooks import copy_metadata
 
+# PyInstaller defines SPECPATH as the directory containing this spec (scripts/).
 root = Path(SPECPATH).parent
 sys.path.insert(0, str(root / "scripts"))
 from gui_windows_build import RUNTIME_DISTRIBUTIONS, prepare, keep_qt_data
