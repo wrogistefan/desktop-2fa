@@ -103,11 +103,12 @@ artifacts; it is not a sandbox for executing downloaded executables.
 
 ## Approved icon
 
-The maintainer supplied the final designer artwork, `logo grudzien.png`, on
-2026-12-05 and authorized using it instead of the earlier text-mark proposals.
+The maintainer supplied the final designer artwork, `logo poprawione.png`, on
+2026-12-05 and approved this revision without the large circular backdrop,
+replacing the artwork in preview r2 and the earlier text-mark proposals.
 `app/resources/desktop2fa.png` is a byte-identical copy: 1254 x 1254 pixels,
-SHA256 `f9cfee2de333b300e0968e85f51e1435bbb690b0166190e02d20a620483ed1fb`.
-The original is opaque; its black corners, circular background, border, lettering
+SHA256 `1d0ae987862d2439c1c375ee23338b34e991b906b206d3641c08b5714b29b04c`.
+The original is opaque; its black background, brighter blue border, lettering
 and underline are preserved. No background removal, cropping, recoloring or
 redesign is performed. Earlier shield/SVG lettering variants are not shipped.
 The EXE resource and Qt window/application icons use that same ICO. A stable
