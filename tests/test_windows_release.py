@@ -78,6 +78,12 @@ def prepare(root):
 
 def test_candidate_carries_only_verified_inputs_and_matching_checksums(tmp_path):
     manifest, run = prepare(tmp_path)
+    evidence_path = tmp_path / "dist/windows/Desktop2FA-0.11.0-win11-x64-setup.exe.json"
+    evidence = json.loads(evidence_path.read_text())
+    for key in evidence:
+        if key.endswith("_sha256"):
+            evidence[key] = evidence[key].upper()
+    evidence_path.write_text(json.dumps(evidence), encoding="utf-8-sig")
     (tmp_path / "dist/windows/UNRELATED-synthetic.txt").write_text(
         "SYNTHETIC ignored file"
     )

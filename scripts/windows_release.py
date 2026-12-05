@@ -40,8 +40,13 @@ def candidate(root: Path, manifest: dict, run: dict) -> Path:
         "installer_script_sha256": sha256(root / "scripts/windows_installer.iss"),
         "signed": False,
     }
-    if any(evidence.get(key) != value for key, value in expected.items()):
-        raise ValueError("Installer evidence mismatch")
+    for key, value in expected.items():
+        actual = evidence.get(key)
+        # PowerShell Get-FileHash emits uppercase; hexadecimal case is not data.
+        if key.endswith("_sha256") and isinstance(actual, str):
+            actual = actual.lower()
+        if actual != value:
+            raise ValueError("Installer evidence mismatch: " + key)
     smoke_path = root / "build/windows-executable/smoke-report.json"
     smoke = json.loads(smoke_path.read_text(encoding="utf-8"))
     if (
