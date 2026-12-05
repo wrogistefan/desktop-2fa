@@ -296,3 +296,34 @@ which exceeded a 20-second subprocess deadline. The wrapper tests now allow
 60 seconds for cold PowerShell startup and discard unused stdout/stderr streams;
 their file assertions are unchanged. Both affected tests passed
 locally after the adjustment. The next CI result remains pending.
+
+### Native API review notes
+
+- Protocol 1 hashes the exact UTF-8 bytes of the Windows Local AppData path,
+  without case/path normalization, on both sides. A breaking name/encoding or
+  handshake change needs a new protocol number and a plan for mixed-version
+  coordination; changing only the manifest number is insufficient.
+- Mutexes are presence markers, created without ownership. No wait/abandonment
+  protocol is used. Windows removes a marker after its last handle closes,
+  including process exit. Default current-user object permissions are assumed;
+  errors such as access denied stop the operation rather than imply absence.
+- Per-method platform checks and the native-error display's platform check are
+  retained for cross-platform ctypes type analysis. Constructor checks alone
+  did not make Linux mypy accept Windows-only ctypes symbols.
+- `c_void_p` is declared as the return/argument type; the resulting Python
+  integer handle is not narrowed to `c_int`. Python integers do not truncate
+  pointer values. The supported frozen target remains x64, with native probes.
+- The startup exception catch is limited to entering the guard. GUI errors
+  after entry propagate normally; a regression test covers unrelated I/O errors.
+- `SHGetFolderPathW` is a legacy compatibility wrapper for known folders. Its
+  contract documents an empty output for `S_FALSE`; a valid non-empty identity
+  requires `S_OK`, so the strict check is intentional. See
+  [Microsoft's return/output contract](https://learn.microsoft.com/en-us/windows/win32/api/shlobj_core/nf-shlobj_core-shgetfolderpathw)
+  and [ctypes fundamental type conversion](https://docs.python.org/3/library/ctypes.html#fundamental-data-types).
+- The QA bundler's explicit 0.11.0/0.11.1 versions constrain test fixtures, not
+  ordinary release builds. Review the runner and fixture descriptors together
+  when changing QA versions. Launcher tests verify runner invocation, exit-code
+  propagation and the interactive switch. `Path.replace` already uses atomic
+  replacement; automatic retries would hide a publication failure. Compiler
+  locking and early output invalidation remain intentional despite the newer
+  review's suggestions to shorten/reorder them, which would undo earlier fixes.
