@@ -11,12 +11,14 @@ if (-not (Test-Path -LiteralPath 'pyproject.toml')) {
 if ($LASTEXITCODE -ne 0) { throw 'Catalog compilation failed.' }
 $catalogDirectory = (Resolve-Path -LiteralPath 'src/desktop_2fa/app/translations').Path
 $legalDirectory = (Resolve-Path -LiteralPath 'src/desktop_2fa/app/legal').Path
+$iconPath = (Resolve-Path -LiteralPath 'src/desktop_2fa/app/resources/desktop2fa.ico').Path
 $previewName = "Desktop2FA-$Preview"
 $previewSlug = if ($Preview -eq 'SessionErrors') { 'session-errors' } elseif ($Preview -eq 'Backups') { 'backups' } elseif ($Preview -eq 'QrImport') { 'qr-import' } elseif ($Preview -eq 'AddAccount') { 'add-account' } elseif ($Preview -eq 'EditAccount') { 'edit-account' } else { $Preview.ToLowerInvariant() }
 $previewBuild = "build/gui-$previewSlug"
 $previewDist = "dist/gui-$previewSlug"
 & .venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onedir --windowed `
     --name $previewName --paths src --specpath $previewBuild `
+    --icon $iconPath --add-data "${iconPath}:desktop_2fa/app/resources" `
     --workpath "$previewBuild/work" --distpath $previewDist `
     --add-data "$catalogDirectory/*.qm:desktop_2fa/app/translations" `
     --add-data "$catalogDirectory/*.ts:desktop_2fa/app/translations" `
