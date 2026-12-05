@@ -110,3 +110,8 @@ For offline QR import, install `.[gui]` and run
 `./scripts/build_gui_vault.ps1 -Preview QrImport`. The standalone directory is
 `dist/gui-qr-import/Desktop2FA-QrImport/`. Include its `_internal` directory and
 bundled zxing-cpp license metadata when distributing the preview.
+
+For encrypted backup/restore, run
+`./scripts/build_gui_vault.ps1 -Preview Backups`. Keep the entire
+`dist/gui-backups/Desktop2FA-Backups/` folder together. These previews share the
+same GUI; the preview name identifies the milestone being tested.

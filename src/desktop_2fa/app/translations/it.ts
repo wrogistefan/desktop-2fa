@@ -102,5 +102,19 @@
 <message><source>Could not read the image. Choose another image and try again.</source><translation>Impossibile leggere l’immagine. Scegline un’altra e riprova.</translation></message>
 <message><source>Choose a QR image first.</source><translation>Scegli prima un’immagine QR.</translation></message>
 <message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>Gli appunti non contengono un’immagine. Copia prima una schermata.</translation></message>
+<message><source>Export backup</source><translation>Esporta backup</translation></message>
+<message><source>Restore backup</source><translation>Ripristina backup</translation></message>
+<message><source>Choose backup</source><translation>Scegli backup</translation></message>
+<message><source>Choose new file</source><translation>Scegli un nuovo file</translation></message>
+<message><source>Source: %1</source><translation>Origine: %1</translation></message>
+<message><source>Destination: %1</source><translation>Destinazione: %1</translation></message>
+<message><source>Not selected</source><translation>Non selezionato</translation></message>
+<message><source>The new file keeps the source password. Existing files are never replaced.</source><translation>Il nuovo file mantiene la password originale. I file esistenti non vengono mai sostituiti.</translation></message>
+<message><source>Backup password</source><translation>Password del backup</translation></message>
+<message><source>Open restored vault</source><translation>Apri il vault ripristinato</translation></message>
+<message><source>Backup restored to a new file.</source><translation>Backup ripristinato in un nuovo file.</translation></message>
+<message><source>Encrypted backup exported.</source><translation>Backup crittografato esportato.</translation></message>
+<message><source>Incorrect backup password or damaged backup.</source><translation>Password errata o backup danneggiato.</translation></message>
+<message><source>Select a source and a new destination.</source><translation>Scegli l’origine e un nuovo file di destinazione.</translation></message>
 </context>
 </TS>

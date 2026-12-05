@@ -102,5 +102,19 @@
 <message><source>Could not read the image. Choose another image and try again.</source><translation>画像を読み取れませんでした。別の画像を選択して再試行してください。</translation></message>
 <message><source>Choose a QR image first.</source><translation>先にQR画像を選択してください。</translation></message>
 <message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>クリップボードに画像がありません。先にスクリーンショットをコピーしてください。</translation></message>
+<message><source>Export backup</source><translation>バックアップをエクスポート</translation></message>
+<message><source>Restore backup</source><translation>バックアップを復元</translation></message>
+<message><source>Choose backup</source><translation>バックアップを選択</translation></message>
+<message><source>Choose new file</source><translation>新しいファイルを選択</translation></message>
+<message><source>Source: %1</source><translation>コピー元: %1</translation></message>
+<message><source>Destination: %1</source><translation>保存先: %1</translation></message>
+<message><source>Not selected</source><translation>未選択</translation></message>
+<message><source>The new file keeps the source password. Existing files are never replaced.</source><translation>新しいファイルのパスワードはコピー元と同じです。既存のファイルは置き換えません。</translation></message>
+<message><source>Backup password</source><translation>バックアップのパスワード</translation></message>
+<message><source>Open restored vault</source><translation>復元した保管庫を開く</translation></message>
+<message><source>Backup restored to a new file.</source><translation>バックアップを新しいファイルに復元しました。</translation></message>
+<message><source>Encrypted backup exported.</source><translation>暗号化したバックアップをエクスポートしました。</translation></message>
+<message><source>Incorrect backup password or damaged backup.</source><translation>バックアップのパスワードが違うか、バックアップが破損しています。</translation></message>
+<message><source>Select a source and a new destination.</source><translation>コピー元と新しい保存先を選択してください。</translation></message>
 </context>
 </TS>

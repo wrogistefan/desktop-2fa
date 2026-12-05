@@ -102,5 +102,19 @@
 <message><source>Could not read the image. Choose another image and try again.</source><translation>Nie można odczytać obrazu. Wybierz inny i spróbuj ponownie.</translation></message>
 <message><source>Choose a QR image first.</source><translation>Najpierw wybierz obraz QR.</translation></message>
 <message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>Schowek nie zawiera obrazu. Najpierw skopiuj zrzut ekranu.</translation></message>
+<message><source>Export backup</source><translation>Eksportuj kopię</translation></message>
+<message><source>Restore backup</source><translation>Przywróć kopię</translation></message>
+<message><source>Choose backup</source><translation>Wybierz kopię</translation></message>
+<message><source>Choose new file</source><translation>Wybierz nowy plik</translation></message>
+<message><source>Source: %1</source><translation>Źródło: %1</translation></message>
+<message><source>Destination: %1</source><translation>Cel: %1</translation></message>
+<message><source>Not selected</source><translation>Nie wybrano</translation></message>
+<message><source>The new file keeps the source password. Existing files are never replaced.</source><translation>Nowy plik zachowa hasło źródła. Istniejące pliki nie zostaną zastąpione.</translation></message>
+<message><source>Backup password</source><translation>Hasło kopii zapasowej</translation></message>
+<message><source>Open restored vault</source><translation>Otwórz przywrócony skarbiec</translation></message>
+<message><source>Backup restored to a new file.</source><translation>Kopia została przywrócona do nowego pliku.</translation></message>
+<message><source>Encrypted backup exported.</source><translation>Zaszyfrowana kopia została wyeksportowana.</translation></message>
+<message><source>Incorrect backup password or damaged backup.</source><translation>Niepoprawne hasło kopii lub uszkodzona kopia.</translation></message>
+<message><source>Select a source and a new destination.</source><translation>Wybierz źródło i nowy plik docelowy.</translation></message>
 </context>
 </TS>

@@ -102,5 +102,19 @@
 <message><source>Could not read the image. Choose another image and try again.</source><translation>Could not read the image. Choose another image and try again.</translation></message>
 <message><source>Choose a QR image first.</source><translation>Choose a QR image first.</translation></message>
 <message><source>The clipboard does not contain an image. Copy a screenshot first.</source><translation>The clipboard does not contain an image. Copy a screenshot first.</translation></message>
+<message><source>Export backup</source><translation>Export backup</translation></message>
+<message><source>Restore backup</source><translation>Restore backup</translation></message>
+<message><source>Choose backup</source><translation>Choose backup</translation></message>
+<message><source>Choose new file</source><translation>Choose new file</translation></message>
+<message><source>Source: %1</source><translation>Source: %1</translation></message>
+<message><source>Destination: %1</source><translation>Destination: %1</translation></message>
+<message><source>Not selected</source><translation>Not selected</translation></message>
+<message><source>The new file keeps the source password. Existing files are never replaced.</source><translation>The new file keeps the source password. Existing files are never replaced.</translation></message>
+<message><source>Backup password</source><translation>Backup password</translation></message>
+<message><source>Open restored vault</source><translation>Open restored vault</translation></message>
+<message><source>Backup restored to a new file.</source><translation>Backup restored to a new file.</translation></message>
+<message><source>Encrypted backup exported.</source><translation>Encrypted backup exported.</translation></message>
+<message><source>Incorrect backup password or damaged backup.</source><translation>Incorrect backup password or damaged backup.</translation></message>
+<message><source>Select a source and a new destination.</source><translation>Select a source and a new destination.</translation></message>
 </context>
 </TS>
