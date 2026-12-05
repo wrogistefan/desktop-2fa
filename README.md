@@ -57,6 +57,10 @@ See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/bl
 
 ### Installation
 
+The Windows desktop installer is being prepared for v1.0; it runs without Python.
+See [installer instructions and validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/99b631dafed386d3e827966a2f4c90b3e995232a/docs/windows-installer.md).
+Public Windows release approval remains pending. The Python CLI installation is:
+
 ```bash
 pip install desktop-2fa
 ```

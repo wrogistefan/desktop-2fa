@@ -1,5 +1,28 @@
 # Security Model
 
+## Windows installer boundary
+
+The [Windows installer](windows-installer.md) installs a manifest-checked GUI
+payload for the current user without elevation or network downloads. Hashes
+detect differences from trusted local build inputs; they do not authenticate an
+unknown manifest or defend against a compromised build host. Initial installer
+artifacts are unsigned. A clean-host run without SmartScreen warnings does not
+guarantee that other hosts will accept the same artifact without warnings.
+
+The per-user program directory is writable by that user. The installer does not
+protect against malware already running as the same user. It never discovers,
+migrates or deletes vaults/preferences and does not change encryption or file
+formats. Uninstall removes recorded installed files, without wildcard cleanup of
+unknown files. GUI startup and installer operations register per-user Windows
+kernel markers before checking the opposite marker. The installer holds its
+marker through exit, preventing a new guarded GUI session while files change;
+an active GUI marker prevents installation/removal. Native API errors fail closed.
+The profile identity is derived from the Windows Local AppData path without
+storing it in marker names. No WMI or network lookup is used. This coordinates
+cooperating current binaries; pre-release r3 binaries lack the protocol and must
+be closed manually. It does not prevent deliberate interference by local malware
+or guarantee that native bootloader file access never races with removal.
+
 The planned [local device-to-device transfer](transfer/README.md) has a separate
 [threat model](transfer/security.md) and acceptance gates. It requires no Internet,
 cloud or relay, and is not implemented in 0.11.0. It does not change the existing

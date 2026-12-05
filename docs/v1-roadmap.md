@@ -64,8 +64,8 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Approved create-only policy and layout 2026-12-05; implemented, final validation/acceptance tracked in #121 |
 | M1 | `feat/gui-settings-about` | Agreed settings and About screens | PR #147 merged; r2 accepted 2026-12-05; #122 closed |
 | M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |
-| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149: product build/metadata/dependency inspection implemented; final designer PNG supplied and authorized 2026-12-05 replaces earlier text-mark proposals; refreshed artifact verification/acceptance pending; see windows-executable.md |
-| M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |
+| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149 merged; final icon and r3 accepted by maintainer on Windows without Python; see windows-executable.md |
+| M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150: distribution/wizard and rebuilt final artifact accepted; maintainer reports normal install/reinstall/uninstall and running-app guards passed on separate Windows 11 without Python, retaining language/synthetic vault; six TEST ONLY installer revision upgrade/downgrade/rollback/repair/uninstall checks passed, exit 0; no SmartScreen warning observed; CI/review pending, final release checks in #128; see windows-installer.md |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |
 | M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | Pending |
@@ -136,7 +136,7 @@ approved decision can proceed without repeated approval.
 | Editable account fields | Open; define separately from existing rename behavior |
 | QR input sources | Approved: PNG/JPEG files and explicitly pasted clipboard images, zxing-cpp; one TOTP QR per import. Camera and automatic screen capture deferred |
 | GUI settings and vault location behavior | Open; preserve existing users and avoid implicit migration |
-| Installer scope, upgrade behavior and code signing | Open; discuss user privileges, costs and distribution implications |
+| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; initial unsigned test build; public signing remains open. MSIX/Store are separate future work from the same verified payload |
 | Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |
 
 ## Risks and verification

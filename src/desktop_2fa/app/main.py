@@ -2,6 +2,24 @@
 
 
 def main() -> int:
+    from contextlib import ExitStack
+
+    from .installation_guard import (
+        InstallationBusy,
+        application_guard,
+        show_guard_error,
+    )
+
+    with ExitStack() as stack:
+        try:
+            stack.enter_context(application_guard())
+        except (InstallationBusy, OSError):
+            show_guard_error()
+            return 2
+        return _run_gui()
+
+
+def _run_gui() -> int:
     import sys
 
     try:
