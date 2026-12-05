@@ -328,7 +328,19 @@ class VaultWindow(DesktopWindow):
     def paste_qr_image(self) -> None:
         if not self.qr_available() or self.qr_form.decoding:
             return
-        image = QApplication.clipboard().image()
+        try:
+            image = QApplication.clipboard().image()
+        except Exception:
+            if not self.qr_available():
+                return
+            self.qr_form.reset()
+            self.qr_form.error_source = (
+                "Could not read the image. Choose another image and try again."
+            )
+            self.qr_form.retranslate()
+            return
+        if not self.qr_available():
+            return
         if image.isNull():
             self.qr_form.reset()
             self.qr_form.error_source = (

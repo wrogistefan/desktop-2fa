@@ -388,7 +388,13 @@ class AccountsPanel(QWidget):
         self._copy_context = (self._generation, timestamp // entry.period, entry.period)
         self._copy = worker
         worker.finished.connect(self.copy_finished, Qt.ConnectionType.QueuedConnection)
-        worker.start()
+        try:
+            worker.start()
+        except Exception:
+            self._copy, self._copy_context = None, None
+            worker._code = ""
+            worker.deleteLater()
+            self._message = "Copy failed. Clipboard unavailable. Try again."
         self.retranslate()
 
     @Slot()

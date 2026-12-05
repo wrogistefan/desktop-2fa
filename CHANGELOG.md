@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Recover GUI clipboard-copy and QR-import controls after worker-start or clipboard
+  image-read failures, with fixed localized errors and explicit retry.
+
 - Complete GUI Settings guidance and About metadata with the actual package
   version, author, and offline read-only LICENSE/NOTICE viewer in five UI languages.
 
