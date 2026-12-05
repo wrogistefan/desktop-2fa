@@ -1,12 +1,14 @@
 """Approved desktop shell, without vault operations or secret data."""
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
-from PySide6.QtGui import QFont, QKeyEvent
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer
+from PySide6.QtGui import QCloseEvent, QFont, QKeyEvent
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
     QHBoxLayout,
     QLabel,
     QMainWindow,
+    QPlainTextEdit,
     QPushButton,
     QScrollArea,
     QStackedWidget,
@@ -14,6 +16,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .about import (
+    AUTHOR,
+    LICENSE_NAME,
+    PRODUCT_NAME,
+    PRODUCT_VERSION,
+    LegalTextUnavailable,
+    legal_text,
+)
 from .config import GuiPreferencesError
 from .localization import Localization, TranslationError
 
@@ -36,6 +46,7 @@ class DesktopWindow(QMainWindow):
         super().__init__()
         self.localization = localization
         self._notice_source = ""
+        self._navigation_generation = 0
         self.setWindowTitle("Desktop-2FA")
         self.setFont(QFont("Segoe UI", 11))
         self.resize(1100, 740)
@@ -47,6 +58,7 @@ class DesktopWindow(QMainWindow):
             QLabel#brand { font-size: 22px; font-weight: 600; }
             QLabel#heading { font-size: 28px; font-weight: 600; }
             QLabel#status { color: #aab7c5; }
+            QLabel#sectionHeading { font-size: 18px; font-weight: 600; }
             QPushButton { text-align: left; padding: 12px 16px;
                 border: 2px solid transparent; border-radius: 6px;
                 background: #161b22; }
@@ -111,6 +123,7 @@ class DesktopWindow(QMainWindow):
             self.page_layouts[i].addWidget(label)
             self.page_layouts[i].addStretch()
         self.language_label = QLabel()
+        self.language_label.setObjectName("sectionHeading")
         self.language_combo = QComboBox()
         for language_name, value in (
             ("", "auto"),
@@ -125,18 +138,97 @@ class DesktopWindow(QMainWindow):
         self.page_layouts[2].addWidget(self.language_label)
         self.page_layouts[2].addWidget(self.language_combo)
         self.notice = QLabel()
+        self.notice.setTextFormat(Qt.TextFormat.PlainText)
         self.notice.setWordWrap(True)
         self.page_layouts[2].addWidget(self.notice)
+        self.settings_descriptions: list[tuple[QLabel, str]] = []
+        for source in (
+            "Automatic mode follows Windows language preferences. English is used when no supported language is available.",
+            "Security",
+            "The vault locks after 5 minutes without activity. You can also lock it manually.",
+            "Vault file",
+            "Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.",
+        ):
+            label = QLabel()
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setWordWrap(True)
+            if source in ("Security", "Vault file"):
+                label.setObjectName("sectionHeading")
+            self.settings_descriptions.append((label, source))
+            self.page_layouts[2].addWidget(label)
         self.page_layouts[2].addStretch()
         self.about = QLabel()
+        self.about.setTextFormat(Qt.TextFormat.PlainText)
         self.about.setWordWrap(True)
         self.page_layouts[3].addWidget(self.about)
+        self.license_button = NavigationButton()
+        self.license_button.clicked.connect(self.show_license)
+        self.page_layouts[3].addWidget(self.license_button)
+        self.license_error = QLabel()
+        self.license_error.setTextFormat(Qt.TextFormat.PlainText)
+        self.license_error.setWordWrap(True)
+        self.page_layouts[3].addWidget(self.license_error)
+        self.license_dialog: QDialog | None = None
+        self.license_close: NavigationButton | None = None
+        self._license_error = False
         self.page_layouts[3].addStretch()
         self.language_combo.currentIndexChanged.connect(self.change_language)
         self.retranslate()
         self.navigate(0)
 
+    def show_license(self) -> None:
+        if self.license_dialog is not None:
+            self.license_dialog.raise_()
+            self.license_dialog.activateWindow()
+            return
+        try:
+            contents = legal_text()
+        except LegalTextUnavailable:
+            self._license_error = True
+            self.retranslate()
+            return
+        self._license_error = False
+        dialog = QDialog(self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.resize(780, 560)
+        layout = QVBoxLayout(dialog)
+        viewer = QPlainTextEdit()
+        viewer.setReadOnly(True)
+        viewer.setPlainText(contents)
+        layout.addWidget(viewer)
+        close = NavigationButton()
+        close.clicked.connect(dialog.close)
+        layout.addWidget(close)
+        self.license_dialog, self.license_close = dialog, close
+        dialog.finished.connect(self.license_closed)
+        self.retranslate()
+        dialog.show()
+        close.setFocus()
+
+    def license_closed(self) -> None:
+        self.license_dialog, self.license_close = None, None
+        # Native window activation follows dialog teardown; do not focus a hidden
+        # About action when the user has navigated away or closed the parent.
+        generation = self._navigation_generation
+        QTimer.singleShot(0, self, lambda: self.restore_license_focus(generation))
+
+    def restore_license_focus(self, generation: int) -> None:
+        if (
+            generation == self._navigation_generation
+            and self.isVisible()
+            and self.pages.currentIndex() == 3
+            and self.license_dialog is None
+        ):
+            self.activateWindow()
+            self.license_button.setFocus()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.license_dialog is not None:
+            self.license_dialog.close()
+        super().closeEvent(event)
+
     def navigate(self, index: int) -> None:
+        self._navigation_generation += 1
         self.pages.setCurrentIndex(index)
         for i, button in enumerate(self.buttons):
             button.setChecked(i == index)
@@ -180,7 +272,28 @@ class DesktopWindow(QMainWindow):
             notice = ""
         notice = self._notice_source or notice
         self.notice.setText(text(notice) if notice else "")
-        self.about.setText("Desktop-2FA\n\n" + text("Development preview"))
+        for label, source in self.settings_descriptions:
+            label.setText(text(source))
+        self.about.setText(
+            PRODUCT_NAME
+            + "\n\n"
+            + text("Version: %1").replace("%1", PRODUCT_VERSION)
+            + "\n"
+            + text("Development preview")
+            + "\n\n"
+            + text("Author: %1").replace("%1", AUTHOR)
+            + "\n"
+            + text("License: %1").replace("%1", LICENSE_NAME)
+        )
+        self.license_button.setText(text("License"))
+        self.license_error.setText(
+            text("Could not read the bundled license. Reinstall the application.")
+            if self._license_error
+            else ""
+        )
+        if self.license_dialog is not None and self.license_close is not None:
+            self.license_dialog.setWindowTitle(text("License"))
+            self.license_close.setText(text("Close"))
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange and hasattr(self, "about"):

@@ -115,3 +115,8 @@ For encrypted backup/restore, run
 `./scripts/build_gui_vault.ps1 -Preview Backups`. Keep the entire
 `dist/gui-backups/Desktop2FA-Backups/` folder together. These previews share the
 same GUI; the preview name identifies the milestone being tested.
+
+For Settings/About and offline license resources, run
+`./scripts/build_gui_vault.ps1 -Preview Settings`. Distribute the complete
+`dist/gui-settings/Desktop2FA-Settings/` folder, including the bundled LICENSE and
+NOTICE. Keep `src/desktop_2fa/app/legal/` byte-identical to the root legal files.

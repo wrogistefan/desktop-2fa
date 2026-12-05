@@ -116,5 +116,16 @@
 <message><source>Encrypted backup exported.</source><translation>Encrypted backup exported.</translation></message>
 <message><source>Incorrect backup password or damaged backup.</source><translation>Incorrect backup password or damaged backup.</translation></message>
 <message><source>Select a source and a new destination.</source><translation>Select a source and a new destination.</translation></message>
+<message><source>Automatic mode follows Windows language preferences. English is used when no supported language is available.</source><translation>Automatic mode follows Windows language preferences. English is used when no supported language is available.</translation></message>
+<message><source>Security</source><translation>Security</translation></message>
+<message><source>The vault locks after 5 minutes without activity. You can also lock it manually.</source><translation>The vault locks after 5 minutes without activity. You can also lock it manually.</translation></message>
+<message><source>Vault file</source><translation>Vault file</translation></message>
+<message><source>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</source><translation>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</translation></message>
+<message><source>Version: %1</source><translation>Version: %1</translation></message>
+<message><source>Author: %1</source><translation>Author: %1</translation></message>
+<message><source>License: %1</source><translation>License: %1</translation></message>
+<message><source>License</source><translation>License</translation></message>
+<message><source>Close</source><translation>Close</translation></message>
+<message><source>Could not read the bundled license. Reinstall the application.</source><translation>Could not read the bundled license. Reinstall the application.</translation></message>
 </context>
 </TS>

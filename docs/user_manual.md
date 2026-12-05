@@ -117,6 +117,22 @@ If the app says a file may have been saved, inspect that destination before retr
 do not assume it was rolled back. A forgotten backup password cannot be recovered.
 See the [backup/restore scope and safety review](design/gui-backup-restore.md).
 
+### Settings and About (development preview)
+
+Both screens are available before unlocking a vault. In **Settings**, choose
+**Automatic (Windows)** or English, Polski, Deutsch, Italiano or 日本語. The change
+applies immediately and is remembered for the next start. Automatic mode follows
+supported Windows language preferences and falls back to English.
+
+The screen also explains the existing five-minute idle lock and selecting a vault
+file during creation/opening. The timeout remains fixed; settings do not move
+vaults or remember a vault path. Keep encrypted backups separately.
+
+**About** shows the actual package version, development-preview status, author and
+Apache License 2.0. **License** opens the included LICENSE and NOTICE locally as
+read-only text; no internet connection is needed. The legal text stays in English.
+Close it with **Close** or Escape. See the [scope and native previews](design/gui-settings-about.md).
+
 ### Installation
 
 Use a virtual environment with Python 3.11 or later. Published package versions

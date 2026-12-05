@@ -116,5 +116,16 @@
 <message><source>Encrypted backup exported.</source><translation>暗号化したバックアップをエクスポートしました。</translation></message>
 <message><source>Incorrect backup password or damaged backup.</source><translation>バックアップのパスワードが違うか、バックアップが破損しています。</translation></message>
 <message><source>Select a source and a new destination.</source><translation>コピー元と新しい保存先を選択してください。</translation></message>
+<message><source>Automatic mode follows Windows language preferences. English is used when no supported language is available.</source><translation>自動モードではWindowsの言語設定に従います。対応する言語がない場合は英語を使用します。</translation></message>
+<message><source>Security</source><translation>セキュリティ</translation></message>
+<message><source>The vault locks after 5 minutes without activity. You can also lock it manually.</source><translation>5分間操作しないと保管庫はロックされます。手動でロックすることもできます。</translation></message>
+<message><source>Vault file</source><translation>保管庫ファイル</translation></message>
+<message><source>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</source><translation>保管庫の作成時または開くときにファイルを選択します。暗号化したバックアップは別の場所に保管してください。</translation></message>
+<message><source>Version: %1</source><translation>バージョン: %1</translation></message>
+<message><source>Author: %1</source><translation>作者: %1</translation></message>
+<message><source>License: %1</source><translation>ライセンス: %1</translation></message>
+<message><source>License</source><translation>ライセンス</translation></message>
+<message><source>Close</source><translation>閉じる</translation></message>
+<message><source>Could not read the bundled license. Reinstall the application.</source><translation>同梱のライセンスを読み取れません。アプリケーションを再インストールしてください。</translation></message>
 </context>
 </TS>

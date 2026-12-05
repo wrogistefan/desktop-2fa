@@ -116,5 +116,16 @@
 <message><source>Encrypted backup exported.</source><translation>Verschlüsselte Sicherung exportiert.</translation></message>
 <message><source>Incorrect backup password or damaged backup.</source><translation>Falsches Sicherungspasswort oder beschädigte Sicherung.</translation></message>
 <message><source>Select a source and a new destination.</source><translation>Wählen Sie eine Quelle und eine neue Zieldatei.</translation></message>
+<message><source>Automatic mode follows Windows language preferences. English is used when no supported language is available.</source><translation>Der automatische Modus folgt den Windows-Spracheinstellungen. Ist keine unterstützte Sprache verfügbar, wird Englisch verwendet.</translation></message>
+<message><source>Security</source><translation>Sicherheit</translation></message>
+<message><source>The vault locks after 5 minutes without activity. You can also lock it manually.</source><translation>Der Tresor wird nach 5 Minuten ohne Aktivität gesperrt. Sie können ihn auch manuell sperren.</translation></message>
+<message><source>Vault file</source><translation>Tresordatei</translation></message>
+<message><source>Choose the vault file when creating or opening a vault. Keep your encrypted backups in a separate location.</source><translation>Wählen Sie die Datei beim Erstellen oder Öffnen eines Tresors. Bewahren Sie verschlüsselte Sicherungen an einem separaten Ort auf.</translation></message>
+<message><source>Version: %1</source><translation>Version: %1</translation></message>
+<message><source>Author: %1</source><translation>Autor: %1</translation></message>
+<message><source>License: %1</source><translation>Lizenz: %1</translation></message>
+<message><source>License</source><translation>Lizenz</translation></message>
+<message><source>Close</source><translation>Schließen</translation></message>
+<message><source>Could not read the bundled license. Reinstall the application.</source><translation>Die mitgelieferte Lizenz konnte nicht gelesen werden. Installieren Sie die Anwendung erneut.</translation></message>
 </context>
 </TS>
