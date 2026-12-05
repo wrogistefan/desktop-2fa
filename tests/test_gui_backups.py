@@ -149,10 +149,16 @@ def test_destination_created_during_work_is_not_overwritten(
     assert source.read_bytes() == before and panel.error_source
 
 
-def test_stale_export_refused_without_losing_external_edit(form, tmp_path):
+@pytest.mark.parametrize("external_change", ["add", "delete"])
+def test_stale_export_refused_without_losing_external_edit(
+    form, tmp_path, external_change
+):
     window, source, _, _ = form
     other = Vault.load(source, PASSWORD)
-    other.add_entry("external", "Synthetic", SECRET)
+    if external_change == "add":
+        other.add_entry("external", "Synthetic", SECRET)
+    else:
+        other.entries.clear()
     other.save(source, PASSWORD)
     before = source.read_bytes()
     destination = tmp_path / "stale.d2fa"
@@ -375,6 +381,8 @@ def test_restore_invalid_input_never_touches_current_vault(form, tmp_path, kind)
     assert current.read_bytes() == before and window.session.vault is snapshot
     assert panel.error_source and panel.completed is None
     assert not destination.exists()
+    if kind == "dangling_target":
+        assert destination.is_symlink()
 
 
 def test_restore_success_preserves_open_session_until_explicit_open(form, tmp_path):

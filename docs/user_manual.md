@@ -28,7 +28,7 @@ password unlock, manual/idle lock and five interface languages. It is not the
 published 0.11.0 interface or a finished v1.0 release. The development account
 screen adds search, live codes and explicit Copy; see its [scope and current
 limits](design/gui-accounts.md). Manual account creation is available in the new development preview;
-backup/restore remains an upcoming GUI task. See the [vault preview guide and
+encrypted backup export and restore to new files are also available. See the [vault preview guide and
 screenshots](design/gui-vault.md); keep the entire preview folder together.
 Create/open uses an explicitly selected file and never replaces an existing
 destination during creation. Keep your password safe: it cannot be reset.
