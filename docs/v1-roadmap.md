@@ -55,7 +55,7 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-shell` | Window, navigation, locked screen and keyboard accessibility | PR #136; 71 GUI + 44 package tests; GUI CI passed; manual acceptance pending |
 | M1 | `feat/gui-vault-worker` | #116, part 1: background create/unlock and result/session ownership | PR #137; 23 local regressions and Windows GUI CI passed; integrated full regression passed in #138 |
 | M1 | `feat/gui-vault-forms` | #116, part 2: approved file dialogs, create/unlock forms and session controls | PR #138; 107 GUI tests, full suite 1698 passed/8 skipped, GUI CI passed; maintainer confirmed create/lock/wrong-password/unlock; clean-host details and visual acceptance pending |
-| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | Split into worker and forms PRs; final #116 acceptance pending |
+| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | PRs #137/#138 merged; #116 closed after 2026-12-05 evidence audit and later integrated Windows-without-Python acceptance; release-wide checks in #128 |
 | M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | PR #139; approved layout and 50-account pagination implemented; 170 GUI tests passed; delivered preview accepted by maintainer; merge authorized; final release-build and accessibility checks pending; see design/gui-accounts.md |
 | M1 | `feat/gui-add-account` | Validated manual account creation | PR #141; approved form and authenticated add implemented; 201 GUI tests, full regression 1824 passed/8 skipped, Windows CI and frozen startup passed; maintainer accepted frozen add flow on Windows without Python; PR merged |
 | M1 | `feat/vault-d2fa-extension` | #142: consistent `.d2fa` names across CLI, Textual, GUI and backups; unchanged encrypted formats | Implemented; policy and Windows-without-Python preview accepted 2026-12-04; final automated results tracked in #142 |
@@ -63,8 +63,8 @@ All rows are pending unless their status explicitly says otherwise.
 | M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Implemented; validation and acceptance tracked in #120 |
 | M1 | `feat/gui-backup-restore` | Encrypted backup/export and restore with overwrite/data-loss protection | Approved create-only policy and layout 2026-12-05; implemented, final validation/acceptance tracked in #121 |
 | M1 | `feat/gui-settings-about` | Agreed settings and About screens | PR #147 merged; r2 accepted 2026-12-05; #122 closed |
-| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | #123: consolidated review and clipboard/QR recovery implemented; verification and standalone acceptance in progress; see design/gui-session-errors.md |
-| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | Pending |
+| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |
+| M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149: product build/metadata/dependency inspection implemented; final designer PNG supplied and authorized 2026-12-05 replaces earlier text-mark proposals; refreshed artifact verification/acceptance pending; see windows-executable.md |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | Pending |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | Pending |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | Pending |

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Prepare the Windows product executable build with consistent version resources,
+  pinned inputs, artifact hashes and reduced offline Qt dependency collection.
+  Use the approved d2FA icon with an enlarged digit 2 for the EXE, window and taskbar.
+
 - Recover GUI clipboard-copy and QR-import controls after worker-start or clipboard
   image-read failures, with fixed localized errors and explicit retry.
 

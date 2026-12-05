@@ -1,0 +1,24 @@
+# Windows x64 build inputs. Existing runtime crypto parameters are unchanged.
+# Install into a build environment, not into end-user Windows.
+altgraph==0.17.5
+annotated-types==0.7.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==25.1.0
+cffi==2.0.0
+cryptography==46.0.3
+packaging==26.0
+pefile==2024.8.26
+pycparser==3.0
+pydantic==2.12.5
+pydantic_core==2.41.5
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+pyperclip==1.8.2
+PySide6_Essentials==6.12.1
+pywin32-ctypes==0.2.3
+setuptools==84.2.1
+shiboken6==6.12.1
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+zxcvbn-python==4.4.24
+zxing-cpp==3.2.1

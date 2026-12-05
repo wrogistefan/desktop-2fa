@@ -12,11 +12,14 @@ def main() -> int:
         print("Desktop GUI requires the 'gui' installation extra.", file=sys.stderr)
         return 1
 
+    from .branding import application_icon, set_windows_app_identity
     from .config import GuiPreferences, GuiPreferencesError
     from .localization import Localization, TranslationError
     from .vault_window import VaultWindow
 
+    set_windows_app_identity()
     app = QApplication(sys.argv)
+    app.setWindowIcon(application_icon())
     localization = Localization(app, GuiPreferences())
     startup_error = False
     try:
