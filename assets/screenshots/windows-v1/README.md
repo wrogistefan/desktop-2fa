@@ -7,7 +7,7 @@ The build version is currently **0.11.0**, as shown truthfully in About; the
 guide targets v1.0, whose version bump and final artifact acceptance belong to
 #128. The development-preview label has been removed in all five languages.
 
-All accounts are explicitly synthetic (`demo@example.invalid`). The keys are
+All accounts are explicitly synthetic (`mail@example.invalid`, `code@example.invalid`). The keys are
 public test data, unrelated to any real service. Password/secret fields are
 empty in captures. The account clock is fixed at Unix second 59, so displayed
 codes/countdowns are examples, not current credentials. No system clipboard,
@@ -57,15 +57,29 @@ These show the real forms before submission, not a completed backup/restore test
 From the repository root with the existing GUI-enabled virtual environment:
 
 ```powershell
-.venv/Scripts/python.exe scripts/capture_windows_onboarding.py
+.venv/Scripts/python.exe scripts/capture_windows_onboarding.py --output build/windows-onboarding-captures
 ```
 
-The script uses a temporary synthetic encrypted vault and temporary INI
-preferences under `build/`, cleans them up and writes only these PNGs plus
-[capture-report.json](capture-report.json). Copy is stubbed; no secrets or codes
-are printed to diagnostics. Source and image SHA256 values identify the captured
-snapshot. The report records Qt binding version, platform, controlled clock and
-the distinction from installed-artifact acceptance. A fresh capture can vary
+The script requires Windows and explicitly selects Qt's native Windows platform.
+It renders a synthetic in-memory vault fixture and temporary INI preferences;
+no vault file is written and no unlock/KDF/I/O worker starts. The unlocked state
+is fixture setup, not evidence that authentication succeeded. Copy is stubbed;
+no secrets or codes are printed to diagnostics.
+
+A run stages all PNGs and the report, then renames that complete set into a new
+output directory under `build/`. An existing output is refused, so competing
+runs cannot interleave or replace a completed set. Failed captures leave the
+published repository screenshots untouched. Inspect a successful result before
+explicitly copying its PNGs and report into this repository directory for review.
+Use a fresh `--output` name on subsequent runs. The script never writes directly
+to the published screenshots directory.
+
+[capture-report.json](capture-report.json) records image hashes and hashes of
+all Git-tracked runtime package files, including widget implementations, About
+metadata, catalogs, icons and legal text, plus the capture script. Source hashes
+are checked before/after capture and must remain unchanged. The report also
+records Qt binding version, platform, controlled clock and the distinction from
+installed-artifact acceptance. A fresh capture can vary
 with system fonts, focus and Qt version; it is not a pixel-comparison test.
 
 The sandbox's offscreen rendering initially produced missing-font boxes. Those

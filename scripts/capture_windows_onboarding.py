@@ -1,18 +1,17 @@
 """Capture real Qt widgets with temporary synthetic data, without OS clipboard I/O."""
 
+import argparse
 import base64
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 from unittest.mock import patch
 
-os.environ.setdefault(
-    "QT_QPA_PLATFORM", "windows" if sys.platform == "win32" else "offscreen"
-)
+os.environ["QT_QPA_PLATFORM"] = "windows"
 
 from PySide6 import __version__ as qt_binding_version
 from PySide6.QtTest import QTest
@@ -27,11 +26,12 @@ from desktop_2fa.vault import Vault
 from desktop_2fa.vault.models import TotpEntry, VaultData
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "assets/screenshots/windows-v1"
 
 
-def capture(directory: Path) -> dict[str, str]:
+def capture(directory: Path, output: Path) -> dict[str, str]:
     app = QApplication.instance() or QApplication([])
+    if app.platformName() != "windows":
+        raise RuntimeError("Capture requires the native Windows Qt platform")
     localization = Localization(
         app, GuiPreferences(directory / "gui.ini"), lambda: ["en"]
     )
@@ -46,7 +46,7 @@ def capture(directory: Path) -> dict[str, str]:
     def save(name: str) -> None:
         app.processEvents()
         QTest.qWait(50)
-        destination = OUTPUT / f"{name}.png"
+        destination = output / f"{name}.png"
         if not window.grab().save(str(destination), "PNG"):
             raise RuntimeError("Could not save synthetic GUI capture")
         images[destination.name] = hashlib.sha256(destination.read_bytes()).hexdigest()
@@ -57,27 +57,26 @@ def capture(directory: Path) -> dict[str, str]:
         window.show_form(Path("synthetic-vault.d2fa"), create=True)
         save("02-create-en")
         window.cancel_form()
-        path = directory / "synthetic-vault.d2fa"
-        password = "SYNTHETIC capture-only passphrase never used for real accounts 7926"
         vault = Vault(
             VaultData(
                 entries=[
                     TotpEntry(
                         issuer=issuer,
-                        account_name="demo@example.invalid",
+                        account_name=account,
                         secret=base64.b32encode(b"12345678901234567890").decode(),
                     )
-                    for issuer in ("Synthetic mail", "Synthetic code hosting")
+                    for issuer, account in (
+                        ("Synthetic mail", "mail@example.invalid"),
+                        ("Synthetic code hosting", "code@example.invalid"),
+                    )
                 ]
             )
         )
-        vault.save(path, password, overwrite=False)
-        session.unlock(path, password)
-        deadline = time.monotonic() + 30
-        while session.busy and time.monotonic() < deadline:
-            QTest.qWait(10)
-        if session.busy or session.vault is None:
-            raise RuntimeError("Synthetic capture vault did not unlock")
+        # Render an unlocked fixture without starting KDF/I/O workers. These
+        # captures illustrate forms, not successful password authentication.
+        session.vault = vault
+        session.path = directory / "synthetic-vault.d2fa"
+        window.session_changed()
         save("03-accounts-en")
         window.show_add_form()
         save("04-add-en")
@@ -97,49 +96,70 @@ def capture(directory: Path) -> dict[str, str]:
         save("11-accounts-pl")
     finally:
         window.close()
-        deadline = time.monotonic() + 30
-        while session.busy and time.monotonic() < deadline:
-            QTest.qWait(10)
         app.processEvents()
         localization.close()
     return images
 
 
+def source_hashes() -> dict[str, str]:
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "--", "src/desktop_2fa"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+    ).stdout.decode("utf-8")
+    paths = [name for name in tracked.split("\0") if name]
+    paths.append("scripts/capture_windows_onboarding.py")
+    return {
+        name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        for name in sorted(paths)
+    }
+
+
 def main() -> None:
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    (ROOT / "build").mkdir(exist_ok=True)
+    if sys.platform != "win32":
+        raise SystemExit("Onboarding captures require Windows")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output", type=Path, default=Path("build/windows-onboarding-captures")
+    )
+    output = (ROOT / parser.parse_args().output).resolve()
+    build = (ROOT / "build").resolve()
+    if output == build or not output.is_relative_to(build):
+        raise SystemExit("Choose a new output directory under build/")
+    if output.exists():
+        raise SystemExit("Output already exists; choose a fresh --output directory")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    sources = source_hashes()
     with tempfile.TemporaryDirectory(
-        prefix="onboarding-captures-", dir=ROOT / "build"
+        prefix="onboarding-stage-", dir=output.parent
     ) as temporary:
         directory = Path(temporary)
+        staged = directory / "result"
+        staged.mkdir()
         with patch.object(Path, "home", return_value=directory):
-            images = capture(directory)
-    source_paths = [
-        "src/desktop_2fa/app/window.py",
-        "src/desktop_2fa/app/vault_window.py",
-        "src/desktop_2fa/app/translations/en.qm",
-        "src/desktop_2fa/app/translations/pl.qm",
-        "scripts/capture_windows_onboarding.py",
-    ]
-    report = {
-        "version": __version__,
-        "pyside6": qt_binding_version,
-        "method": "Qt widget grab; source execution",
-        "qt_platform": os.environ["QT_QPA_PLATFORM"],
-        "synthetic_data_only": True,
-        "account_clock_unix_seconds": 59,
-        "system_clipboard_used": False,
-        "native_installed_acceptance": False,
-        "images_sha256": images,
-        "sources_sha256": {
-            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-            for name in source_paths
-        },
-    }
-    (OUTPUT / "capture-report.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"Saved {len(images)} synthetic GUI captures and a non-secret report.")
+            images = capture(directory, staged)
+        if source_hashes() != sources:
+            raise RuntimeError("Source files changed during capture; retry")
+        report = {
+            "version": __version__,
+            "pyside6": qt_binding_version,
+            "method": "Qt widget grab; source execution with in-memory vault fixture",
+            "qt_platform": "windows",
+            "synthetic_data_only": True,
+            "account_clock_unix_seconds": 59,
+            "system_clipboard_used": False,
+            "native_installed_acceptance": False,
+            "images_sha256": images,
+            "sources_sha256": sources,
+        }
+        (staged / "capture-report.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+        # Windows rename refuses an existing destination, including a competing
+        # run's completed output. Images and report become visible together.
+        staged.rename(output)
+    print(f"Saved {len(images)} synthetic GUI captures and report to {output}.")
 
 
 if __name__ == "__main__":
