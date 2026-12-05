@@ -103,20 +103,18 @@ artifacts; it is not a sandbox for executing downloaded executables.
 
 ## Approved icon
 
-The maintainer approved `d2FA` with the digit 2 enlarged from 23 to 25 units
-(approximately 9%) on 2026-12-05, third row of `build/icon-review/comparison-r3.png`.
-The dark rounded background, light monospace letters and blue underline retain
-the site's text-mark style. The earlier shield and other lettering variants are
-not used.
-Reference: [site favicon at 15ed665](https://github.com/wrogistefan/desktop-2fa-site/blob/15ed66541b6ad9904beea8bf7bf4ef0122b80f3a/public/favicon.svg),
-from `experiment/totp-branding` (the default branch still contains the older
-shield). Approved SVG and nine-size ICO are in `app/resources/desktop2fa.*`.
+The maintainer supplied the final designer artwork, `logo grudzien.png`, on
+2026-12-05 and authorized using it instead of the earlier text-mark proposals.
+`app/resources/desktop2fa.png` is a byte-identical copy: 1254 x 1254 pixels,
+SHA256 `f9cfee2de333b300e0968e85f51e1435bbb690b0166190e02d20a620483ed1fb`.
+The original is opaque; its black corners, circular background, border, lettering
+and underline are preserved. No background removal, cropping, recoloring or
+redesign is performed. Earlier shield/SVG lettering variants are not shipped.
 The EXE resource and Qt window/application icons use that same ICO. A stable
 `Desktop2FA.Desktop` AppUserModelID groups Windows taskbar windows. No file
-association is registered. `scripts/generate_gui_icon.py` regenerates the ICO
-using Qt's SVG renderer and the build host's monospace font; regeneration should
-receive visual review before replacing the versioned icon. The product build
-uses the committed ICO and does not render text or depend on a font at runtime.
+association is registered. `scripts/generate_gui_icon.py` regenerates the nine-size
+ICO from the supplied PNG using aspect-preserving smooth downsampling. The product
+build uses the committed ICO and does not render text or depend on a font at runtime.
 The product name remains Desktop-2FA; changing the icon text does not rename
 CLI commands, settings keys or file formats. No site-repository changes are made.
 

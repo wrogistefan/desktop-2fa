@@ -1,26 +1,33 @@
-"""Regenerate the approved Windows ICO from its versioned SVG (build tools only)."""
+"""Convert the maintainer-supplied PNG to Windows ICO without redesigning it."""
 
 import struct
 from pathlib import Path
 
 from PySide6.QtCore import QBuffer, QIODevice, Qt
 from PySide6.QtGui import QImage, QPainter
-from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QApplication
 
 
 def main() -> None:
     app = QApplication.instance() or QApplication([])
     root = Path(__file__).resolve().parents[1] / "src/desktop_2fa/app/resources"
-    renderer = QSvgRenderer((root / "desktop2fa.svg").read_bytes())
-    if not renderer.isValid():
+    source = QImage(str(root / "desktop2fa.png"))
+    if source.isNull():
         raise ValueError("Invalid approved icon source")
     images = []
     for size in (16, 20, 24, 32, 40, 48, 64, 128, 256):
         image = QImage(size, size, QImage.Format.Format_ARGB32)
         image.fill(Qt.GlobalColor.transparent)
         painter = QPainter(image)
-        renderer.render(painter)
+        scaled = source.scaled(
+            size,
+            size,
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        painter.drawImage(
+            (size - scaled.width()) // 2, (size - scaled.height()) // 2, scaled
+        )
         painter.end()
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
