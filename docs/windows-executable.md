@@ -11,7 +11,8 @@ The existing `build_gui_vault.ps1` produces feature previews without a permanent
 product filename or Windows version resource. Generic Qt collection also pulls
 in optional native plugins, QML, virtual keyboard and `Qt6Network.dll`, despite
 excluding the Python QtNetwork module. Pydantic's generic hook can additionally
-collect installed mypy development modules. No core vault change is needed.
+collect installed mypy development modules and optional terminal-formatting
+packages. These are excluded from the product GUI. No core vault change is needed.
 
 1. Keep the approved PyInstaller onedir and Windows 11 x64 target.
 2. Pin build/runtime inputs, use `Desktop2FA.exe`, generate version metadata from
