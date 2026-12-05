@@ -84,6 +84,10 @@ upgrade procedure. Use the ordinary candidate installer for the checks below.
 Use only clearly synthetic accounts and a disposable vault. Do not send a real
 password, setup QR, setup key, generated code or vault in a report. Record Windows
 edition/build, x64, Python absent, the ZIP/installer checksums and test results.
+Prepared [synthetic PNG/JPEG/clipboard inputs](../tests/fixtures/release/windows-v1/README.md)
+include distinct account names and expected code settings; use these instead of
+real provisioning images. Fixture generation/decoding does not establish that
+the installed GUI imported them successfully.
 
 1. **Verify and install offline.** Compare the transferred ZIP with its supplied
    SHA256, extract it, then compare the ordinary installer with the hash in its
