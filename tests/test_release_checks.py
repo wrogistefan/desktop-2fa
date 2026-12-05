@@ -4,7 +4,40 @@ from pathlib import Path
 
 import pytest
 
-from scripts.release_checks import validate_gate, validate_tag
+from scripts.release_checks import (
+    validate_gate,
+    validate_publication_request,
+    validate_tag,
+)
+
+
+@pytest.mark.parametrize("event", ["push", "pull_request", "workflow_dispatch"])
+@pytest.mark.parametrize("requested", ["", "false"])
+def test_ordinary_validation_does_not_request_publication(event, requested) -> None:
+    validate_publication_request("1.0.0", event, requested, "branch", "main")
+
+
+@pytest.mark.parametrize(
+    "event, requested, ref_type, ref_name",
+    [
+        ("push", "true", "tag", "v1.0.0"),
+        ("pull_request", "true", "tag", "v1.0.0"),
+        ("workflow_dispatch", "true", "branch", "main"),
+        ("workflow_dispatch", "true", "branch", "v1.0.0"),
+        ("workflow_dispatch", "true", "tag", "v0.11.0"),
+        ("workflow_dispatch", "true", "tag", "v1.0.0-extra"),
+        ("workflow_dispatch", "yes", "tag", "v1.0.0"),
+    ],
+)
+def test_publication_rejects_nonmanual_nontag_or_mismatched_requests(
+    event, requested, ref_type, ref_name
+) -> None:
+    with pytest.raises(ValueError):
+        validate_publication_request("1.0.0", event, requested, ref_type, ref_name)
+
+
+def test_explicit_manual_publication_for_matching_tag_is_accepted() -> None:
+    validate_publication_request("1.0.0", "workflow_dispatch", "true", "tag", "v1.0.0")
 
 
 @pytest.mark.parametrize("status", ["failure", "cancelled", "skipped", "pending", ""])

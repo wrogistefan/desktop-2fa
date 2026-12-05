@@ -133,6 +133,17 @@ not guarantee SmartScreen behavior on another machine.
 
 ## Publication gate
 
+Creating or pushing a `v*` tag runs validation only; it does not publish to PyPI.
+After explicit publication authorization, manually run the **CI** workflow for
+the approved tag with `publish_to_pypi` enabled (default: disabled). For example,
+`gh workflow run ci.yml --ref v1.0.0 -f publish_to_pypi=true` requests publication;
+do not run it during candidate preparation. The selected tag must exactly match
+the project version. A publication request for a branch is rejected. The manual
+run repeats full validation and uploads only the distributions built and checked
+in that same successful run; it does not reuse an unrelated run's artifacts.
+This process change was approved by the maintainer on 2026-12-06. It is not
+authorization to publish this candidate or create its tag.
+
 - [ ] Exact candidate identity and automated evidence recorded in the release PR.
 - [ ] Final clean-Windows result confirmed by the maintainer; blockers resolved.
 - [ ] Review complete; Kilo dispositions explicitly approved if any were raised.
