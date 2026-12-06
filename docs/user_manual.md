@@ -30,8 +30,8 @@ Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for des
 ### Windows desktop application
 
 The v1.0 desktop application supports creating/opening vaults, password unlock,
-manual/idle lock and five interface languages. Public v1.0 release approval is
-pending; it is separate from the published 0.11.0 CLI/Textual package.
+manual/idle lock and five interface languages. The 1.0.0 Windows installer
+requires no Python; the Python package retains the CLI/Textual interface.
 The desktop includes account search, live codes, explicit Copy, manual account
 creation, editing/deletion, QR import and encrypted backup/restore. Follow the
 [Windows guide](windows-user-guide.md) for installation and first use.
@@ -161,9 +161,9 @@ pip install desktop-2fa
 The CLI requires Typer >=0.18.0 and Click >=8.0.0; pip resolves these requirements
 automatically. See the [dependency validation policy](ci.md#cli-dependency-bounds).
 
-This manual covers the 1.0.0 candidate and the retained CLI/Textual contracts
-introduced in 0.11.0. Public 1.0.0 release approval remains pending; the currently
-published Python package may have an earlier version.
+This manual covers 1.0.0 and the retained CLI/Textual contracts introduced
+in 0.11.0. The Windows application and Python package share the 1.0.0 version;
+Python installation provides the CLI/Textual interface by default.
 The public Python `Vault.save()` and
 `Vault.load()` methods require an explicit, non-empty password. If you created
 a passwordless vault through the Python API in an earlier version, open and
@@ -1289,8 +1289,8 @@ For issues and questions:
 
 ---
 
-*This manual covers the unpublished desktop-2fa 1.0.0 candidate and the retained
-CLI/Textual contracts introduced in 0.11.0. Public release approval remains pending.*
+*This manual covers desktop-2fa 1.0.0 and the retained CLI/Textual contracts
+introduced in 0.11.0.*
 
 ## Documentation and verification
 

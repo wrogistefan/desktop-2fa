@@ -2,7 +2,8 @@
 
 Status: scope and implementation order approved by the maintainer on 2026-12-03.
 Core GUI, Windows packaging, installer and artifact CI are delivered. Windows
-onboarding (#127) is delivered; final release-candidate validation (#128) remains. Track delivery in
+onboarding (#127) and candidate validation (#128) are accepted. Final publication
+and public-asset verification are tracked in #158. Track delivery in
 [GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
 
 ## Milestone
@@ -12,7 +13,8 @@ Title: **Desktop-2FA v1.0 — Windows desktop release**
 Deliver an offline desktop authenticator for non-technical Windows users,
 installed without Python. Priorities: GUI, Windows packaging and installer,
 release readiness, documentation/onboarding, then future extensibility.
-No release date is committed.
+At the original planning checkpoint no release date was committed. The maintainer
+authorized the 1.0.0 release on 2026-12-06; publication verification is tracked in #158.
 
 Every task must answer: does this move Desktop-2FA closer to a usable Windows
 v1.0 release? Otherwise defer it to a later milestone.
@@ -71,7 +73,7 @@ supersede earlier preview-only notes; final exact-artifact checks belong to #128
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150 merged; installer/wizard and lifecycle tests accepted on Windows 11 without Python, including explicit 0.11.0 → 0.11.1 About/language/same-vault checks. Patched-dependency installer also accepted in #151 / PR #152; final release checks in #128; see windows-installer.md |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153 merged as 8a2ece0; final run 47570216239 passed, including Windows artifacts and CI gate. Earlier candidate independently verified; see windows-installer.md#ci-candidates-126 |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 / PR #156 merged as 0ce4723; guide and 11 captures accepted, About has no development-preview wording; final CI 47576807860 passed |
-| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 in preparation: maintainer approved unpublished candidate version 1.0.0; see release-v1.0.md for evidence and outstanding acceptance/publication gates |
+| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 accepted: PR #157 merged as b3b3dd4; full CI and clean-Windows-without-Python campaign passed. Maintainer authorized release/tag/PyPI and the tested unsigned installer on 2026-12-06. Final publication/docs verification in #158; see release-v1.0.md |
 
 The early packaging spike precedes full GUI implementation to expose distribution
 risks. Final EXE/installer work follows stable user workflows. Error handling,
@@ -140,7 +142,7 @@ approved decision can proceed without repeated approval.
 | Editable account fields | Separate service/account label edits approved and delivered in #119; preserve key and code settings |
 | QR input sources | Approved: PNG/JPEG files and explicitly pasted clipboard images, zxing-cpp; one TOTP QR per import. Camera and automatic screen capture deferred |
 | GUI settings and vault location behavior | Five-language Settings and explicit file choice approved; shared suggested directory approved in #154; no implicit migration |
-| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; initial unsigned test build; public signing remains open. MSIX/Store are separate future work from the same verified payload |
+| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; tested unsigned installer approved for public release on 2026-12-06. MSIX/Store are separate future work from the same verified payload |
 | Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |
 
 ## Risks and verification
@@ -167,20 +169,20 @@ versions, results and platform limitations. Tests do not establish security.
 
 ## Release acceptance checklist
 
-- [ ] Install on supported Windows without Python; launch from normal shortcuts.
-- [ ] Create and unlock a vault; wrong passwords and damaged files fail safely.
-- [ ] Add manually and import TOTP from the agreed QR sources.
-- [ ] View/search accounts, generate codes, edit and delete accounts.
-- [ ] Export encrypted backup and restore it with clear replacement warnings.
-- [ ] Consistent GUI navigation, onboarding, errors, Settings and About.
-- [ ] Existing crypto/security architecture and vault compatibility preserved.
-- [ ] Existing regression tests and relevant quality/GUI checks pass.
-- [ ] Standalone EXE, installer, icon and version metadata verified.
-- [ ] Install/upgrade/uninstall preserve user vaults; offline operation verified.
-- [ ] Windows release pipeline validates the exact distributed artifacts.
+- [x] Install on supported Windows without Python; launch from normal shortcuts.
+- [x] Create and unlock a vault; wrong passwords and damaged files fail safely.
+- [x] Add manually and import TOTP from the agreed QR sources.
+- [x] View/search accounts, generate codes, edit and delete accounts.
+- [x] Export encrypted backup and restore it with clear replacement warnings.
+- [x] Consistent GUI navigation, onboarding, errors, Settings and About.
+- [x] Existing crypto/security architecture and vault compatibility preserved.
+- [x] Existing regression tests and relevant quality/GUI checks pass.
+- [x] Standalone EXE, installer, icon and version metadata verified.
+- [x] Install/upgrade/uninstall preserve user vaults; offline operation verified.
+- [x] Windows release pipeline validates the exact distributed artifacts.
 - [ ] Documentation, installation guide, screenshots and changelog updated.
 - [ ] Release checklist contains evidence and no unresolved release blockers.
-- [ ] Maintainer explicitly authorizes publication.
+- [x] Maintainer explicitly authorizes publication.
 
 ## Progress updates
 
@@ -210,3 +212,10 @@ closure of #113/#114/#115/#131. Final confirmation on the exact RC stays in #128
 #154 separately aligns desktop directory suggestions with CLI defaults. #127
 adds Windows onboarding, recovery guidance and current synthetic GUI captures,
 and removes the About preview label without changing the package version.
+
+2026-12-06: #128 candidate accepted by the maintainer, including installer checks
+on clean Windows without Python. PR #157 merged; current runtime is 1.0.0.
+Release/tag/PyPI and unchanged unsigned Windows installer publication authorized.
+#158 finishes release-facing documentation, inline PyPI GUI screenshots and public
+artifact/rendering verification before milestone closure. Website work remains
+in its separate repository.

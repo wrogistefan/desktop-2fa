@@ -1,10 +1,12 @@
-# Desktop-2FA 1.0.0 candidate acceptance — #128
+# Desktop-2FA 1.0.0 release acceptance — #128 / #158
 
-Status: preparation, not a published release. The maintainer approved **1.0.0**
-as the version of the unpublished candidate. No `v1.0.0` tag, public Windows
-release or PyPI publication is authorized by this preparation. Public installer
-signing remains a maintainer decision; candidate builds remain unsigned and
-incur no signing expenditure.
+Status: final publication authorized on 2026-12-06, after candidate acceptance
+and merge of [PR #157](https://github.com/wrogistefan/desktop-2fa/pull/157) as
+`b3b3dd4`. The maintainer authorized tag/release/PyPI publication and explicitly
+approved publishing the tested **unsigned** installer. No signing expenditure
+is authorized. Actual publication and public-asset verification remain to be
+recorded in [#158](https://github.com/wrogistefan/desktop-2fa/issues/158) before
+closing #128 and the milestone.
 
 This is the current release checklist. The [0.11.0 checklist](release_checklist.md)
 and earlier captures are historical evidence, not v1.0 acceptance.
@@ -42,11 +44,11 @@ payload manifest, smoke reports and provenance together.
 | Application/package version | `pyproject.toml`, `__version__`, CLI, wheel metadata, About and EXE/installer resources agree on 1.0.0 |
 | Source | Release PR HEAD plus actual CI checkout SHA and source fingerprint in the candidate provenance |
 | Candidate | Exact CI run/attempt, ZIP SHA256 and contained installer SHA256; record in the release PR before handoff |
-| Local validation | 85 focused version/About/build/release/link tests passed; Ruff, Black (176 tracked Python files) and mypy src (71 files) passed. Full pytest including GUI is running; live result in the release PR |
+| Local validation | 85 focused version/About/build/release/link tests passed; Ruff, Black (176 tracked Python files) and mypy src (71 files) passed. Full pytest: 2067 passed, 10 skipped, one zxcvbn deprecation warning; 77 publication-gate/scope tests and README link regression also passed |
 | Hosted validation | Full CI gate, cross-platform tests, GUI 3.11/3.13, wheel/sdist checks, isolated wheel/CLI boundaries and Windows candidate lifecycle |
 | Security alerts | 2026-12-05 GitHub API check: 0 open Dependabot alerts and 0 open CodeQL alerts. Recheck before publication; do not dismiss findings to make a release green |
-| Manual acceptance | Maintainer result for the exact handed-off candidate on clean Windows 11 x64 without Python |
-| Public signing | Undecided; candidate is unsigned. Signing changes installer bytes and requires a new checksum and artifact verification |
+| Manual acceptance | Maintainer confirmed all handed-off candidate checks, including installer, passed on clean Windows without Python on 2026-12-06; exact identity below |
+| Public signing | Maintainer approved the tested unsigned installer for public release on 2026-12-06; publish unchanged bytes with checksums |
 | Merge/tag/publication | Separate maintainer authorization; Kilo dispositions require explicit approval if Kilo raises findings |
 
 CI's Windows Server runner has Python. Its real install/launch/repair/uninstall
@@ -54,6 +56,25 @@ checks do not establish clean-Windows-11 acceptance. SHA256 records integrity
 against the recorded bytes; it does not authenticate an untrusted download or
 constitute a security audit. Retained CI candidates expire after 14 days: archive
 the accepted files and evidence before expiry.
+
+## Accepted Windows artifact
+
+The maintainer confirmed the supplied acceptance campaign passed on 2026-12-06.
+The public Windows assets will preserve these exact tested bytes:
+
+- CI run 47580679478, attempt 1; PR source head `486aeb17363d1614a0ec0f401fcc70a229b88b0a`,
+  actual merge checkout `e113f13d2a21cf9d2a40f2ee746d7db52dcdc780`.
+- Candidate ZIP SHA256: `24b2bbf0b6229e9711350d3c24b69a8294b9548674da88342ff84854059ccfb6`.
+- Installer SHA256: `d9420fe8fc77f747ea33065a0afae82652e91a67d2db751c20a19715dedcb4eb`.
+- The final preparation head `cc9d977` passed CI 47582422665 and native CI
+  47582422694; all Sourcery findings were fixed and Kilo reported No Issues Found.
+  Changes after the tested artifact affect release automation, validators and
+  documentation, not desktop runtime/resources. The tag and PyPI distributions
+  will use the reviewed final documentation commit; the Windows provenance will
+  continue to identify its original source. Do not relabel or silently rebuild
+  the accepted Windows installer as though its bytes came from the final tag.
+- No Windows edition/build number beyond the agreed Windows 11 x64 scope was
+  supplied in the final report; no warning-free SmartScreen claim is inferred.
 
 ## Automated checks
 
@@ -133,6 +154,41 @@ not guarantee SmartScreen behavior on another machine.
 
 ## Publication gate
 
+README documentation URLs use a full commit SHA. Preserve that documentation
+snapshot with the annotated `docs-1.0.0` tag before publication, because a squash
+merge does not retain PR commits as ancestors of `main`. Verify that the tag
+resolves to the exact snapshot SHA referenced by README; retain this tag alongside
+`v1.0.0`. Screenshot URLs use the already merged `b3b3dd4` snapshot. Neither
+moving branches nor GitHub's retention of closed PR refs are the durability gate.
+
+### Publish the accepted Windows files
+
+1. Retrieve the accepted CI 47580679478 attempt-1 ZIP from the preserved local
+   handoff or its retained Actions artifact. Its identity and installer hash are
+   recorded above. Verify the ZIP SHA256 before extracting. Do not select a newer
+   rebuild just because it has the same version; do not rename a TEST ONLY build.
+2. Extract `Desktop2FA-1.0.0-win11-x64-setup.exe` from that verified ZIP. Verify its
+   SHA256 against `d9420fe8fc77f747ea33065a0afae82652e91a67d2db751c20a19715dedcb4eb`
+   and retain the original ZIP containing manifest, provenance and smoke reports.
+   Generate `SHA256SUMS.txt` for the public installer and evidence ZIP. Checksums
+   from the same source detect byte changes but do not authenticate a compromised
+   source; the maintainer's independently communicated expected hash is needed
+   when download authenticity is uncertain.
+3. After the reviewed release commit is merged, create/verify the signed
+   `v1.0.0` tag for that commit. Prepare a GitHub Release draft, for example:
+   `gh release create v1.0.0 --verify-tag --draft --title "Desktop-2FA 1.0.0" --notes-file <release-notes-file> <installer> <accepted-candidate-zip> <SHA256SUMS.txt>`.
+   Explain that Windows assets preserve the accepted source snapshot recorded
+   above, while Python distributions use the reviewed final tag. Identify the
+   unsigned installer as the ordinary user download and the ZIP as build evidence.
+4. After the full tag/manual publication checks below pass, verify the draft's
+   asset inventory and hashes, then publish it with
+   `gh release edit v1.0.0 --draft=false --latest`. Download the public installer
+   and evidence ZIP again and compare their hashes; verify the README's versioned
+   download page resolves and lists the installer. Do not close the milestone
+   while that public download path is missing or still a private draft.
+
+### Publish the Python distributions
+
 Creating or pushing a `v*` tag runs validation only; it does not publish to PyPI.
 After explicit publication authorization, manually run the **CI** workflow for
 the approved tag with `publish_to_pypi` enabled (default: disabled). For example,
@@ -141,17 +197,19 @@ do not run it during candidate preparation. The selected tag must exactly match
 the project version. A publication request for a branch is rejected. The manual
 run repeats full validation and uploads only the distributions built and checked
 in that same successful run; it does not reuse an unrelated run's artifacts.
-This process change was approved by the maintainer on 2026-12-06. It is not
-authorization to publish this candidate or create its tag.
+This process change and the subsequent release/tag/PyPI publication were
+explicitly authorized by the maintainer on 2026-12-06. Run publication only
+against the reviewed final release tag after its required checks succeed.
 
-- [ ] Exact candidate identity and automated evidence recorded in the release PR.
-- [ ] Final clean-Windows result confirmed by the maintainer; blockers resolved.
-- [ ] Review complete; Kilo dispositions explicitly approved if any were raised.
+- [x] Exact candidate identity and automated evidence recorded in the release PR.
+- [x] Final clean-Windows result confirmed by the maintainer; blockers resolved.
+- [x] Review complete for #157; final documentation review in #158 remains required; Kilo dispositions explicitly approved if any were raised.
 - [ ] Changelog, Windows guide, screenshots, version metadata and immutable README links agree with the candidate.
-- [ ] Public signing/unsigned policy explicitly decided; final bytes and hashes verified after any signing.
-- [ ] Separate merge, tag and publication authorization obtained as applicable.
+- [x] Public signing/unsigned policy explicitly decided; final bytes and hashes verified after any signing.
+- [x] Separate merge, tag and publication authorization obtained as applicable.
 - [ ] Before publication, confirm tag/version agreement and provenance of the exact distributed artifacts; rerun relevant acceptance if artifact bytes or application behavior change.
 - [ ] After separately authorized publication, verify GitHub/PyPI assets, hashes and rendered documentation; record actual results.
 
-Do not mark unchecked or unperformed work as passed. This checklist does not
-authorize tag creation, publishing, certificate purchases or Store submission.
+Do not mark unchecked or unperformed work as passed. Certificate purchases and Store submission remain outside the authorization.
+The checklist records the maintainer's release authorization; it does not waive
+the required review, checks or exact-artifact verification.

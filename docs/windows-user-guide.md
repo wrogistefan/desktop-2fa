@@ -6,17 +6,18 @@ Python. It supports Windows 11 x64 and English, Polish, German, Italian and
 Japanese. Windows 10, ARM64, Microsoft Store distribution and device
 synchronization are outside the v1.0 release scope.
 
-This guide describes the **1.0.0 candidate**, not an authorized public release.
-**About** shows the actual version of the build you have installed. Final
-acceptance is tracked in the [candidate checklist](release-v1.0.md).
+This guide describes **Desktop-2FA 1.0.0**. **About** shows the actual version
+of the build you have installed. Acceptance and publication evidence are tracked
+in the [release checklist](release-v1.0.md).
 
 ## Install and start
 
 1. Obtain the Windows installer from the project's
-   [GitHub Releases](https://github.com/wrogistefan/desktop-2fa/releases), once
-   a Windows release is published. Before then, use only a candidate supplied
-   by the maintainer for testing. Choose the ordinary installer, not a
+   [1.0.0 GitHub release](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0).
+   Choose `Desktop2FA-1.0.0-win11-x64-setup.exe`, not a
    `LIFECYCLE-TEST` package or a source-code archive.
+   If the page or installer is unavailable, publication is not complete; do not
+   substitute an unrelated download.
 2. Close all Desktop-2FA windows before installation or upgrade. Run the installer
    using your normal Windows account. Administrator access is not required.
 3. Follow the installer. A Start menu shortcut is included; the desktop shortcut
@@ -29,7 +30,7 @@ acceptance is tracked in the [candidate checklist](release-v1.0.md).
 
 The application is installed in `%LOCALAPPDATA%\Programs\Desktop-2FA` for the
 current user. Keep vaults and backups outside that application directory.
-Test candidates are unsigned. If Windows shows an unknown-publisher or SmartScreen
+The 1.0.0 Windows installer is unsigned; SHA256 checksums accompany the release. If Windows shows an unknown-publisher or SmartScreen
 message, verify the source and the expected artifact with the maintainer before
 continuing; a warning-free test on another computer does not authenticate a file.
 

@@ -50,7 +50,7 @@ after all checks succeed.
 
 The entire `Desktop2FA` folder, including `_internal`, is required. End users do
 not install Python. Version 0.11.0 identifies the historical #124 builds. The
-unpublished #128 candidate uses 1.0.0; see the [current release checklist](release-v1.0.md).
+accepted #128 release build uses 1.0.0; see the [current release checklist](release-v1.0.md).
 Building does not publish v1.0, create a release tag, sign the EXE or install the product.
 
 ## Artifact checks

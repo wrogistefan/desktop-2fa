@@ -16,10 +16,12 @@ A secure, offline two-factor authentication (2FA) manager for desktop environmen
 
 The Windows desktop v1.0 workflow has a graphical interface, QR image import,
 encrypted backup/restore and an offline installer requiring no Python. See the
-[Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/windows-user-guide.md).
-The unpublished candidate is version **1.0.0**; public Windows release approval
-remains pending. About reports the actual build version. The published 0.11.0 Python package and its CLI/Textual interface are
-documented separately below.
+[Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/windows-user-guide.md).
+**Desktop-2FA 1.0.0** adds Windows desktop delivery while retaining the
+CLI/Textual interface and the existing encrypted vault format. Download the
+[Windows 11 x64 release files and publication status](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
+or install the Python package as described below. If the release page or its assets
+are unavailable, publication is not complete. About reports the actual build version.
 
 | Feature | Description |
 |---------|-------------|
@@ -37,9 +39,21 @@ documented separately below.
 
 ## 📸 Screenshots
 
-Current [Windows desktop screenshots](https://github.com/wrogistefan/desktop-2fa/blob/218f8b8f1d61d7c7636cfdc448e8696fd9571fd3/assets/screenshots/windows-v1/README.md)
-show the graphical interface with synthetic accounts. The terminal screenshots
-below are historical CLI/Textual captures, not the Windows desktop interface.
+Current [Windows desktop screenshots](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/assets/screenshots/windows-v1/README.md)
+show the graphical interface with synthetic accounts. These public test accounts
+and fixed-time codes are illustrative; no real user data appears below.
+
+![Windows GUI account list with synthetic accounts](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/b3b3dd418de0bd63ac3419c5fbae21141c1ac7a8/assets/screenshots/windows-v1/03-accounts-en.png)
+*Windows desktop: search, live codes and explicit Copy.*
+
+![Windows GUI QR import with synthetic account data](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/b3b3dd418de0bd63ac3419c5fbae21141c1ac7a8/assets/screenshots/windows-v1/05-qr-en.png)
+*Offline QR image import with review before saving.*
+
+![Windows GUI About showing version 1.0.0](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/b3b3dd418de0bd63ac3419c5fbae21141c1ac7a8/assets/screenshots/windows-v1/09-about-en.png)
+*About: actual version 1.0.0, author and offline license viewer.*
+
+The terminal screenshots below are historical CLI/Textual captures, not the
+Windows desktop interface.
 
 English dark-terminal CLI captures from Desktop-2FA 0.10.0, followed by the
 0.11.0 Textual UI. All accounts and credentials are synthetic.
@@ -68,20 +82,26 @@ See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/bl
 
 ### Installation
 
-The Windows desktop installer is being prepared for v1.0; it runs without Python.
-See the [Windows installation and first-use guide](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/windows-user-guide.md)
-and [installer validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/windows-installer.md).
-Public Windows release approval remains pending. The Python CLI installation is:
+The [Windows 11 x64 installer](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
+runs without Python and works offline. The installer is **unsigned**; the release
+includes SHA256 checksums. Verify the download source and checksum before running it.
+A checksum from the same download source detects byte changes but does not
+authenticate the installer if that source is compromised. Obtain the expected
+hash through a trusted independent channel when authenticity is uncertain;
+do not run a file whose origin you cannot establish.
+See the [Windows installation and first-use guide](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/windows-user-guide.md)
+and [installer validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/windows-installer.md).
+For Python >=3.11, once 1.0.0 is listed on PyPI, install this CLI/Textual release with:
 
 ```bash
-pip install desktop-2fa
+pip install desktop-2fa==1.0.0
 ```
 
 Verify installation:
 
 ```bash
 python -c "import desktop_2fa; print(desktop_2fa.__version__)"
-# Prints the installed version (the unpublished candidate is 1.0.0).
+# Prints 1.0.0 for this release.
 ```
 
 ### Basic Usage
@@ -131,14 +151,14 @@ Interactive `add` hides input at the dedicated `Secret` prompt; name and issuer
 remain visible. Secrets/URIs passed as arguments can appear in shell history or
 process inspection, and a URI pasted into the visible issuer prompt can be
 echoed. Prefer a plain issuer name plus the hidden secret prompt to avoid those
-exposures. See [interactive add](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#add---add-new-totp-entry).
+exposures. See [interactive add](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#add---add-new-totp-entry).
 
-The **0.11.0 Textual UI** supports account management, vault
+The **Textual UI**, introduced in 0.11.0 and retained in 1.0.0, supports account management, vault
 creation/unlocking, encrypted import/export/backup and password changes. Codes
 refresh automatically with a countdown and validity bar. Start with `d2fa ui`;
 without supplied credentials it opens a locked screen. Writes ask for a password
-again; Ctrl+L or five minutes of inactivity locks the session. See the [UI guide](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#textual-terminal-ui).
-Version 0.10.0 contained the earlier prototype; upgrade to 0.11.0 for these
+again; Ctrl+L or five minutes of inactivity locks the session. See the [UI guide](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#textual-terminal-ui).
+Version 0.10.0 contained the earlier prototype; upgrade to 1.0.0 for these
 account and vault workflows.
 
 ### Non-Interactive Usage
@@ -202,7 +222,7 @@ vault access. New records use canonical uppercase padded text with identical
 decoded bytes. Existing secret text is preserved on load/save. Legacy empty or
 historically admitted Unicode-folded secrets remain listable but cannot generate
 codes; `code` reports `invalid_secret` with status 6. See the
-[explicit repair procedure](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#legacy-invalid-totp-secrets).
+[explicit repair procedure](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#legacy-invalid-totp-secrets).
 
 In the CLI, only `vault init`, `list` and `add` create missing vaults. Other content commands
 report a missing-vault error. For creation:
@@ -211,7 +231,7 @@ report a missing-vault error. For creation:
 2. `list` creates an empty encrypted vault; `add` creates one with the validated entry
 3. Successful creation prints: `Vault created at <path>`
 
-The 0.11.0 Textual UI can explicitly create a vault through **Create vault**,
+The Textual UI can explicitly create a vault through **Create vault**,
 with password confirmation and an overwrite checkbox for existing destinations.
 
 ### Vault Loading
@@ -221,7 +241,7 @@ When a command requires a vault and it exists:
 1. The CLI prompts for the existing password (interactive mode) or requires credentials (non-interactive mode)
 2. The vault is decrypted and loaded
 3. Authentication failure exits with status 2; other failures use the shared
-   [exit-status contract](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#exit-codes) and never report success.
+   [exit-status contract](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#exit-codes) and never report success.
 
 ### Duplicate Entry Handling
 
@@ -245,7 +265,7 @@ For legacy duplicates, run `d2fa list --indices`, then
 The selected entry must match `OLD` at the account-name/issuer tier that ordinary
 lookup would use. Indices describe the current list order, not permanent IDs;
 list again after adding/removing entries and avoid concurrent vault edits.
-See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#duplicate-names-in-vault).
+See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#duplicate-names-in-vault).
 
 ---
 
@@ -275,7 +295,7 @@ See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/b247d64
 | `d2fa ui` | Launch the Textual terminal UI |
 
 External-format Python helpers are described in the
-[adapter contract](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/import_adapters.md); they are not CLI import modes.
+[adapter contract](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/import_adapters.md); they are not CLI import modes.
 
 ### Global Options
 
@@ -291,7 +311,7 @@ External-format Python helpers are described in the
 Password files remove only one optional final LF or CRLF. Spaces, tabs and
 Unicode remain significant. Older files read with `.strip()` may require an
 explicit update to contain the actual previously used password; no alternate
-password is tried automatically. See [password-file compatibility](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#password-file-format-and-compatibility).
+password is tried automatically. See [password-file compatibility](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#password-file-format-and-compatibility).
 
 The `--vault` option takes precedence over `DESKTOP_2FA_VAULT`. When neither
 is provided, Desktop-2FA uses `~/.desktop-2fa/vault.d2fa`. The `code` command also
@@ -301,7 +321,7 @@ is available on vault initialization and import commands.
 `code --json` writes one JSON success/error object to stdout, including early
 option and password errors. `code --raw` prints only the code on success.
 Diagnostics and password prompts use stderr; `code --quiet` suppresses both
-streams but retains the exit status. See the [output contract](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md#json-error-format).
+streams but retains the exit status. See the [output contract](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md#json-error-format).
 
 ---
 
@@ -319,7 +339,7 @@ password without authorizing later commands. Textual keeps a decrypted `Vault`
 in its application object during the unlocked session, until manual locking,
 five minutes of inactivity, or exit. Writes, backup and export authenticate
 again. Releasing the session does not guarantee erasure of copies in Python or
-system memory. See the [security model](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/SECURITY.md#textual-session-0110).
+system memory. See the [security model](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/SECURITY.md#textual-session-0110).
 
 ### Password Strength Evaluation
 
@@ -375,22 +395,22 @@ passwords in the public Python vault API:
 
 ## 📚 Documentation
 
-Start at the [documentation index](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/README.md). Historical audits and
+Start at the [documentation index](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/README.md). Historical audits and
 completion reports are archived and are not current verification evidence.
 
 | Document | Description |
 |----------|-------------|
-| [1.0.0 candidate checklist](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/release-v1.0.md) | Exact-artifact acceptance and remaining publication gates |
-| [User Manual](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/user_manual.md) | Complete usage guide |
-| [Security Model](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/SECURITY.md) | Detailed threat analysis and cryptographic design |
-| [CLI UX Specification](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/ux.md) | UX contract and behavior |
-| [Cryptography](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/crypto.md) | Security implementation details |
+| [1.0.0 release checklist](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/release-v1.0.md) | Exact-artifact acceptance and publication evidence |
+| [User Manual](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/user_manual.md) | Complete usage guide |
+| [Security Model](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/SECURITY.md) | Detailed threat analysis and cryptographic design |
+| [CLI UX Specification](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/ux.md) | UX contract and behavior |
+| [Cryptography](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/crypto.md) | Security implementation details |
 
 ---
 
 ## 🧪 Testing
 
-See [development commands](https://github.com/wrogistefan/desktop-2fa/blob/b247d6452781711a4154893ca26910a7db8af356/docs/development.md) for the project environment,
+See [development commands](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/development.md) for the project environment,
 quality checks and optional coverage measurement. Test counts and coverage
 change; use CI results for the exact commit rather than historical totals.
 
