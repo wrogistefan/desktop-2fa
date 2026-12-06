@@ -16,6 +16,8 @@ in the [release checklist](release-v1.0.md).
    [1.0.0 GitHub release](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0).
    Choose `Desktop2FA-1.0.0-win11-x64-setup.exe`, not a
    `LIFECYCLE-TEST` package or a source-code archive.
+   If the page or installer is unavailable, publication is not complete; do not
+   substitute an unrelated download.
 2. Close all Desktop-2FA windows before installation or upgrade. Run the installer
    using your normal Windows account. Administrator access is not required.
 3. Follow the installer. A Start menu shortcut is included; the desktop shortcut

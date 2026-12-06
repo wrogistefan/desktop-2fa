@@ -19,8 +19,9 @@ encrypted backup/restore and an offline installer requiring no Python. See the
 [Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/4f8bfa51e587e343f4f5095744f76f3ab8bd2370/docs/windows-user-guide.md).
 **Desktop-2FA 1.0.0** adds Windows desktop delivery while retaining the
 CLI/Textual interface and the existing encrypted vault format. Download the
-[Windows 11 x64 installer](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
-or install the Python package as described below. About reports the actual build version.
+[Windows 11 x64 release files and publication status](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
+or install the Python package as described below. If the release page or its assets
+are unavailable, publication is not complete. About reports the actual build version.
 
 | Feature | Description |
 |---------|-------------|
@@ -84,12 +85,16 @@ See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/bl
 The [Windows 11 x64 installer](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
 runs without Python and works offline. The installer is **unsigned**; the release
 includes SHA256 checksums. Verify the download source and checksum before running it.
+A checksum from the same download source detects byte changes but does not
+authenticate the installer if that source is compromised. Obtain the expected
+hash through a trusted independent channel when authenticity is uncertain;
+do not run a file whose origin you cannot establish.
 See the [Windows installation and first-use guide](https://github.com/wrogistefan/desktop-2fa/blob/4f8bfa51e587e343f4f5095744f76f3ab8bd2370/docs/windows-user-guide.md)
 and [installer validation evidence](https://github.com/wrogistefan/desktop-2fa/blob/4f8bfa51e587e343f4f5095744f76f3ab8bd2370/docs/windows-installer.md).
-For Python >=3.11, install the CLI/Textual package with:
+For Python >=3.11, once 1.0.0 is listed on PyPI, install this CLI/Textual release with:
 
 ```bash
-pip install desktop-2fa
+pip install desktop-2fa==1.0.0
 ```
 
 Verify installation:

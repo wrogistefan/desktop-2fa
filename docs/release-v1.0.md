@@ -154,6 +154,41 @@ not guarantee SmartScreen behavior on another machine.
 
 ## Publication gate
 
+README documentation URLs use a full commit SHA. Preserve that documentation
+snapshot with the annotated `docs-1.0.0` tag before publication, because a squash
+merge does not retain PR commits as ancestors of `main`. Verify that the tag
+resolves to the exact snapshot SHA referenced by README; retain this tag alongside
+`v1.0.0`. Screenshot URLs use the already merged `b3b3dd4` snapshot. Neither
+moving branches nor GitHub's retention of closed PR refs are the durability gate.
+
+### Publish the accepted Windows files
+
+1. Retrieve the accepted CI 47580679478 attempt-1 ZIP from the preserved local
+   handoff or its retained Actions artifact. Its identity and installer hash are
+   recorded above. Verify the ZIP SHA256 before extracting. Do not select a newer
+   rebuild just because it has the same version; do not rename a TEST ONLY build.
+2. Extract `Desktop2FA-1.0.0-win11-x64-setup.exe` from that verified ZIP. Verify its
+   SHA256 against `d9420fe8fc77f747ea33065a0afae82652e91a67d2db751c20a19715dedcb4eb`
+   and retain the original ZIP containing manifest, provenance and smoke reports.
+   Generate `SHA256SUMS.txt` for the public installer and evidence ZIP. Checksums
+   from the same source detect byte changes but do not authenticate a compromised
+   source; the maintainer's independently communicated expected hash is needed
+   when download authenticity is uncertain.
+3. After the reviewed release commit is merged, create/verify the signed
+   `v1.0.0` tag for that commit. Prepare a GitHub Release draft, for example:
+   `gh release create v1.0.0 --verify-tag --draft --title "Desktop-2FA 1.0.0" --notes-file <release-notes-file> <installer> <accepted-candidate-zip> <SHA256SUMS.txt>`.
+   Explain that Windows assets preserve the accepted source snapshot recorded
+   above, while Python distributions use the reviewed final tag. Identify the
+   unsigned installer as the ordinary user download and the ZIP as build evidence.
+4. After the full tag/manual publication checks below pass, verify the draft's
+   asset inventory and hashes, then publish it with
+   `gh release edit v1.0.0 --draft=false --latest`. Download the public installer
+   and evidence ZIP again and compare their hashes; verify the README's versioned
+   download page resolves and lists the installer. Do not close the milestone
+   while that public download path is missing or still a private draft.
+
+### Publish the Python distributions
+
 Creating or pushing a `v*` tag runs validation only; it does not publish to PyPI.
 After explicit publication authorization, manually run the **CI** workflow for
 the approved tag with `publish_to_pypi` enabled (default: disabled). For example,

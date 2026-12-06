@@ -13,7 +13,8 @@ Title: **Desktop-2FA v1.0 — Windows desktop release**
 Deliver an offline desktop authenticator for non-technical Windows users,
 installed without Python. Priorities: GUI, Windows packaging and installer,
 release readiness, documentation/onboarding, then future extensibility.
-No release date is committed.
+At the original planning checkpoint no release date was committed. The maintainer
+authorized the 1.0.0 release on 2026-12-06; publication verification is tracked in #158.
 
 Every task must answer: does this move Desktop-2FA closer to a usable Windows
 v1.0 release? Otherwise defer it to a later milestone.

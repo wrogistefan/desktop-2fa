@@ -4,11 +4,10 @@ One workflow owns Quality, Tests, Package, the aggregate **CI gate**, and manual
 requested PyPI publication. Pull requests/main pushes select validation by changed paths; `v*`
 tags always use the full graph. CodeQL remains GitHub default setup, outside this workflow.
 
-A separate `GUI localization` workflow installs the optional GUI extra on Windows
-runners/Python 3.11 and 3.13, checks TS/QM regeneration and runs focused language,
-settings/catalog and keyboard regressions. It also triggers for matching paths on
-stacked PRs. The main CI graph separately requires GUI tests and verified Windows
-artifacts for GUI/full changes; these jobs are dependencies of its aggregate gate.
+The main workflow's GUI jobs install the optional GUI extra on Windows runners
+with Python 3.11 and 3.13, check TS/QM regeneration and run focused language,
+settings/catalog and keyboard regressions. GUI tests and verified Windows
+artifacts are required for GUI/full changes and are dependencies of the aggregate gate.
 These runner checks do not replace clean Windows 11 acceptance without Python.
 
 - Quality runs Ruff, Black, source mypy and pinned upstream actionlint. Python
@@ -109,8 +108,9 @@ no path filter. A dependency-free selector compares both sides of the change
 
 The gate requires exactly the expected successes and skips for the selected
 plan. Failed selection, cancellations, missing jobs and unexpected skips block
-merging. Release tags cannot use a reduced plan. Release tag/version validation
-and publication of the previously validated package are unchanged.
+merging. Release tags cannot use a reduced plan. A tag push validates only;
+publication requires a separate successful manual run for the exact tag with
+`publish_to_pypi=true`, using the distributions checked in that same run.
 
 GUI localization checks are integrated into the main workflow; there is no
 separate automatic GUI workflow. Translation compilation and catalog consistency
