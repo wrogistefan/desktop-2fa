@@ -44,8 +44,8 @@ and NOTICE so wheel and PyInstaller builds can use the same local resource loade
 A regression checks byte equality with the canonical files; update the copies
 together with the root documents. The GUI build collects them from the current
 checkout explicitly. This does not replace the release-wide third-party license
-inventory. Version 0.11.0 remains the current package version; v1.0 numbering is
-release work, not an About-screen label change.
+inventory. Version 0.11.0 was the package version for #122. Release work in #128
+sets the unpublished candidate to 1.0.0; About displays that actual version.
 
 ## Compatibility, boundaries and verification
 

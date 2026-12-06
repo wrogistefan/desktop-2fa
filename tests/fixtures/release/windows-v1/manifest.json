@@ -1,0 +1,26 @@
+{
+  "synthetic-file.png": {
+    "sha256": "cdeb8d745ef1a397105b9c8c53b8fc01394cbe0545df8fc96d77e847205db23c",
+    "account": "qr-png@example.invalid",
+    "issuer": "SYNTHETIC RC",
+    "algorithm": "SHA1",
+    "digits": 6,
+    "period": 30
+  },
+  "synthetic-file.jpg": {
+    "sha256": "1a9ae5022b6a7e8ec4f3d4c1161b0d0bd49ad6b7cca939f5a0684d99fb02c873",
+    "account": "qr-jpeg@example.invalid",
+    "issuer": "SYNTHETIC RC",
+    "algorithm": "SHA512",
+    "digits": 8,
+    "period": 45
+  },
+  "synthetic-clipboard.png": {
+    "sha256": "7b7f7b94cdd6a8aaac14ebbfba96889f2791c617da627bac9b6364cc34031ece",
+    "account": "qr-clipboard@example.invalid",
+    "issuer": "SYNTHETIC RC",
+    "algorithm": "SHA256",
+    "digits": 8,
+    "period": 60
+  }
+}

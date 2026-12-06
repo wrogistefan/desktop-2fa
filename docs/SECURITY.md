@@ -297,21 +297,33 @@ report. For general questions and support, contact
 
 ---
 
-This document covers the 0.11.0 storage model and Textual UI
-behavior below. Review the source and installed version for a particular release.
+This document covers the unchanged storage model, retained Textual behavior and
+the 1.0.0 desktop candidate below. Review the source and installed version for
+a particular release. Candidate validation is tracked in the
+[v1.0 checklist](release-v1.0.md); preparation is not public-release authorization.
 
-## Desktop GUI worker (development)
+## Desktop GUI (1.0.0 candidate)
 
-The account-list preview generates codes through the unchanged TOTP engine and
+The account list generates codes through the unchanged TOTP engine and
 does not write vault data. Explicit Copy uses a worker. Locking clears displayed
 rows and invalidates pending UI callbacks, but cannot undo a clipboard call
 already in progress or erase Windows clipboard history. See the [account-list
 behavior and memory limits](design/gui-accounts.md#clipboard-and-memory-limits).
 
-The optional desktop GUI create/unlock preview uses the existing Vault API with
+The desktop GUI uses the existing Vault API with
 background work, masked/cleared password fields, manual/five-minute idle locking
-and deferred close. See [GUI vault security](gui-vault-security.md). This remains
-a development preview; CLI/Textual sessions and cryptography are unchanged.
+and deferred close. Account writes authenticate again and check the displayed
+encrypted revision. QR images are decoded offline with explicit confirmation;
+backup export and restore write new encrypted files and refuse occupied targets.
+See [GUI vault security](gui-vault-security.md),
+[QR handling](design/gui-qr-import.md) and
+[backup/restore boundaries](design/gui-backup-restore.md).
+
+The per-user Windows installer does not migrate or remove vaults/preferences.
+Native markers coordinate application startup and installer operations; they
+do not authenticate a downloaded installer or protect against a compromised
+Windows account. The candidate is unsigned. CLI/Textual sessions, vault format
+and cryptographic parameters are unchanged; no migration is introduced.
 
 ## Textual session (0.11.0)
 

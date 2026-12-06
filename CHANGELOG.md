@@ -7,119 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
-
-- Prepare Windows v1.0 onboarding, account/QR and encrypted recovery guidance
-  with synthetic GUI screenshots. Remove the development-preview label from
-  About in all five languages; continue showing the actual package version.
-
-- Start desktop Create/Open vault dialogs in the CLI default directory
-  (`~/.desktop-2fa`), while retaining explicit file selection and custom paths.
-  An unavailable default directory does not prevent choosing another location.
-
-- Gate CI on verified Windows EXE/installer candidates, packaged and installed
-  smoke checks, exact source/build evidence and versioned ZIP checksums. Retain
-  unsigned candidates for testing without publishing a Windows release.
-
-- Prepare a per-user offline Windows installer from the verified EXE manifest,
-  with normal shortcuts and version-separated payloads. Maintainer clean-Windows
-  checks passed for install/reinstall/uninstall and installer revision lifecycle.
-  Show the approved logo on welcome/completed pages and in the wizard header.
-  Add isolated TEST ONLY installer revisions and a Python-free lifecycle runner
-  for upgrade, downgrade, destination-write failure and uninstall verification.
-  Coordinate Windows GUI startup and installer operations with per-user native
-  markers; serialize builds, publish test ZIPs atomically and refresh existing
-  desktop shortcuts during upgrades even when the optional task is unchecked.
-
-- Prepare the Windows product executable build with consistent version resources,
-  pinned inputs, artifact hashes and reduced offline Qt dependency collection.
-  Use the approved d2FA icon with an enlarged digit 2 for the EXE, window and taskbar.
-
-- Recover GUI clipboard-copy and QR-import controls after worker-start or clipboard
-  image-read failures, with fixed localized errors and explicit retry.
-
-- Complete GUI Settings guidance and About metadata with the actual package
-  version, author, and offline read-only LICENSE/NOTICE viewer in five UI languages.
-
-- Add GUI encrypted backup export and restore to new files, preserving source
-  passwords and existing files, with background processing and explicit unlock
-  after restore.
-
-- Add offline GUI TOTP import from PNG/JPEG and explicitly pasted clipboard images,
-  with a non-secret preview, preserved code settings and authenticated confirmation.
-  Reject oversized images, unsupported provisioning and multiple QR codes.
-
-- Standardize new default vaults and generated backups on `.d2fa` across CLI,
-  Textual and GUI. Preserve legacy filenames and explicit paths without migration;
-  require an explicit choice when both default vault names exist. GUI creation
-  appends `.d2fa` only for suffixless names. Encrypted formats remain unchanged.
-  Failure to determine the home directory now reports an actionable CLI error
-  without selecting a temporary vault.
-
-### Fixed
-
-- Require cryptography 51.0.1 or newer and pin Windows builds to 51.0.1,
-  replacing the dependency affected by seven security advisories. Vault format,
-  AES-256-GCM and Argon2id parameters remain unchanged; no migration is needed.
-
-- Recover GUI session state and release the password reference when starting
-  a vault worker raises an exception.
-
-- Keep GUI language/startup error notices visible through queued retranslation;
-  a successful language change clears the earlier error.
-
-- Use source English when the optional translation resource package is missing.
-
-- Scope CI to changed paths: documentation uses lightweight diff checks, GUI
-  tests run on Windows, and shared code and release tags retain full validation.
-  The required gate rejects results inconsistent with the selected scope.
-  Shared-code PRs use seven OS/Python combinations; main pushes and release tags
-  retain all nine combinations.
-
-- Handle diagnostic GUI probe report-write failures, preserve timeout failure
-  through worker completion and defer repeated close requests without duplicate
-  signal connections.
-
-- Enable Return and keypad Enter activation of the focused synthetic-check button
-  in the Windows GUI packaging probe, with optional Qt keyboard regressions.
+Experimental transfer work below remains outside Windows desktop v1.0 support.
+It is not a claim that the ordinary wheel or Windows installer can transfer to Watch.
 
 ### Added
 
-- Desktop GUI service/account label editing and explicitly confirmed selected-row
-  deletion with password authentication, encrypted-revision checks and background
-  saves. Preserve exact stored TOTP secrets/settings and existing CLI rename behavior;
-  include all five GUI languages and correct search/paging refresh.
-
-- Development GUI: manually add TOTP accounts with masked credentials, optional
-  algorithm/digits/period, authenticated background saving, revision-conflict
-  handling and five-language feedback. Confirmed saves reveal the new list row.
-
-- Development: searchable GUI account rows with live TOTP codes, validity
-  indicators and explicit background copying. Locking clears the rows; duplicate
-  names remain distinct. Approved 50-account pagination keeps search global and
-  supports live language changes. Existing TOTP parameters and vault data are unchanged.
-
-- Development: native GUI file selection, create/unlock forms, existing password
-  policy, manual/five-minute idle locking and deferred close. Five-language
-  labels and fixed error messages; no default vault is opened on startup.
-
-- Development: background Qt create/unlock session adapter with create-only
-  publication, fixed error identifiers and stale-result rejection after lock
-  or shutdown. Form integration remains separate; crypto and vault format are unchanged.
-
-- Development: native Qt GUI shell with sidebar navigation and live language
-  settings; vault operations and final release packaging remain separate tasks.
-
-- Optional GUI language foundation: Windows display-language detection, separate
-  non-secret QSettings preferences, live Qt retranslation and five offline seed
-  catalogs, with a technical language preview and focused CI. Full desktop screen
-  translations and end-user GUI remain in development.
-- GUI language selection policy for English, Polish, German, Italian and Japanese:
-  manual choice, ordered supported UI preference, then English fallback. This
-  helper does not yet detect Windows language, persist settings or translate screens.
-- Windows GUI packaging probe for the v1.0 milestone: approved PySide6 Widgets
-  and PyInstaller onedir evaluation with synthetic vault/TOTP checks. This is
-  a development tool, not a released desktop GUI or Windows installer.
 - Synthetic hostile loopback authentication gate covering participant/context
   mixing, wrong role/code, point substitution, malformed TLS and disconnects;
   wired into three-host native CI. Full adversarial and paired acceptance remain open.
@@ -176,6 +68,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   controlled updates, Desktop architecture/threat model, Textual integration,
   compatibility, test gates and implementation roadmap. No transfer runtime,
   CLI command or vault migration is introduced.
+
+## [1.0.0] — Candidate, not published
+
+The maintainer approved 1.0.0 as the version of the unpublished release candidate.
+Final clean-Windows acceptance, public signing policy, merge/tag/publication
+authorization and exact artifact evidence are tracked in #128 and
+[the candidate checklist](docs/release-v1.0.md). No release date is declared here.
+
+### Added
+
+- Windows 11 x64 desktop authenticator with an offline per-user installer and
+  standalone EXE requiring no Python. Use the approved application/window/taskbar
+  icon and installer wizard artwork; include Start and optional desktop shortcuts.
+- Native desktop create/open/unlock, background vault operations, password policy,
+  manual/five-minute idle lock and deferred close. Startup remains locked and
+  never discovers or unlocks a vault automatically.
+- Searchable account lists, 50-account pagination, live TOTP codes/countdowns,
+  explicit Copy, authenticated manual creation, independent service/account label
+  edits and explicitly confirmed selected-row deletion. Preserve exact TOTP settings.
+- Offline TOTP QR import from PNG/JPEG and explicitly pasted images, with bounded
+  decoding, non-secret preview and authenticated confirmation before saving.
+- Encrypted backup export and restore to new files, preserving source passwords,
+  refusing occupied destinations and requiring explicit unlock after restore.
+- English, Polish, German, Italian and Japanese GUI catalogs, Windows language
+  detection, remembered manual override, live retranslation and English fallback.
+- Settings/About with the actual application version, author, license and offline
+  read-only LICENSE/NOTICE viewer; no development-preview label.
+- Windows installation, first-use, account/QR and recovery guidance with synthetic
+  GUI screenshots, reproducible captures and recorded source/image hashes.
+
+### Changed
+
+- Standardize new default vaults and generated backups on `.d2fa` across CLI,
+  Textual and desktop, retaining explicit/legacy filenames without migration.
+  CLI refuses ambiguous default names; desktop Create/Open suggests the shared
+  `~/.desktop-2fa` directory without pre-dialog file inspection or directory creation.
+- Install into per-user, version-separated payload directories. Preserve vaults
+  and preferences on upgrade/uninstall, allow same-version repair and reject
+  downgrade. Native Windows markers coordinate GUI startup and installer activity.
+- Gate CI on verified Windows EXE/installer candidates, isolated packaged smoke,
+  native guard interoperability, actual install/launch/repair/uninstall and immutable
+  versioned candidate/checksum pairs. Verify pinned build inputs and Inno Setup.
+- Separate tag validation from PyPI publication. Uploading requires an explicit
+  manual CI run for a matching version tag with publication enabled, after full
+  validation; ordinary tag pushes and manual validation runs do not publish.
+- Scope documentation and GUI CI while retaining full shared-code, main and tag
+  validation; incomplete or inconsistent results fail the required gate.
+
+### Fixed
+
+- Recover GUI worker-start, clipboard and QR image-read failures with fixed
+  localized errors and retry; release operation-local password references.
+- Preserve language/startup errors through queued retranslation and use source
+  English when catalogs cannot be loaded.
+- Preserve session/revision ownership across late results, stale writes and
+  uncertain I/O outcomes; prompt for a fresh read rather than claiming rollback.
+- Retain focused Return/keypad Enter/Space activation and window-close safeguards
+  established by the GUI packaging and keyboard regressions.
+
+### Security and compatibility
+
+- Require cryptography >=51.0.1 and pin Windows builds to 51.0.1, addressing the
+  seven earlier dependency advisories. This does not change Argon2id,
+  AES-256-GCM parameters, vault format or historical fixture support.
+- Keep CLI/Textual command and authentication contracts. The major product version
+  introduces Windows desktop delivery, not a vault migration or password reset.
+- The candidate is unsigned; no signing expenditure, Windows publication, Store
+  submission or claim of warning-free SmartScreen behavior is authorized.
 
 ## [0.11.0] - 2026-11-11
 

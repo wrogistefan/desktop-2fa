@@ -2,7 +2,7 @@
 
 Status: scope and implementation order approved by the maintainer on 2026-12-03.
 Core GUI, Windows packaging, installer and artifact CI are delivered. Windows
-onboarding (#127) and final release-candidate validation (#128) remain. Track delivery in
+onboarding (#127) is delivered; final release-candidate validation (#128) remains. Track delivery in
 [GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
 
 ## Milestone
@@ -70,8 +70,8 @@ supersede earlier preview-only notes; final exact-artifact checks belong to #128
 | M2 | `build/windows-executable` | Repeatable EXE, approved icon and consistent version metadata | #124 / PR #149 merged; final icon and r3 accepted by maintainer on Windows without Python; see windows-executable.md |
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150 merged; installer/wizard and lifecycle tests accepted on Windows 11 without Python, including explicit 0.11.0 → 0.11.1 About/language/same-vault checks. Patched-dependency installer also accepted in #151 / PR #152; final release checks in #128; see windows-installer.md |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153 merged as 8a2ece0; final run 47570216239 passed, including Windows artifacts and CI gate. Earlier candidate independently verified; see windows-installer.md#ci-candidates-126 |
-| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 in progress: v1.0 Windows guide and synthetic GUI captures; About retains actual version without development-preview wording |
-| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | Pending |
+| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 / PR #156 merged as 0ce4723; guide and 11 captures accepted, About has no development-preview wording; final CI 47576807860 passed |
+| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 in preparation: maintainer approved unpublished candidate version 1.0.0; see release-v1.0.md for evidence and outstanding acceptance/publication gates |
 
 The early packaging spike precedes full GUI implementation to expose distribution
 risks. Final EXE/installer work follows stable user workflows. Error handling,

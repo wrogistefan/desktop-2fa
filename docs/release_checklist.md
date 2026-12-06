@@ -1,5 +1,9 @@
 # Release 0.11.0 preparation
 
+Historical checklist for 0.11.0. Current Windows v1.0 preparation is tracked in
+the [1.0.0 candidate checklist](release-v1.0.md); the authorization below applies
+only to the earlier 0.11.0 release.
+
 On 2026-11-11 the maintainer authorized merging the release PR, creating a
 signed v0.11.0 tag, publishing the release and checking the PyPI README.
 This checklist records the required validation; follow the GitHub Release

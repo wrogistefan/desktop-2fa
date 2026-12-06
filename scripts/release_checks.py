@@ -12,6 +12,18 @@ def validate_tag(version: str, ref_type: str, ref_name: str) -> None:
         raise ValueError("Release tag must exactly match v<project version>.")
 
 
+def validate_publication_request(
+    version: str, event: str, requested: str, ref_type: str, ref_name: str
+) -> None:
+    if requested not in {"", "false", "true"}:
+        raise ValueError("Invalid PyPI publication request.")
+    if requested != "true":
+        return
+    if event != "workflow_dispatch" or ref_type != "tag":
+        raise ValueError("PyPI publication requires a manual run for a release tag.")
+    validate_tag(version, ref_type, ref_name)
+
+
 def validate_gate(needs: dict[str, dict[str, str]]) -> None:
     required = {"quality", "tests", "package", "cli-minimum"}
     if set(needs) != required or any(
@@ -29,6 +41,13 @@ def main() -> None:
             version = tomllib.load(stream)["project"]["version"]
         validate_tag(
             version, os.getenv("GITHUB_REF_TYPE", ""), os.getenv("GITHUB_REF_NAME", "")
+        )
+        validate_publication_request(
+            version,
+            os.getenv("GITHUB_EVENT_NAME", ""),
+            os.getenv("PYPI_PUBLICATION_REQUESTED", ""),
+            os.getenv("GITHUB_REF_TYPE", ""),
+            os.getenv("GITHUB_REF_NAME", ""),
         )
     elif sys.argv[1:] == ["gate"]:
         validate_gate(json.loads(os.environ["NEEDS_JSON"]))
