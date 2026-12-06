@@ -142,7 +142,7 @@ approved decision can proceed without repeated approval.
 | Editable account fields | Separate service/account label edits approved and delivered in #119; preserve key and code settings |
 | QR input sources | Approved: PNG/JPEG files and explicitly pasted clipboard images, zxing-cpp; one TOTP QR per import. Camera and automatic screen capture deferred |
 | GUI settings and vault location behavior | Five-language Settings and explicit file choice approved; shared suggested directory approved in #154; no implicit migration |
-| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; initial unsigned test build; public signing remains open. MSIX/Store are separate future work from the same verified payload |
+| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; tested unsigned installer approved for public release on 2026-12-06. MSIX/Store are separate future work from the same verified payload |
 | Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |
 
 ## Risks and verification
@@ -169,20 +169,20 @@ versions, results and platform limitations. Tests do not establish security.
 
 ## Release acceptance checklist
 
-- [ ] Install on supported Windows without Python; launch from normal shortcuts.
-- [ ] Create and unlock a vault; wrong passwords and damaged files fail safely.
-- [ ] Add manually and import TOTP from the agreed QR sources.
-- [ ] View/search accounts, generate codes, edit and delete accounts.
-- [ ] Export encrypted backup and restore it with clear replacement warnings.
-- [ ] Consistent GUI navigation, onboarding, errors, Settings and About.
-- [ ] Existing crypto/security architecture and vault compatibility preserved.
-- [ ] Existing regression tests and relevant quality/GUI checks pass.
-- [ ] Standalone EXE, installer, icon and version metadata verified.
-- [ ] Install/upgrade/uninstall preserve user vaults; offline operation verified.
-- [ ] Windows release pipeline validates the exact distributed artifacts.
+- [x] Install on supported Windows without Python; launch from normal shortcuts.
+- [x] Create and unlock a vault; wrong passwords and damaged files fail safely.
+- [x] Add manually and import TOTP from the agreed QR sources.
+- [x] View/search accounts, generate codes, edit and delete accounts.
+- [x] Export encrypted backup and restore it with clear replacement warnings.
+- [x] Consistent GUI navigation, onboarding, errors, Settings and About.
+- [x] Existing crypto/security architecture and vault compatibility preserved.
+- [x] Existing regression tests and relevant quality/GUI checks pass.
+- [x] Standalone EXE, installer, icon and version metadata verified.
+- [x] Install/upgrade/uninstall preserve user vaults; offline operation verified.
+- [x] Windows release pipeline validates the exact distributed artifacts.
 - [ ] Documentation, installation guide, screenshots and changelog updated.
 - [ ] Release checklist contains evidence and no unresolved release blockers.
-- [ ] Maintainer explicitly authorizes publication.
+- [x] Maintainer explicitly authorizes publication.
 
 ## Progress updates
 
