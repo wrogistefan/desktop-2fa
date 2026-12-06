@@ -69,12 +69,12 @@ It is not a claim that the ordinary wheel or Windows installer can transfer to W
   compatibility, test gates and implementation roadmap. No transfer runtime,
   CLI command or vault migration is introduced.
 
-## [1.0.0] — Candidate, not published
+## [1.0.0] — 2026-12-06
 
-The maintainer approved 1.0.0 as the version of the unpublished release candidate.
-Final clean-Windows acceptance, public signing policy, merge/tag/publication
-authorization and exact artifact evidence are tracked in #128 and
-[the candidate checklist](docs/release-v1.0.md). No release date is declared here.
+Windows desktop release, accepted on clean Windows without Python.
+The maintainer authorized publication on 2026-12-06, including the tested
+unsigned installer. Exact artifact evidence and publication results are tracked
+in #128/#158 and [the release checklist](docs/release-v1.0.md).
 
 ### Added
 
@@ -134,8 +134,9 @@ authorization and exact artifact evidence are tracked in #128 and
   AES-256-GCM parameters, vault format or historical fixture support.
 - Keep CLI/Textual command and authentication contracts. The major product version
   introduces Windows desktop delivery, not a vault migration or password reset.
-- The candidate is unsigned; no signing expenditure, Windows publication, Store
-  submission or claim of warning-free SmartScreen behavior is authorized.
+- The Windows installer is unsigned and accompanied by SHA256 checksums.
+  Microsoft Store distribution is outside this release; SmartScreen warnings
+  can vary between computers.
 
 ## [0.11.0] - 2026-11-11
 

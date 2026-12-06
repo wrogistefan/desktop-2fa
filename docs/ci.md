@@ -1,14 +1,14 @@
 # CI and release gates
 
-One workflow owns Quality, Tests, Package, the aggregate **CI gate**, and tag
-publication. Pull requests/main pushes select validation by changed paths; `v*`
+One workflow owns Quality, Tests, Package, the aggregate **CI gate**, and manually
+requested PyPI publication. Pull requests/main pushes select validation by changed paths; `v*`
 tags always use the full graph. CodeQL remains GitHub default setup, outside this workflow.
 
 A separate `GUI localization` workflow installs the optional GUI extra on Windows
 runners/Python 3.11 and 3.13, checks TS/QM regeneration and runs focused language,
 settings/catalog and keyboard regressions. It also triggers for matching paths on
-stacked PRs. It is not yet a dependency of the existing aggregate release gate;
-the Windows release pipeline task must settle final GUI release enforcement.
+stacked PRs. The main CI graph separately requires GUI tests and verified Windows
+artifacts for GUI/full changes; these jobs are dependencies of its aggregate gate.
 These runner checks do not replace clean Windows 11 acceptance without Python.
 
 - Quality runs Ruff, Black, source mypy and pinned upstream actionlint. Python
@@ -40,6 +40,10 @@ These runner checks do not replace clean Windows 11 acceptance without Python.
   according to the selected scope below. Publication requires the successful gate and Package job, downloads
   the already checked distributions, and does not rebuild. Publishing still
   uses the existing `PYPI_TOKEN` secret; no credential migration is included.
+  A `v*` tag push validates only. Uploading requires a manual workflow run for
+  that exact version tag with `publish_to_pypi=true` (default: false); the full
+  graph must pass in the same run. A publication request for a branch or
+  mismatched tag fails validation. See the [1.0 release procedure](release-v1.0.md#publication-gate).
 - Permissions are read-only for repository contents; unused global
   `security-events: write` is removed. Publishing credentials exist only in the
   upload step. Jobs have timeouts, pip download caching, and superseded PR runs

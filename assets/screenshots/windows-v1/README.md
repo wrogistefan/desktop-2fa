@@ -3,9 +3,10 @@
 These are captures of the actual Qt GUI widgets, using source execution on
 Windows with the native `windows` Qt platform and Segoe UI. They are not
 mockups, terminal/Textual images, or proof of installation on a clean computer.
-The build version is **1.0.0**, the unpublished candidate approved for #128,
-as shown in About. Final installed-artifact acceptance and public release
-authorization remain separate. The development-preview label is absent in all
+The build version is **1.0.0**, as shown in About. The maintainer accepted
+the handed-off installer on clean Windows without Python and authorized release
+on 2026-12-06; exact artifact evidence is in [PR #157](https://github.com/wrogistefan/desktop-2fa/pull/157).
+These source captures themselves do not establish installed-artifact acceptance. The development-preview label is absent in all
 five languages. The earlier 0.11.0 captures remain in Git history under #127.
 
 All accounts are explicitly synthetic (`mail@example.invalid`, `code@example.invalid`). The keys are

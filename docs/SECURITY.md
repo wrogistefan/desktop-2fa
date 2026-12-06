@@ -298,11 +298,11 @@ report. For general questions and support, contact
 ---
 
 This document covers the unchanged storage model, retained Textual behavior and
-the 1.0.0 desktop candidate below. Review the source and installed version for
-a particular release. Candidate validation is tracked in the
-[v1.0 checklist](release-v1.0.md); preparation is not public-release authorization.
+the 1.0.0 desktop application below. Review the source and installed version for
+a particular release. Validation and publication evidence are tracked in the
+[v1.0 checklist](release-v1.0.md).
 
-## Desktop GUI (1.0.0 candidate)
+## Desktop GUI (1.0.0)
 
 The account list generates codes through the unchanged TOTP engine and
 does not write vault data. Explicit Copy uses a worker. Locking clears displayed
@@ -322,7 +322,7 @@ See [GUI vault security](gui-vault-security.md),
 The per-user Windows installer does not migrate or remove vaults/preferences.
 Native markers coordinate application startup and installer operations; they
 do not authenticate a downloaded installer or protect against a compromised
-Windows account. The candidate is unsigned. CLI/Textual sessions, vault format
+Windows account. The 1.0.0 Windows installer is unsigned. CLI/Textual sessions, vault format
 and cryptographic parameters are unchanged; no migration is introduced.
 
 ## Textual session (0.11.0)

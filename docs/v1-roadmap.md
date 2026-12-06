@@ -2,7 +2,8 @@
 
 Status: scope and implementation order approved by the maintainer on 2026-12-03.
 Core GUI, Windows packaging, installer and artifact CI are delivered. Windows
-onboarding (#127) is delivered; final release-candidate validation (#128) remains. Track delivery in
+onboarding (#127) and candidate validation (#128) are accepted. Final publication
+and public-asset verification are tracked in #158. Track delivery in
 [GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
 
 ## Milestone
@@ -71,7 +72,7 @@ supersede earlier preview-only notes; final exact-artifact checks belong to #128
 | M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150 merged; installer/wizard and lifecycle tests accepted on Windows 11 without Python, including explicit 0.11.0 → 0.11.1 About/language/same-vault checks. Patched-dependency installer also accepted in #151 / PR #152; final release checks in #128; see windows-installer.md |
 | M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153 merged as 8a2ece0; final run 47570216239 passed, including Windows artifacts and CI gate. Earlier candidate independently verified; see windows-installer.md#ci-candidates-126 |
 | M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 / PR #156 merged as 0ce4723; guide and 11 captures accepted, About has no development-preview wording; final CI 47576807860 passed |
-| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 in preparation: maintainer approved unpublished candidate version 1.0.0; see release-v1.0.md for evidence and outstanding acceptance/publication gates |
+| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 accepted: PR #157 merged as b3b3dd4; full CI and clean-Windows-without-Python campaign passed. Maintainer authorized release/tag/PyPI and the tested unsigned installer on 2026-12-06. Final publication/docs verification in #158; see release-v1.0.md |
 
 The early packaging spike precedes full GUI implementation to expose distribution
 risks. Final EXE/installer work follows stable user workflows. Error handling,
@@ -210,3 +211,10 @@ closure of #113/#114/#115/#131. Final confirmation on the exact RC stays in #128
 #154 separately aligns desktop directory suggestions with CLI defaults. #127
 adds Windows onboarding, recovery guidance and current synthetic GUI captures,
 and removes the About preview label without changing the package version.
+
+2026-12-06: #128 candidate accepted by the maintainer, including installer checks
+on clean Windows without Python. PR #157 merged; current runtime is 1.0.0.
+Release/tag/PyPI and unchanged unsigned Windows installer publication authorized.
+#158 finishes release-facing documentation, inline PyPI GUI screenshots and public
+artifact/rendering verification before milestone closure. Website work remains
+in its separate repository.
