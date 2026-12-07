@@ -13,6 +13,8 @@ import tomllib
 import types
 from pathlib import Path
 
+from manifest_xml import parse_manifest
+
 RUNTIME_DISTRIBUTIONS = (
     "PySide6-Essentials",
     "zxing-cpp",
@@ -47,6 +49,32 @@ FORBIDDEN_MODULES = (
     "PySide6.QtWebEngine",
 )
 QT_PLUGINS = {"qwindows.dll", "qjpeg.dll", "qico.dll", "qmodernwindowsstyle.dll"}
+CREATEPROCESS_MANIFEST_RESOURCE_ID = 1
+
+
+def verify_windows_manifest(data: bytes) -> None:
+    """Check the actual embedded EXE policy, not just the input XML file."""
+    manifest = parse_manifest(data)
+    settings = "{urn:schemas-microsoft-com:asm.v3}"
+    windows = manifest.find(f"{settings}application/{settings}windowsSettings")
+    expected = {
+        "{http://schemas.microsoft.com/SMI/2005/WindowsSettings}dpiAware": "true/pm",
+        "{http://schemas.microsoft.com/SMI/2016/WindowsSettings}dpiAwareness": "PerMonitorV2",
+        "{http://schemas.microsoft.com/SMI/2016/WindowsSettings}longPathAware": "true",
+    }
+    if windows is None or any(
+        windows.findtext(key) != value for key, value in expected.items()
+    ):
+        raise ValueError("EXE must declare PerMonitorV2 DPI and long-path awareness")
+    execution = manifest.find(
+        f"{settings}trustInfo/{settings}security/"
+        f"{settings}requestedPrivileges/{settings}requestedExecutionLevel"
+    )
+    if execution is None or execution.attrib != {
+        "level": "asInvoker",
+        "uiAccess": "false",
+    }:
+        raise ValueError("EXE must run asInvoker without UI access")
 
 
 def forbidden_module(name: str) -> bool:
@@ -146,7 +174,7 @@ def source_state(root: Path) -> dict:
     def git(*args: str) -> bytes:
         return subprocess.check_output(["git", *args], cwd=root)
 
-    paths = ("src", "scripts", "pyproject.toml", "LICENSE", "NOTICE")
+    paths = ("src", "scripts", "packaging", "pyproject.toml", "LICENSE", "NOTICE")
     digest = hashlib.sha256()
     for raw in sorted(git("ls-files", "-z", "--", *paths).split(b"\0")):
         if raw:
@@ -359,12 +387,25 @@ def verify(root: Path) -> dict:
         raise ValueError("Invalid approved icon directory")
     with pefile.PE(str(exe)) as image:
         embedded = []
+        manifests = []
         for resource in image.DIRECTORY_ENTRY_RESOURCE.entries:
             if resource.id == pefile.RESOURCE_TYPE["RT_ICON"]:
                 for identifier in resource.directory.entries:
                     for language in identifier.directory.entries:
                         info = language.data.struct
                         embedded.append(image.get_data(info.OffsetToData, info.Size))
+            if resource.id == pefile.RESOURCE_TYPE["RT_MANIFEST"]:
+                for identifier in resource.directory.entries:
+                    if identifier.id == CREATEPROCESS_MANIFEST_RESOURCE_ID:
+                        for language in identifier.directory.entries:
+                            info = language.data.struct
+                            manifests.append(
+                                image.get_data(info.OffsetToData, info.Size)
+                            )
+        if not manifests:
+            raise ValueError("EXE is missing its embedded application manifest")
+        for data in manifests:
+            verify_windows_manifest(data)
     for index in range(count):
         *_, length, offset = struct.unpack_from("<BBBBHHII", icon_data, 6 + 16 * index)
         if icon_data[offset : offset + length] not in embedded:

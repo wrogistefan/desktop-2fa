@@ -1,5 +1,21 @@
 # Security Model
 
+## MSIX deployment boundary
+
+The [MSIX candidate channel](msix-release.md) packages the existing full-trust
+desktop runtime. It is not an AppContainer sandbox and does not protect decrypted
+secrets against malware running as the same user. The Store signs distributed
+packages after certification; checksums and local build provenance do not certify
+the application or vault implementation.
+
+The package installation directory is read-only. Vault paths and cryptographic
+format remain unchanged; keep encrypted backups outside package-private storage.
+MSIX uninstall/reset may remove private preferences or files deliberately placed
+inside package-managed storage. Store updates do not acquire the Inno installer
+mutex and may terminate processes; installed update/interruption and coexistence
+acceptance remain mandatory release gates. Build scripts do not install packages,
+modify certificate trust or discover/migrate user vaults.
+
 ## Windows installer boundary
 
 The [Windows installer](windows-installer.md) installs a manifest-checked GUI

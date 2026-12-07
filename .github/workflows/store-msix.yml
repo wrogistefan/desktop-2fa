@@ -1,0 +1,90 @@
+name: Store MSIX candidate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packaging/msix/**'
+      - 'scripts/*msix*'
+      - 'scripts/manifest_xml.py'
+      - 'scripts/gui_windows*'
+      - 'scripts/build_gui_windows.ps1'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'scripts/gui-windows-requirements.txt'
+      - 'src/desktop_2fa/**'
+      - 'pyproject.toml'
+      - 'tests/test_windows_msix.py'
+      - 'tests/test_gui_package_identity.py'
+      - '.github/workflows/store-msix.yml'
+  workflow_dispatch:
+    inputs:
+      test_identity:
+        description: 'Use synthetic identity (never submit that artifact to Store)'
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: store-msix-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Install existing pinned build inputs
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --only-binary=:all: setuptools==84.2.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --no-build-isolation --only-binary=:all: --no-binary=pyperclip,zxcvbn-python -r scripts/gui-windows-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/cache@v4
+        with:
+          path: build/tooling/msix-download/sdk.nupkg
+          key: windows-msix-sdk-4c2e0d85f3490e7f7c065c35b4c47fe913b1bc9627e9711ae349b2cdc7edc791
+      - name: Bootstrap checksum-pinned Microsoft SDK tools
+        run: ./scripts/bootstrap_msix_tools.ps1
+      - name: Build and verify existing payload
+        run: ./scripts/build_gui_windows.ps1
+      - name: Exercise copied payload
+        run: .venv/Scripts/python.exe scripts/gui_windows_smoke.py
+      - name: Check WACK report interpretation with synthetic XML
+        run: ./scripts/test_msix_wack_report.ps1
+      - name: Build synthetic candidate
+        if: github.event_name == 'pull_request' || inputs.test_identity
+        run: ./packaging/msix/build.ps1 -TestIdentity
+      - name: Build Partner Center candidate
+        if: github.event_name == 'workflow_dispatch' && !inputs.test_identity
+        run: ./packaging/msix/build.ps1 -IdentityFile packaging/msix/store-identity.json
+      - name: Exercise synthetic installed package on disposable runner
+        if: github.event_name == 'pull_request' || inputs.test_identity
+        run: |
+          $packages = @(Get-ChildItem -LiteralPath dist/msix -Recurse -Filter 'Desktop2FA-TEST-ONLY-*.msix' -File)
+          if ($packages.Count -ne 1) { throw 'Expected one synthetic candidate.' }
+          $expectedHash = (Get-FileHash -LiteralPath $packages[0].FullName -Algorithm SHA256).Hash
+          ./scripts/test_msix_installed.ps1 -Package $packages[0].FullName -PackageSha256 $expectedHash -DisposableHost -SkipGui
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: store-msix-${{ (github.event_name == 'pull_request' || inputs.test_identity) && 'TEST-ONLY' || 'STORE' }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/msix/candidate-*/**
+            build/windows-executable/smoke-report.json
+            build/msix-installed/**
+          if-no-files-found: error
+          retention-days: 14

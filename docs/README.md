@@ -23,6 +23,8 @@ synthetic data; choose a temporary vault with `--vault` when trying them.
 - [CI graph, tested runtimes and publication gates](ci.md)
 - [Repository inventory](repository_inventory.md)
 - [Windows 1.0.0 release checklist](release-v1.0.md) and [historical 0.11.0 checklist](release_checklist.md)
+- [Microsoft Store publication plan and MSIX scaffolding](microsoft-store-publication.md)
+- [MSIX release build, assigned identity and acceptance](msix-release.md)
 - [Historical reports](archive/README.md), preserved with provenance and superseded banners
 
 The 0.11.0 [Textual interface](user_manual.md#textual-terminal-ui) includes

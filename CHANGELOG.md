@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Microsoft Store MSIX candidate build with pinned Microsoft SDK tools, validated
+  Partner Center identity, verified PyInstaller payload and generated approved
+  artwork. Packaged GUI launches preserve the Windows-assigned taskbar identity.
+  Store certification and installed MSIX lifecycle acceptance remain release gates.
+- Windows GUI builds explicitly declare PerMonitorV2 DPI awareness and verify
+  the embedded executable manifest. MSIX acceptance reports inspect WACK XML
+  results instead of relying on its exit code alone; new handoffs use English
+  instructions.
+
 Experimental transfer work below remains outside Windows desktop v1.0 support.
 It is not a claim that the ordinary wheel or Windows installer can transfer to Watch.
 

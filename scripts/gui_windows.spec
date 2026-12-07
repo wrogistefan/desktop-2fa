@@ -39,6 +39,7 @@ analysis.datas = [item for item in analysis.datas if keep_qt_data(item[0])]
 pyz = PYZ(analysis.pure)
 exe = EXE(pyz, analysis.scripts, [], exclude_binaries=True, name="Desktop2FA",
           console=False, debug=False, strip=False, upx=False,
-          version=str(work / "version-info.txt"), icon=str(icon))
+          version=str(work / "version-info.txt"), icon=str(icon),
+          manifest=str(root / "scripts/gui_windows.manifest"))
 collection = COLLECT(exe, analysis.binaries, analysis.datas, strip=False,
                      upx=False, name="Desktop2FA")
