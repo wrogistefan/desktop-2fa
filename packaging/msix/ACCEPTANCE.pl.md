@@ -12,6 +12,7 @@ tymczasowego zaufania certyfikatowi testowemu. Python i Qt nie są potrzebne.
 - `synthetic/`: osobna tożsamość `Desktop2FA.Synthetic.MsixAcceptance`, której
   używa test. Nie wysyłaj tej paczki do Store.
 - `scripts/`: przygotowanie oficjalnych narzędzi i test instalacji.
+- `fixtures/`: jawnie syntetyczne obrazy QR PNG/JPEG i obraz do schowka.
 - `build/tooling/msix-download/sdk.nupkg`: przypięte oficjalne narzędzia Microsoftu.
 - `HANDOFF.json` i `SHA256SUMS.txt`: identyfikacja źródeł i plików.
 
@@ -56,8 +57,13 @@ Nie wybieraj domyślnego vaultu ani własnych istniejących plików.
   do prawdziwego konta. Nie dołączaj kodów ani haseł do raportu.
 - [ ] Zablokuj vault, odrzuć błędne hasło, odblokuj poprawnym.
 - [ ] Zmień etykietę i usuń syntetyczne konto, sprawdź ponowne otwarcie vaultu.
-- [ ] Importuj obraz QR z wyłącznie syntetycznym kontem oraz wklej obraz jawnie
-  przez schowek. Sprawdź podgląd i anulowanie importu.
+- [ ] Importuj `fixtures/synthetic-file.png` (konto `qr-png@example.invalid`,
+  SHA1, 6 cyfr, 30 s) i `fixtures/synthetic-file.jpg`
+  (`qr-jpeg@example.invalid`, SHA512, 8 cyfr, 45 s). Otwórz
+  `fixtures/synthetic-clipboard.png`, skopiuj piksele obrazu (nie sam plik)
+  i użyj wklejania w aplikacji (`qr-clipboard@example.invalid`, SHA256,
+  8 cyfr, 60 s). Wystawca wszystkich kont to `SYNTHETIC RC`.
+  Sprawdź podgląd i anulowanie importu.
 - [ ] Zrób zaszyfrowaną kopię zapasową i odtwórz ją do nowego pliku w `manual-data`.
   Istniejący cel ma być odrzucony. Nie niszcz jedynej kopii źródłowej.
 - [ ] Celowo uszkodzona osobna kopia ma być odrzucona bez nadpisania pliku.

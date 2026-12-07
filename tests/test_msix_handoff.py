@@ -58,6 +58,10 @@ def candidates(tmp_path, monkeypatch):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("synthetic handoff fixture")
     monkeypatch.setattr(handoff, "source_state", lambda root: state)
+    for name in ("synthetic-file.png", "synthetic-file.jpg", "synthetic-clipboard.png"):
+        fixture = tmp_path / "tests/fixtures/release/windows-v1" / name
+        fixture.parent.mkdir(parents=True, exist_ok=True)
+        fixture.write_bytes(b"synthetic fixture bytes; not an actual image")
     monkeypatch.setattr(
         handoff,
         "SDK_HASH",

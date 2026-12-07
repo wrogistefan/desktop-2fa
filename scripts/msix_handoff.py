@@ -61,6 +61,8 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
     if sha256(files["build/tooling/msix-download/sdk.nupkg"]) != SDK_HASH:
         raise ValueError("SDK hash mismatch")
     files["README.pl.md"] = root / "packaging/msix/ACCEPTANCE.pl.md"
+    for name in ("synthetic-file.png", "synthetic-file.jpg", "synthetic-clipboard.png"):
+        files[f"fixtures/{name}"] = root / "tests/fixtures/release/windows-v1" / name
     output = root / "dist/msix-handoff"
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".handoff-", dir=output) as temporary:
