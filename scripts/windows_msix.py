@@ -57,7 +57,8 @@ def verify_tools(root: Path) -> Path:
                 != hashlib.sha256(package.read(item)).hexdigest()
             ):
                 raise ValueError("Extracted SDK tools differ from pinned archive")
-    return tools / prefix / "makeappx.exe"
+    # Never let Windows search PATH/current directory for the verified tool.
+    return (tools / prefix / "makeappx.exe").resolve(strict=True)
 
 
 def validate_identity(value: object, *, test_only: bool = False) -> dict[str, str]:
@@ -271,7 +272,10 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
         output.mkdir()
         label = "TEST-ONLY-" if test_only else ""
         package = output / f"Desktop2FA-{label}{package_version(version)}-x64.msix"
-        subprocess.run(
+        # Audited: absolute, hash-verified SDK EXE; fixed switches and separate
+        # path arguments; no shell or identity text enters the command line.
+        # shlex quoting is for POSIX shells, not Windows CreateProcess argv.
+        subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
             [
                 str(executable),
                 "pack",

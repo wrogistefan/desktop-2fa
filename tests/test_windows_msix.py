@@ -94,7 +94,8 @@ def test_manifest_rejects_entity_declarations(tmp_path):
         msix.write_manifest(tmp_path, tmp_path, msix.TEST_IDENTITY, "1.1.0")
 
 
-def test_extracted_tool_dependency_tampering_is_rejected(tmp_path, monkeypatch):
+@pytest.mark.parametrize("modified", ["makeappx.exe", "dependency.dll"])
+def test_extracted_tool_tampering_is_rejected(tmp_path, monkeypatch, modified):
     archive = tmp_path / "build/tooling/msix-download/sdk.nupkg"
     archive.parent.mkdir(parents=True)
     prefix = "bin/10.0.26100.0/x64/"
@@ -105,8 +106,10 @@ def test_extracted_tool_dependency_tampering_is_rejected(tmp_path, monkeypatch):
     tools = tmp_path / f"build/tooling/windows-sdk-{msix.SDK_VERSION}"
     with zipfile.ZipFile(archive) as package:
         package.extractall(tools)
-    assert msix.verify_tools(tmp_path).name == "makeappx.exe"
-    (tools / prefix / "dependency.dll").write_bytes(b"tampered")
+    verified = msix.verify_tools(tmp_path)
+    assert verified == (tools / prefix / "makeappx.exe").resolve(strict=True)
+    assert verified.is_absolute()
+    (tools / prefix / modified).write_bytes(b"tampered")
     with pytest.raises(ValueError, match="differ"):
         msix.verify_tools(tmp_path)
 
@@ -222,9 +225,11 @@ def test_generated_artwork_has_required_dimensions(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "failure", ["compiler", "source-change", "hash-write", "shared-manifest"]
+    "failure", ["compiler", "source-change", "hash-write", "shared-manifest", "none"]
 )
 def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failure):
+    # Shell syntax is legal path text on Windows and must remain one argument.
+    tmp_path = tmp_path / "build & echo INJECTION_SENTINEL"
     source = tmp_path / "dist/windows/Desktop2FA"
     source.mkdir(parents=True)
     (source / "Desktop2FA.exe").write_bytes(b"synthetic payload")
@@ -265,6 +270,19 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
     monkeypatch.setattr(msix, "source_state", lambda root: state)
 
     def compiler(arguments, **kwargs):
+        assert kwargs == {"check": True, "shell": False}
+        assert arguments == [
+            str(tmp_path / "makeappx.exe"),
+            "pack",
+            "/d",
+            str(Path(arguments[3])),
+            "/p",
+            str(Path(arguments[5])),
+            "/h",
+            "SHA256",
+        ]
+        assert Path(arguments[3]).parent.parent == tmp_path / "dist/msix"
+        assert Path(arguments[5]).parent.parent == Path(arguments[3]).parent
         if failure == "compiler":
             raise OSError("synthetic tool failure")
         Path(arguments[arguments.index("/p") + 1]).write_bytes(b"synthetic msix")
@@ -292,13 +310,14 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
                 else original_hash(path)
             ),
         )
-    if failure == "shared-manifest":
+    if failure in {"shared-manifest", "none"}:
         output = msix.build(tmp_path, msix.TEST_IDENTITY, test_only=True)
         assert json.loads((output / "payload-manifest.json").read_text()) == manifest
-        assert (
-            json.loads((source.parent / "Desktop2FA-manifest.json").read_text())
-            != manifest
-        )
+        if failure == "shared-manifest":
+            assert (
+                json.loads((source.parent / "Desktop2FA-manifest.json").read_text())
+                != manifest
+            )
         assert (previous / "old.msix").read_bytes() == b"accepted old package"
         return
     with pytest.raises((OSError, ValueError)):
