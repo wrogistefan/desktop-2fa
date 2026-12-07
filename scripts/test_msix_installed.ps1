@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Package,
     [switch]$RunWack,
+    [switch]$ManualAcceptance,
     [switch]$DisposableHost
 )
 $ErrorActionPreference = 'Stop'
@@ -46,6 +47,7 @@ $installed = $null
 $packageInstalled = $false
 $application = $null
 $wackResult = $null
+$manualAccepted = $false
 try {
     $cert = New-SelfSignedCertificate -Type Custom -Subject $syntheticPublisher `
         -CertStoreLocation Cert:/CurrentUser/My -KeyUsage DigitalSignature `
@@ -82,8 +84,19 @@ try {
     $processIdentity = New-Object Text.StringBuilder([int]$identityLength)
     if ([MsixSyntheticProcessIdentity]::GetPackageFullName($application.Handle, [ref]$identityLength, $processIdentity) -ne 0 -or
         $processIdentity.ToString() -ne $installed.PackageFullName) { throw 'Installed process identity mismatch.' }
-    $null = $application.CloseMainWindow()
-    if (-not $application.WaitForExit(10000)) { throw 'Installed synthetic GUI did not close.' }
+    $manualData = Join-Path $work 'manual-data'
+    New-Item -ItemType Directory -Path $manualData | Out-Null
+    if ($ManualAcceptance) {
+        Write-Output ('Synthetic vault/backup test directory: ' + $manualData)
+        Write-Output 'Complete the Polish README checklist using synthetic data only. Do not enter real secrets.'
+        $manualAccepted = (Read-Host 'Type ACCEPTED after all manual checks pass, or anything else to record incomplete acceptance') -ceq 'ACCEPTED'
+    }
+    $application.Refresh()
+    if (-not $application.HasExited) {
+        $null = $application.CloseMainWindow()
+        if (-not $application.WaitForExit(10000)) { throw 'Installed synthetic GUI did not close.' }
+    }
+    $externalHashes = @(Get-ChildItem -LiteralPath $manualData -File | Get-FileHash -Algorithm SHA256)
     if ($RunWack) {
         $appCert = 'C:/Program Files (x86)/Windows Kits/10/App Certification Kit/appcert.exe'
         & $appCert reset
@@ -95,6 +108,10 @@ try {
     $packageInstalled = $false
     $installed = $null
     if (@(Get-AppxPackage -Name $syntheticName).Count -ne 0) { throw 'Synthetic uninstall failed.' }
+    foreach ($entry in $externalHashes) {
+        if (-not (Test-Path -LiteralPath $entry.Path) -or
+            (Get-FileHash -LiteralPath $entry.Path -Algorithm SHA256).Hash -ne $entry.Hash) { throw 'External synthetic data changed during uninstall.' }
+    }
     @{
         synthetic_only = $true
         windows_version = [Environment]::OSVersion.Version.ToString()
@@ -104,6 +121,8 @@ try {
         installed_inventory = $true
         gui_window = $true
         process_package_identity = $true
+        manual_acceptance_confirmed = $manualAccepted
+        external_synthetic_files_preserved = $externalHashes.Count
         uninstall = $true
         wack_exit_code = $wackResult
         clean_host_without_python = $false

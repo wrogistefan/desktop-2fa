@@ -283,6 +283,7 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
                 "SHA256",
             ],
             check=True,
+            shell=False,
         )
         state = source_state(root)
         if state["tracked_changes"] or any(

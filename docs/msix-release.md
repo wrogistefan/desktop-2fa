@@ -160,8 +160,12 @@ signs a test copy, installs only the fixed synthetic package identity, checks th
 installed inventory and GUI window, optionally runs WACK, and removes its package
 and certificates in `finally`. It refuses the real Store identity. The report
 does not claim clean-host-without-Python acceptance or upgrade/data-retention
-coverage. Review the WACK XML contents, not only its exit code. This helper has
-not yet been executed on a disposable installed test host.
+coverage. Review the WACK XML contents, not only its exit code. The non-interactive
+installed smoke passed on the disposable Windows Server runner at commit
+`7a0ae29` ([run 47851485604](https://github.com/wrogistefan/desktop-2fa/actions/runs/47851485604)),
+including signature trust, installed inventory, real GUI window, process package
+identity, uninstall and certificate cleanup. This is separate from pending clean
+Windows 11/manual acceptance and WACK.
 
 The WACK feature is `OptionId.WindowsSoftwareLogoToolkit` in the official SDK
 `UserExperienceManifest.xml`. It was downloaded and installed locally from the
@@ -170,5 +174,26 @@ session returns WinError 740 (administrator required); installation success is
 not a passing certification result.
 
 Before merging, review [Kilo and Sourcery dispositions](msix-review-dispositions.md).
+
+## Python-free owner handoff
+
+Build both identities from the same reviewed commit, then assemble:
+
+```powershell
+.venv/Scripts/python.exe scripts/msix_handoff.py --store '<store-candidate-directory>' --synthetic '<synthetic-candidate-directory>'
+```
+
+The immutable `dist/msix-handoff/handoff-*/` contains a ZIP and outer SHA256.
+It includes the pinned SDK archive, two unsigned candidates with provenance,
+PowerShell scripts, and [Polish acceptance instructions](../packaging/msix/ACCEPTANCE.pl.md).
+No Python is required on the receiving Windows host. The owner confirmed they
+will run acceptance on a separate Windows machine. The optional `-ManualAcceptance`
+step keeps the test GUI open for the checklist, then checks retention of the
+synthetic files in its explicit external `manual-data` directory after removal.
+
+Local full regression run at the initial implementation: **2124 passed,
+10 skipped**, one existing zxcvbn deprecation warning. Later packaging/review
+changes have focused regression coverage; final CI and candidate hashes must be
+recorded against the final source commit rather than inferred from that run.
 
 No public release should be marked ready while any mandatory gate is pending.
