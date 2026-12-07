@@ -11,3 +11,6 @@ These are base-scale manifest assets. Add scale/target-size variants after shell
 testing. Scaling preserves aspect ratio, colors and transparency, with no crop.
 Store listing screenshots and promotional artwork are separate Partner Center
 inputs. This README is never included in the MSIX payload.
+
+If the approved source logo changes, update `LOGO_HASH` in
+`scripts/windows_msix.py` to its newly reviewed SHA256; do not bypass the pin.

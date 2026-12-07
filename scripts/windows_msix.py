@@ -22,6 +22,7 @@ UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
 RESCAP = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
 SDK_VERSION = "10.0.26100.9457"
 SDK_HASH = "4c2e0d85f3490e7f7c065c35b4c47fe913b1bc9627e9711ae349b2cdc7edc791"
+# An approved source-logo change requires updating this SHA256 after review.
 LOGO_HASH = "1d0ae987862d2439c1c375ee23338b34e991b906b206d3641c08b5714b29b04c"
 TEST_IDENTITY = {
     "name": "Desktop2FA.Synthetic.MsixAcceptance",
@@ -61,6 +62,8 @@ def verify_tools(root: Path) -> Path:
 
 def validate_identity(value: object, *, test_only: bool = False) -> dict[str, str]:
     required = {"name", "publisher", "publisher_display_name", "display_name"}
+    if not test_only:
+        required.add("package_family_name")
     if not isinstance(value, dict) or not required <= value.keys():
         raise ValueError("Missing Partner Center identity fields")
     if set(value) - required - {"store_id", "package_family_name"}:
@@ -113,6 +116,7 @@ def family_name(identity: dict[str, str]) -> str:
             ("publisherId", ctypes.c_wchar_p),
         ]
 
+    # Version and architecture are not part of PFN; zero version is intentional.
     package = PackageID(0, 9, 0, identity["name"], identity["publisher"], "", None)
     query = ctypes.WinDLL("kernel32", use_last_error=True).PackageFamilyNameFromId
     query.argtypes = [
@@ -144,7 +148,11 @@ def write_manifest(
     ET.register_namespace("", FOUNDATION)
     ET.register_namespace("uap", UAP)
     ET.register_namespace("rescap", RESCAP)
-    tree = ET.parse(root / "packaging/msix/AppxManifest.xml.template")
+    # Only the versioned local template is parsed, never a user-supplied XML.
+    template = (root / "packaging/msix/AppxManifest.xml.template").read_bytes()
+    if b"<!DOCTYPE" in template.upper() or b"<!ENTITY" in template.upper():
+        raise ValueError("Manifest templates must not declare DTDs or entities")
+    tree = ET.ElementTree(ET.fromstring(template))
     package = tree.getroot()
     identity_node = package.find(f"{{{FOUNDATION}}}Identity")
     assert identity_node is not None
@@ -229,6 +237,18 @@ def prepare_assets(root: Path, stage: Path) -> None:
 
 def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> Path:
     identity = validate_identity(identity, test_only=test_only)
+    if not test_only:
+        registered = validate_identity(
+            json.loads(
+                (root / "packaging/msix/store-identity.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+        )
+        if identity != registered:
+            raise ValueError(
+                "Store identity must match reviewed Partner Center configuration"
+            )
     if (
         "package_family_name" in identity
         and family_name(identity) != identity["package_family_name"]
@@ -271,9 +291,10 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
         ):
             raise ValueError("Sources changed during MSIX build")
         shutil.copyfile(stage / "AppxManifest.xml", output / "AppxManifest.xml")
-        shutil.copyfile(
-            root / "dist/windows/Desktop2FA-manifest.json",
-            output / "payload-manifest.json",
+        # Capture the exact inventory used for staging, not a shared file that
+        # another supported verifier/build may have replaced in the meantime.
+        (output / "payload-manifest.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8"
         )
         provenance = {
             "candidate_only": True,
@@ -321,9 +342,12 @@ def main() -> int:
         output = build(
             Path(__file__).resolve().parents[1], identity, test_only=args.test_identity
         )
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError):
+    except ValueError as error:
+        print(f"MSIX validation failed: {error}", file=sys.stderr)
+        return 1
+    except (OSError, subprocess.CalledProcessError):
         print(
-            "MSIX build refused or failed; no complete candidate published.",
+            "MSIX tool or file operation failed; no complete candidate published.",
             file=sys.stderr,
         )
         return 1

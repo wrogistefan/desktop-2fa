@@ -1,0 +1,35 @@
+# MSIX review dispositions — PR #166
+
+These are proposed dispositions for owner review before merging, as required
+by `AGENTS.md`. Kilo raised findings; green CI does not replace the owner's
+explicit acceptance of these dispositions.
+
+## Kilo
+
+| Finding | Disposition |
+| --- | --- |
+| Synthetic identity marker variants can bypass blacklist | Fixed with an exact comparison against the reviewed Partner Center configuration for Store builds; synthetic builds remain explicitly marked. Do not rely on an ever-growing blacklist. |
+| PFN optional for Store identity | Fixed: required for Store validation and checked against Windows-derived PFN. |
+| Top-level KeyError hides programming defects | Removed KeyError handling. Expected validation failures get a specific message; unexpected programming defects retain a traceback. |
+| Microsoft certificate organization regex too strict | Retained the exact organization boundary: it matches the verified pinned Microsoft tool certificate and fails closed on a changed publisher. A loose substring could accept an unrelated organization suffix. Changing the SDK/certificate requires an explicit pin review. |
+| Silent optional AUMID failure | Retained existing behavior: a shell-branding failure must not block offline vault access. Detection errors leave Windows identity intact, with regression tests. No new logging channel or raw Windows diagnostics is introduced for a cosmetic fallback. |
+| NuGet download availability/cache | Added checksum-keyed Actions cache for the archive. Every restored archive and extracted x64 tool dependency is still verified. |
+| MaxVersionTested equals minimum | Retained conservatively pending installed acceptance. Release checklist explicitly requires recording tested Windows build and updating the declaration; no invented acceptance of a newer build. This remains a release gate. |
+| Generic PowerShell error | Added phase output and specific validation failures before the final packaging error. |
+| LOGO_HASH maintenance | Added code and artwork documentation requiring an approved hash update after source artwork changes. |
+| PACKAGE_ID zero version | Documented that PFN excludes version and architecture. |
+
+## Sourcery
+
+| Finding | Disposition |
+| --- | --- |
+| PFN optional | Fixed as above. |
+| Historical lifecycle helper rejects 1.1.0 | Intentionally retained: `bundle_lifecycle_tests` and `test_windows_installer_lifecycle.ps1` are explicitly historical 0.11.0 fixture evidence. Current ordinary installer CI uses `smoke_windows_installer_ci.ps1`; new MSIX tests require their own gates. Reusing historical test revisions would mislabel evidence. |
+| Shared payload manifest can change after staging | Fixed: candidate serializes the exact in-memory manifest used for staging, instead of copying a later shared file. Copies still verify each hash; source identity is rechecked before publication. |
+| Partial SDK extraction / overlapping bootstraps | Fixed: exclusive bootstrap lock, private extraction and atomic publication only after signature checks. An interrupted extraction never becomes the destination. Existing tampered tooling fails closed. |
+| Staging test only checks filename | Added digest assertion; added copy-corruption regression coverage. |
+| XML / XXE warning | The parser only reads the reviewed local template, never user XML. Added explicit rejection of DTD/entity declarations before parsing. No external XML resources or new XML dependency are needed. |
+| Subprocess command-injection audit | Retained an argument array with `shell=False` (default), a fixed tool path, pinned archive and verified extracted tool/DLL bytes. No shell interpolation is used; shell quoting helpers would be inappropriate here. |
+
+References: [PR #166](https://github.com/wrogistefan/desktop-2fa/pull/166),
+[release gates](msix-release.md), [roadmap #160](https://github.com/wrogistefan/desktop-2fa/issues/160).

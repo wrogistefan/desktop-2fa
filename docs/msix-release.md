@@ -85,6 +85,13 @@ Windows CI. It does not publish to the Store or GitHub Releases. Run the existin
 full CI gate for the chosen commit, and archive candidate evidence beyond the
 14-day Actions retention period.
 
+Pull requests changing the MSIX pipeline also build a synthetic candidate and run
+its installed smoke on a disposable Windows Server runner (including actual
+process package identity). That runner has developer tools and is not clean
+Windows 11 or a WACK certification result. GitHub
+cannot manually dispatch a newly added workflow by filename until it exists on
+the default branch, so this PR trigger validates the workflow before merging.
+
 ## Signing and distribution
 
 The Store candidate is unsigned: Microsoft signs the distributed Store package
@@ -128,6 +135,9 @@ Release requires recorded evidence for the exact candidate:
   no-process-termination protocol; verify worker termination and durable writes.
 - Windows App Certification Kit reports, with warnings/exemptions explained;
   Store flight acceptance of the Store-signed artifact remains distinct.
+- Record the installed test host's Windows build and update `MaxVersionTested`
+  before release. The initial minimum-value declaration does not claim that
+  newer packaged installations have already been accepted.
 - Listing description, synthetic screenshots, support URL/contact, privacy
   policy URL, language/accessibility claims, age rating, markets and license
   redistribution review. The manifest alone cannot ensure Store approval.
@@ -136,5 +146,29 @@ Downloaded SDK offline layout includes Windows App Certification Kit installers;
 BuildTools NuGet alone does not include WACK. WACK installation/reporting and
 clean-host evidence must be recorded separately from successful MakeAppx packing.
 See [WACK instructions](https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/windows-app-certification-kit).
+
+On a confirmed disposable Windows test account/VM, the installed smoke helper is:
+
+```powershell
+# Elevated active PowerShell, after building with -TestIdentity:
+./scripts/test_msix_installed.ps1 -Package '<synthetic-candidate.msix>' -DisposableHost -RunWack
+```
+
+This separate test helper explicitly changes certificate trust: it creates a
+non-exportable synthetic signing key, temporarily trusts its public certificate,
+signs a test copy, installs only the fixed synthetic package identity, checks the
+installed inventory and GUI window, optionally runs WACK, and removes its package
+and certificates in `finally`. It refuses the real Store identity. The report
+does not claim clean-host-without-Python acceptance or upgrade/data-retention
+coverage. Review the WACK XML contents, not only its exit code. This helper has
+not yet been executed on a disposable installed test host.
+
+The WACK feature is `OptionId.WindowsSoftwareLogoToolkit` in the official SDK
+`UserExperienceManifest.xml`. It was downloaded and installed locally from the
+Microsoft-signed 10.0.26100.9457 SDK. Direct execution from the agent's ordinary
+session returns WinError 740 (administrator required); installation success is
+not a passing certification result.
+
+Before merging, review [Kilo and Sourcery dispositions](msix-review-dispositions.md).
 
 No public release should be marked ready while any mandatory gate is pending.

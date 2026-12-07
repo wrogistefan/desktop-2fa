@@ -6,6 +6,7 @@ import importlib.util
 import json
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,7 @@ spec.loader.exec_module(msix)
 
 
 def test_synthetic_identity_requires_explicit_test_mode():
-    with pytest.raises(ValueError, match="Synthetic"):
+    with pytest.raises(ValueError):
         msix.validate_identity(msix.TEST_IDENTITY)
     assert (
         msix.validate_identity(msix.TEST_IDENTITY, test_only=True) == msix.TEST_IDENTITY
@@ -55,6 +56,73 @@ def test_example_identity_is_not_buildable():
     )
     with pytest.raises(ValueError, match="Replace"):
         msix.validate_identity(identity)
+
+
+def test_store_identity_requires_pfn():
+    identity = {
+        "name": "Acme.Authenticator",
+        "publisher": "CN=Acme",
+        "publisher_display_name": "Acme",
+        "display_name": "Authenticator",
+    }
+    with pytest.raises(ValueError, match="Missing"):
+        msix.validate_identity(identity)
+
+
+def test_store_identity_must_equal_reviewed_configuration(tmp_path):
+    registered = {
+        "name": "Acme.Authenticator",
+        "publisher": "CN=Acme",
+        "publisher_display_name": "Acme",
+        "display_name": "Authenticator",
+        "package_family_name": "Acme.Authenticator_0000000000000",
+    }
+    config = tmp_path / "packaging/msix/store-identity.json"
+    config.parent.mkdir(parents=True)
+    config.write_text(json.dumps(registered))
+    with pytest.raises(ValueError, match="reviewed Partner Center"):
+        msix.build(
+            tmp_path, {**registered, "publisher_display_name": "Dummy Publisher"}
+        )
+
+
+def test_manifest_rejects_entity_declarations(tmp_path):
+    template = tmp_path / "packaging/msix/AppxManifest.xml.template"
+    template.parent.mkdir(parents=True)
+    template.write_text('<!DOCTYPE Package [<!ENTITY x "synthetic">]><Package/>')
+    with pytest.raises(ValueError, match="DTDs"):
+        msix.write_manifest(tmp_path, tmp_path, msix.TEST_IDENTITY, "1.1.0")
+
+
+def test_extracted_tool_dependency_tampering_is_rejected(tmp_path, monkeypatch):
+    archive = tmp_path / "build/tooling/msix-download/sdk.nupkg"
+    archive.parent.mkdir(parents=True)
+    prefix = "bin/10.0.26100.0/x64/"
+    with zipfile.ZipFile(archive, "w") as package:
+        package.writestr(prefix + "makeappx.exe", b"synthetic tool")
+        package.writestr(prefix + "dependency.dll", b"original synthetic dependency")
+    monkeypatch.setattr(msix, "SDK_HASH", msix.sha256(archive))
+    tools = tmp_path / f"build/tooling/windows-sdk-{msix.SDK_VERSION}"
+    with zipfile.ZipFile(archive) as package:
+        package.extractall(tools)
+    assert msix.verify_tools(tmp_path).name == "makeappx.exe"
+    (tools / prefix / "dependency.dll").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="differ"):
+        msix.verify_tools(tmp_path)
+
+
+def test_copy_corruption_is_detected_before_publication(tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    source.mkdir()
+    executable = source / "Desktop2FA.exe"
+    executable.write_bytes(b"synthetic original")
+    monkeypatch.setattr(
+        msix.shutil, "copyfile", lambda src, dst: dst.write_bytes(b"corrupt")
+    )
+    with pytest.raises(ValueError, match="Staged payload"):
+        msix.stage_payload(
+            source, tmp_path / "stage", {"Desktop2FA.exe": msix.sha256(executable)}
+        )
 
 
 @pytest.mark.parametrize(
@@ -104,6 +172,7 @@ def test_only_verified_inventory_is_staged(tmp_path):
     inventory = {"Desktop2FA.exe": msix.sha256(source / "Desktop2FA.exe")}
     msix.stage_payload(source, stage, inventory)
     assert [path.name for path in stage.iterdir()] == ["Desktop2FA.exe"]
+    assert msix.sha256(stage / "Desktop2FA.exe") == inventory["Desktop2FA.exe"]
 
 
 @pytest.mark.parametrize(
@@ -152,7 +221,9 @@ def test_generated_artwork_has_required_dimensions(tmp_path):
         assert (image.width(), image.height()) == (size, size)
 
 
-@pytest.mark.parametrize("failure", ["compiler", "source-change", "hash-write"])
+@pytest.mark.parametrize(
+    "failure", ["compiler", "source-change", "hash-write", "shared-manifest"]
+)
 def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failure):
     source = tmp_path / "dist/windows/Desktop2FA"
     source.mkdir(parents=True)
@@ -174,7 +245,11 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
     monkeypatch.setattr(
         msix,
         "sha256",
-        lambda path: msix.SDK_HASH if path.name == "sdk.nupkg" else original_hash(path),
+        lambda path: (
+            msix.SDK_HASH
+            if path.name in {"sdk.nupkg", "makeappx.exe"}
+            else original_hash(path)
+        ),
     )
     monkeypatch.setattr(msix, "verify", lambda root: manifest)
     monkeypatch.setattr(msix, "project_version", lambda root: "1.1.0")
@@ -193,6 +268,10 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
         if failure == "compiler":
             raise OSError("synthetic tool failure")
         Path(arguments[arguments.index("/p") + 1]).write_bytes(b"synthetic msix")
+        if failure == "shared-manifest":
+            (source.parent / "Desktop2FA-manifest.json").write_text(
+                '{"different": "concurrent build"}'
+            )
 
     monkeypatch.setattr(msix.subprocess, "run", compiler)
     if failure == "hash-write":
@@ -213,6 +292,15 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
                 else original_hash(path)
             ),
         )
+    if failure == "shared-manifest":
+        output = msix.build(tmp_path, msix.TEST_IDENTITY, test_only=True)
+        assert json.loads((output / "payload-manifest.json").read_text()) == manifest
+        assert (
+            json.loads((source.parent / "Desktop2FA-manifest.json").read_text())
+            != manifest
+        )
+        assert (previous / "old.msix").read_bytes() == b"accepted old package"
+        return
     with pytest.raises((OSError, ValueError)):
         msix.build(tmp_path, msix.TEST_IDENTITY, test_only=True)
     assert list((tmp_path / "dist/msix").iterdir()) == [previous]
