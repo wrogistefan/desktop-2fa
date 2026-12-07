@@ -93,6 +93,12 @@ local app: [Store policy](https://learn.microsoft.com/windows/apps/publish/store
 
 ## Screenshots and licenses
 
+The [localized set](../assets/screenshots/store-1.1.0/localized/README.md) contains
+nine 1366 x 768 screenshots for each of en/pl/de/it/ja, with capture provenance.
+Use each set in its matching listing language. Listing prose below remains
+English; screenshots do not replace localized descriptions. For future upload
+automation, see [Store API prerequisites](store-automation.md).
+
 Use the six reviewed 1.1.0 PNGs in
 [assets/screenshots/store-1.1.0](../assets/screenshots/store-1.1.0/README.md).
 They are native Windows Qt widget captures with synthetic data, not
