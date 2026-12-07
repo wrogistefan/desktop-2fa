@@ -86,6 +86,7 @@ $wackResult = $null
 $wackSummary = $null
 $manualAccepted = $false
 $guiVerified = $false
+$failureStage = 'installed-acceptance'
 $recovery = Join-Path $work 'recovery.json'
 try {
     $cert = New-SelfSignedCertificate -Type Custom -Subject $syntheticPublisher `
@@ -158,6 +159,7 @@ try {
     }
     $externalHashes = @(Get-ChildItem -LiteralPath $manualData -File | Get-FileHash -Algorithm SHA256)
     if ($RunWack) {
+        $failureStage = 'wack-execution'
         if (-not (Test-Path -LiteralPath $WackPath -PathType Leaf)) {
             throw 'WACK executable not found. Install WACK or provide -WackPath.'
         }
@@ -167,6 +169,7 @@ try {
         & $appCert test -packagefullname $installed.PackageFullName -reportoutputpath (Join-Path $work 'wack-report.xml')
         $wackResult = $LASTEXITCODE
         . (Join-Path $PSScriptRoot 'msix_wack_report.ps1')
+        $failureStage = 'wack-report-parsing'
         $wackSummary = Read-MsixWackReport -Path (Join-Path $work 'wack-report.xml')
         Write-Output ('WACK XML summary: ' + ($wackSummary | ConvertTo-Json -Compress))
         if ($wackSummary.overall_result -ne 'PASS' -or $wackSummary.warnings -gt 0 -or
@@ -174,6 +177,7 @@ try {
             Write-Warning 'WACK XML is not a clean pass. Review all warnings and optional failures.'
         }
     }
+    $failureStage = 'uninstall'
     Remove-AppxPackage -Package $installed.PackageFullName
     $packageInstalled = $false
     $installed = $null
@@ -197,11 +201,30 @@ try {
         uninstall = $true
         wack_exit_code = $wackResult
         wack_report = $wackSummary
-        clean_host_without_python = $false
+        clean_host_assessment = 'Not assessed by script; requires owner attestation.'
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $work 'installed-report.json') -Encoding UTF8
     if ($RunWack -and ($wackResult -ne 0 -or $wackSummary.overall_result -eq 'FAIL' -or
         $wackSummary.required_failures -gt 0)) { throw 'WACK did not pass; inspect report.' }
     Write-Output $work
+} catch {
+    $diagnostic = Join-Path $work 'installed-report.json'
+    if (-not (Test-Path -LiteralPath $diagnostic)) {
+        @{
+            synthetic_only = $true
+            acceptance_failed = $true
+            failure_stage = $failureStage
+            failure_type = $_.Exception.GetType().Name
+            version = $manifest.Package.Identity.Version
+            gui_window = $guiVerified
+            process_package_identity = $guiVerified
+            wack_exit_code = $wackResult
+            wack_report = $wackSummary
+            uninstall = $null
+            cleanup_status = 'Finally cleanup follows; this report does not establish its result.'
+            clean_host_assessment = 'Not assessed by script; requires owner attestation.'
+        } | ConvertTo-Json | Set-Content -LiteralPath $diagnostic -Encoding UTF8
+    }
+    throw
 } finally {
     try {
     if ($null -ne $application) {

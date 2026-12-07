@@ -2,9 +2,11 @@
 
 import argparse
 import json
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from gui_windows_build import source_state
 from manifest_xml import parse_manifest
@@ -25,6 +27,18 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
             (directory / "provenance.json").read_text(encoding="utf-8")
         )
         if (
+            not isinstance(provenance, dict)
+            or not {"identity", "test_identity", "signed", "build", "files_sha256"}
+            <= provenance.keys()
+        ):
+            raise ValueError("Missing candidate provenance fields")
+        if (
+            not isinstance(provenance["files_sha256"], dict)
+            or not isinstance(provenance["build"], dict)
+            or not {"version", *state} <= provenance["build"].keys()
+        ):
+            raise ValueError("Invalid candidate provenance structure")
+        if (
             provenance["test_identity"] is not test_identity
             or provenance["signed"] is not False
         ):
@@ -39,7 +53,13 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         }:
             raise ValueError("Unexpected candidate file inventory")
         for name, digest in provenance["files_sha256"].items():
-            if Path(name).name != name or any(char in name for char in "/\\:"):
+            if (
+                not isinstance(name, str)
+                or name in {".", ".."}
+                or name.endswith((".", " "))
+                or Path(name).name != name
+                or any(char in name for char in "/\\:")
+            ):
                 raise ValueError("Unsafe candidate filename")
             if sha256(directory / name) != digest:
                 raise ValueError("Candidate hash mismatch")
@@ -152,9 +172,19 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
     return destination
 
 
-if __name__ == "__main__":
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--synthetic", type=Path, required=True)
     args = parser.parse_args()
-    print(bundle(Path(__file__).resolve().parents[1], args.store, args.synthetic))
+    try:
+        output = bundle(Path(__file__).resolve().parents[1], args.store, args.synthetic)
+    except (ValueError, OSError, zipfile.BadZipFile, ParseError) as error:
+        print(f"MSIX handoff failed: {error}", file=sys.stderr)
+        return 1
+    print(output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

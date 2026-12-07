@@ -380,3 +380,9 @@ MaxVersionTested is now 10.0.26300.0, matching the recorded test platform, while
 the minimum remains 10.0.22000.0. These source changes affect subsequent builds,
 not the immutable candidate 97ef116 or its recorded acceptance evidence.
 See the complete [review dispositions](msix-review-dispositions.md).
+
+The complete review-thread audit also led to failure-stage installed reports
+when WACK parsing fails, an explicit owner-attestation field instead of a
+hardcoded clean-host boolean, handoff CLI input/schema error handling and
+explicit rejection of ambiguous Windows filenames. The report field change
+applies only to this internal test helper; historical evidence is unchanged.

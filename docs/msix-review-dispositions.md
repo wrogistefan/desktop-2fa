@@ -69,6 +69,20 @@ A check's SUCCESS status does not establish that inline findings were resolved.
 | Handoff README differs from repository README | Intentional standalone-bundle acceptance README. Added explicit source comment; release instructions link the acceptance document. |
 | Fixed WACK installation path | Default derives from ProgramFiles(x86); helper/generated launcher accept WackPath for nonstandard installations and explicitly report a missing tool. |
 
+### Four additional threads found during the complete thread audit
+
+The owner accepted the dispositions above for commit 431a832. The following
+four dispositions are an explicit supplement, not automatically covered by that
+acceptance. The complete GraphQL review-thread listing exposed these additional
+inline suggestions; all are addressed below.
+
+| Finding | Disposition |
+| --- | --- |
+| Missing/malformed WACK XML loses installed diagnostic report | Added a failure report with stage, error type, observed GUI state and WACK exit/result when no complete installed report exists. Uninstall/cleanup are explicitly unconfirmed in this early report; finally still runs. No raw input XML or exception message is logged. |
+| Hardcoded clean_host_without_python=false misrepresents host state | Replace it in future helper reports with clean_host_assessment explicitly requiring owner attestation. The script cannot reconstruct whether development tools existed before testing. Historical reports and owner attestations remain unchanged. No vault or public app API format is affected. |
+| Missing/malformed provenance produces unhandled CLI tracebacks | Validate required provenance structure and catch expected input/file/XML/ZIP errors at the handoff CLI with a nonzero exit and concise message. Programming KeyError is not broadly suppressed. Regression cases cover missing file, malformed JSON and missing required fields. |
+| Candidate filenames allow dot/dot-dot/trailing dot or space | Explicitly reject these forms in filename validation. The existing exact inventory requirement already rejects dot/dot-dot as extra members; retain both independent checks. |
+
 References: [ElementTree parser targets](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.TreeBuilder.doctype),
 [cache save](https://github.com/wrogistefan/desktop-2fa/actions/runs/47851485604),
 [cache restore](https://github.com/wrogistefan/desktop-2fa/actions/runs/47870805651),

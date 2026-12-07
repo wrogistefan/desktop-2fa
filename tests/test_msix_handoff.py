@@ -148,3 +148,29 @@ def test_invalid_candidate_does_not_replace_old_handoff(candidates, problem):
         handoff.bundle(candidates, candidates / "store", folder)
     assert list(previous.parent.iterdir()) == [previous]
     assert (previous / "old.zip").read_bytes() == b"old accepted fixture"
+
+
+@pytest.mark.parametrize("problem", ["missing", "malformed-json", "missing-fields"])
+def test_handoff_cli_reports_invalid_provenance(
+    candidates, monkeypatch, capsys, problem
+):
+    provenance = candidates / "store/provenance.json"
+    if problem == "missing":
+        provenance.unlink()
+    else:
+        provenance.write_text("{" if problem == "malformed-json" else "{}")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "msix_handoff",
+            "--store",
+            str(candidates / "store"),
+            "--synthetic",
+            str(candidates / "synthetic"),
+        ],
+    )
+    assert handoff.main() == 1
+    error = capsys.readouterr().err
+    assert "MSIX handoff failed:" in error
+    assert "Traceback" not in error
