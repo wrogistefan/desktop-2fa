@@ -342,3 +342,29 @@ Supplied report SHA256 identifiers (raw reports are retained locally):
   `a7302fd7ab332b9966fc733990d4fb7dfc8a398f0a2da118eca559ed2b23a037`.
 - WACK XML:
   `f007aeeec833404f4537bde4dfa8787b0248f9d959e17728dcd1f2a6ce6b6878`.
+
+## Runtime DPI evidence received
+
+The supplied probe report for candidate 97ef116 records
+`window_per_monitor_v2: true` and `window_dpi: 96` for the synthetic package's
+main window. This establishes PerMonitorV2 for the observed window at 100%
+scaling, not acceptance of every window, monitor arrangement or scaling value.
+
+The reported executable SHA256 matches the EXE bytes in **both** Store and
+synthetic packages from the verified ZIP. The supplied installed manifest is
+byte-identical to their embedded RT_MANIFEST resources, and its SHA256 matches
+the probe report. The runtime evidence therefore belongs to the intended
+executable; the Store identity and Store-signed package still require their own
+acceptance. No code change or new MSIX build was needed for this diagnostic.
+
+- DPI report SHA256:
+  `d8106fe207c37608aa2d336da3e2a744159100204c2d8552a6576d95af9fef5b`.
+- Extracted installed manifest SHA256:
+  `c342372aa0fb45f3b650b7cb544cd588997d33d0aa2177ea4216beaee188179b`.
+
+TEST92 remains a local processing warning with independently verified static
+and runtime DPI evidence. Its internal cause is not established; do not claim
+that WACK passed or that Microsoft approved an exemption. The evidence supports
+documenting the discrepancy for certification rather than removing the valid
+DPI declaration or rebuilding solely to change the WACK label. Draft
+[certification notes](msix-certification-notes.md) retain these distinctions.
