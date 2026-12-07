@@ -15,8 +15,14 @@ def set_windows_app_identity() -> None:
         return
     import ctypes
 
+    from .package_identity import has_package_identity
+
     try:
-        # Stable across preview versions and the future installer; no file association.
+        # Packaged apps must retain the Windows-assigned PFN!ApplicationId.
+        # On detection failure, leave the shell identity alone as well.
+        if has_package_identity():
+            return
+        # Stable for the unpackaged/Inno channel; no file association.
         setter = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
         setter.argtypes = [ctypes.c_wchar_p]
         setter.restype = ctypes.c_long

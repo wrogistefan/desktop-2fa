@@ -5,8 +5,9 @@ For installation and everyday use, start with the
 packaging policy, build procedure and verification evidence for maintainers.
 
 The maintainer approved Inno Setup for direct Windows distribution. MSIX and
-Microsoft Store publication are separate future work, using the same verified
-PyInstaller payload rather than requiring conversion of the EXE installer.
+Microsoft Store publication now have a separate
+[candidate build and acceptance process](msix-release.md), using the same
+verified PyInstaller payload rather than conversion of the EXE installer.
 
 ## Installation policy
 

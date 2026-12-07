@@ -1,0 +1,219 @@
+"""MSIX identity, integrity and failure boundaries with synthetic build inputs."""
+
+import copy
+import hashlib
+import importlib.util
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+spec = importlib.util.spec_from_file_location(
+    "windows_msix", ROOT / "scripts/windows_msix.py"
+)
+assert spec is not None and spec.loader is not None
+msix = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(msix)
+
+
+def test_synthetic_identity_requires_explicit_test_mode():
+    with pytest.raises(ValueError, match="Synthetic"):
+        msix.validate_identity(msix.TEST_IDENTITY)
+    assert (
+        msix.validate_identity(msix.TEST_IDENTITY, test_only=True) == msix.TEST_IDENTITY
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("name", "../escape"),
+        ("name", "x"),
+        ("publisher", "Publisher"),
+        ("publisher_display_name", "REPLACE_FROM_PARTNER_CENTER"),
+        ("display_name", ""),
+        ("display_name", "line\nbreak"),
+        ("display_name", " spaced "),
+        ("display_name", "x" * 257),
+        ("name", None),
+        ("token", "must-never-be-accepted"),
+    ],
+)
+def test_invalid_identity_is_rejected(field, value):
+    identity = {**msix.TEST_IDENTITY, field: value}
+    with pytest.raises(ValueError):
+        msix.validate_identity(identity, test_only=True)
+
+
+def test_example_identity_is_not_buildable():
+    identity = json.loads(
+        (ROOT / "packaging/msix/store-identity.example.json").read_text()
+    )
+    with pytest.raises(ValueError, match="Replace"):
+        msix.validate_identity(identity)
+
+
+@pytest.mark.parametrize(
+    "version", ["0.1.0", "1.0.0rc1", "1.0.0.1", "1.01.0", "65536.0.0", "1.-1.0"]
+)
+def test_non_store_version_is_rejected(version):
+    with pytest.raises(ValueError):
+        msix.package_version(version)
+
+
+def test_store_version_reserves_revision_zero():
+    assert msix.package_version("1.1.0") == "1.1.0.0"
+
+
+def test_manifest_preserves_exact_identity_and_escapes_xml(tmp_path):
+    identity = {**msix.TEST_IDENTITY, "publisher_display_name": "Synthetic A & B"}
+    msix.write_manifest(ROOT, tmp_path, identity, "1.1.0")
+    package = ET.parse(tmp_path / "AppxManifest.xml").getroot()
+    namespace = {"f": msix.FOUNDATION, "r": msix.RESCAP}
+    node = package.find("f:Identity", namespace)
+    assert node.attrib == {
+        "Name": identity["name"],
+        "Publisher": identity["publisher"],
+        "Version": "1.1.0.0",
+        "ProcessorArchitecture": "x64",
+    }
+    assert (
+        package.find("f:Properties/f:PublisherDisplayName", namespace).text
+        == "Synthetic A & B"
+    )
+    assert [
+        item.attrib
+        for item in package.findall("f:Capabilities/r:Capability", namespace)
+    ] == [{"Name": "runFullTrust"}]
+    assert (
+        package.find("f:Applications/f:Application", namespace).get("EntryPoint")
+        == "windows.fullTrustApplication"
+    )
+
+
+def test_only_verified_inventory_is_staged(tmp_path):
+    source, stage = tmp_path / "source", tmp_path / "stage"
+    source.mkdir()
+    stage.mkdir()
+    (source / "Desktop2FA.exe").write_bytes(b"synthetic executable")
+    (source / "unlisted.txt").write_text("must not enter package")
+    inventory = {"Desktop2FA.exe": msix.sha256(source / "Desktop2FA.exe")}
+    msix.stage_payload(source, stage, inventory)
+    assert [path.name for path in stage.iterdir()] == ["Desktop2FA.exe"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "../escape",
+        "/absolute",
+        "C:/escape",
+        "foo\\bar",
+        "a/../b",
+        "Assets/a.png",
+        "AppxManifest.xml",
+        "a//b",
+    ],
+)
+def test_unsafe_inventory_stops_staging(tmp_path, path):
+    with pytest.raises(ValueError, match="inventory"):
+        msix.stage_payload(
+            tmp_path, tmp_path / "stage", {"Desktop2FA.exe": "0" * 64, path: "0" * 64}
+        )
+
+
+def test_modified_payload_does_not_get_copied(tmp_path):
+    (tmp_path / "Desktop2FA.exe").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="changed"):
+        msix.stage_payload(
+            tmp_path,
+            tmp_path / "stage",
+            {"Desktop2FA.exe": hashlib.sha256(b"original").hexdigest()},
+        )
+    assert not (tmp_path / "stage").exists()
+
+
+def test_generated_artwork_has_required_dimensions(tmp_path):
+    pytest.importorskip("PySide6.QtGui")
+    from PySide6.QtGui import QImage
+
+    msix.prepare_assets(ROOT, tmp_path)
+    for name, size in [
+        ("StoreLogo.png", 50),
+        ("Square150x150Logo.png", 150),
+        ("Square44x44Logo.png", 44),
+    ]:
+        image = QImage(str(tmp_path / "Assets" / name))
+        assert not image.isNull()
+        assert (image.width(), image.height()) == (size, size)
+
+
+@pytest.mark.parametrize("failure", ["compiler", "source-change", "hash-write"])
+def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failure):
+    source = tmp_path / "dist/windows/Desktop2FA"
+    source.mkdir(parents=True)
+    (source / "Desktop2FA.exe").write_bytes(b"synthetic payload")
+    (source.parent / "Desktop2FA-manifest.json").write_text("{}")
+    manifest = {
+        "files_sha256": {"Desktop2FA.exe": msix.sha256(source / "Desktop2FA.exe")},
+        "build": {
+            "source_commit": "a" * 40,
+            "inputs_sha256": "b" * 64,
+            "tracked_changes": False,
+        },
+    }
+    previous = tmp_path / "dist/msix/accepted"
+    previous.mkdir(parents=True)
+    (previous / "old.msix").write_bytes(b"accepted old package")
+    original_hash = msix.sha256
+    monkeypatch.setattr(msix, "verify_tools", lambda root: root / "makeappx.exe")
+    monkeypatch.setattr(
+        msix,
+        "sha256",
+        lambda path: msix.SDK_HASH if path.name == "sdk.nupkg" else original_hash(path),
+    )
+    monkeypatch.setattr(msix, "verify", lambda root: manifest)
+    monkeypatch.setattr(msix, "project_version", lambda root: "1.1.0")
+    monkeypatch.setattr(msix, "prepare_assets", lambda *args: None)
+    monkeypatch.setattr(
+        msix,
+        "write_manifest",
+        lambda root, stage, *args: (stage / "AppxManifest.xml").write_text("synthetic"),
+    )
+    state = copy.deepcopy(manifest["build"])
+    if failure == "source-change":
+        state["tracked_changes"] = True
+    monkeypatch.setattr(msix, "source_state", lambda root: state)
+
+    def compiler(arguments, **kwargs):
+        if failure == "compiler":
+            raise OSError("synthetic tool failure")
+        Path(arguments[arguments.index("/p") + 1]).write_bytes(b"synthetic msix")
+
+    monkeypatch.setattr(msix.subprocess, "run", compiler)
+    if failure == "hash-write":
+        original_write = Path.write_text
+
+        def write(path, *args, **kwargs):
+            if path.name == "SHA256SUMS.txt":
+                raise OSError("synthetic disk full")
+            return original_write(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "write_text", write)
+        monkeypatch.setattr(
+            msix,
+            "sha256",
+            lambda path: (
+                msix.SDK_HASH
+                if path.name == "sdk.nupkg" or path.name == "makeappx.exe"
+                else original_hash(path)
+            ),
+        )
+    with pytest.raises((OSError, ValueError)):
+        msix.build(tmp_path, msix.TEST_IDENTITY, test_only=True)
+    assert list((tmp_path / "dist/msix").iterdir()) == [previous]
+    assert (previous / "old.msix").read_bytes() == b"accepted old package"

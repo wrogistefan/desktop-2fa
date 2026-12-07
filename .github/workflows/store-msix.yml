@@ -1,0 +1,59 @@
+name: Store MSIX candidate
+on:
+  workflow_dispatch:
+    inputs:
+      test_identity:
+        description: 'Use synthetic identity (never submit that artifact to Store)'
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: store-msix-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Install existing pinned build inputs
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --only-binary=:all: setuptools==84.2.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip install --no-build-isolation --only-binary=:all: --no-binary=pyperclip,zxcvbn-python -r scripts/gui-windows-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bootstrap checksum-pinned Microsoft SDK tools
+        run: ./scripts/bootstrap_msix_tools.ps1
+      - name: Build and verify existing payload
+        run: ./scripts/build_gui_windows.ps1
+      - name: Exercise copied payload
+        run: .venv/Scripts/python.exe scripts/gui_windows_smoke.py
+      - name: Build synthetic candidate
+        if: inputs.test_identity
+        run: ./packaging/msix/build.ps1 -TestIdentity
+      - name: Build Partner Center candidate
+        if: ${{ !inputs.test_identity }}
+        run: ./packaging/msix/build.ps1 -IdentityFile packaging/msix/store-identity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-msix-${{ inputs.test_identity && 'TEST-ONLY' || 'STORE' }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/msix/candidate-*/**
+            build/windows-executable/smoke-report.json
+          if-no-files-found: error
+          retention-days: 14

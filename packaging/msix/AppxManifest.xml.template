@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="REPLACE_FROM_PARTNER_CENTER" Publisher="CN=REPLACE_FROM_PARTNER_CENTER"
+            Version="1.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Desktop-2FA</DisplayName>
+    <PublisherDisplayName>REPLACE_FROM_PARTNER_CENTER</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Offline desktop authenticator</Description>
+  </Properties>
+  <Resources>
+    <Resource Language="en" />
+    <Resource Language="pl" />
+    <Resource Language="de" />
+    <Resource Language="it" />
+    <Resource Language="ja" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0"
+                        MaxVersionTested="10.0.22000.0" />
+  </Dependencies>
+  <Applications>
+    <Application Id="Desktop2FA" Executable="Desktop2FA.exe" EntryPoint="windows.fullTrustApplication">
+      <uap:VisualElements DisplayName="Desktop-2FA" Description="Offline desktop authenticator"
+          BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png"
+          Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

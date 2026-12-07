@@ -146,7 +146,7 @@ def source_state(root: Path) -> dict:
     def git(*args: str) -> bytes:
         return subprocess.check_output(["git", *args], cwd=root)
 
-    paths = ("src", "scripts", "pyproject.toml", "LICENSE", "NOTICE")
+    paths = ("src", "scripts", "packaging", "pyproject.toml", "LICENSE", "NOTICE")
     digest = hashlib.sha256()
     for raw in sorted(git("ls-files", "-z", "--", *paths).split(b"\0")):
         if raw:
