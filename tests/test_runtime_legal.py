@@ -13,6 +13,10 @@ import runtime_legal as legal
 from import_qt_legal import import_notices
 
 
+def test_real_reviewed_materials_match_checkout():
+    assert legal.REQUIRED <= legal.materials(Path(__file__).resolve().parents[1]).keys()
+
+
 @pytest.fixture
 def fixture_root(tmp_path, monkeypatch):
     folder = tmp_path / "packaging/legal/runtime"

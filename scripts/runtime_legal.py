@@ -20,6 +20,11 @@ REQUIRED = {
     "other/OpenSSL-3.0.18-LICENSE.txt",
     "other/OpenSSL-4.1.1-LICENSE.txt",
     "other/Mesa-llvmpipe.txt",
+    "other/Argon2-LICENSE.txt",
+    "other/PyInstaller-6.22.3-COPYING.txt",
+    "other/nanobind-reference-LICENSE.txt",
+    "other/nanobind-robin-map-LICENSE.txt",
+    "other/Zint-header-notices.txt",
     "rust-reference/SOURCE-INDEX.json",
 }
 

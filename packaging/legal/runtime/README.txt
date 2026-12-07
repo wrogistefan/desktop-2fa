@@ -34,6 +34,10 @@ The software OpenGL fallback is opengl32sw.dll. Original distribution metadata,
 license files and SBOMs for cryptography, Argon2, CFFI, Pydantic, ZXing and the
 other Python dependencies remain in the sibling _internal/*.dist-info folders.
 zxcvbn-python's upstream MIT notice is supplied separately under other/.
+That directory also retains the PyInstaller bootloader exception, Argon2's
+upstream license, nanobind/robin-map notices and Zint backend copyright/license
+headers. nanobind 3.1.0 is the upstream ZXing CMake fallback reference; no exact
+binding-generator version is inferred for the prebuilt wheel from that alone.
 
 rust-reference/ preserves notices from the exact upstream Cargo.lock dependency
 sets for cryptography and pydantic-core. This includes build/dev/target-specific

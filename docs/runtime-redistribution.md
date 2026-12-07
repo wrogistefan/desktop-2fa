@@ -22,6 +22,10 @@ upstream cryptography/pydantic-core Cargo.lock sets. Source URLs and hashes are
 retained in SOURCE-INDEX files. These upstream reference sets include unused
 build/dev/example components and are explicitly not a precise runtime SBOM.
 Existing dependency dist-info licenses and SBOMs are preserved separately.
+The bootloader's original PyInstaller exception and native Argon2, nanobind/
+robin-map and Zint header notices are included as well. The nanobind reference
+version comes from upstream ZXing's CMake fallback, not an asserted wheel build
+trace. No unrelated tool executable is added to the runtime.
 
 The exact native Windows inventory includes Python 3.13.11 and its native
 extensions/OpenSSL 3.0.18/libffi; Qt Core/Gui/Widgets, PySide/Shiboken, selected
