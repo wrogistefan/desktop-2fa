@@ -292,3 +292,53 @@ certificate stores are checked; cleanup failures fail the helper. These helper
 changes require another installed acceptance run and must not inherit the old
 run's result. LICENSE, NOTICE and the PowerShell GUI build entrypoint now also
 trigger the MSIX workflow.
+
+## DPI follow-up result: candidate 97ef116
+
+The owner supplied another installed report and WACK XML. The ZIP SHA256 was
+independently verified as
+`259bdfea569d50b34332dfa78a92955a15f6880e48b29c052868f9dab5e8e9e7`.
+The reported synthetic source package SHA256 matches the package in that ZIP:
+`743a5bdc78942b490ad8094d89ac9b589777f6e7bf37a737a9df2599a26ff39b`.
+Direct extraction from that MSIX confirms the EXE embeds PerMonitorV2, true/pm,
+long-path support and asInvoker without UI access. Its EXE SHA256 is
+`87b617211cb96e267c1ced11e97251b6fd7a0c60fecf08bdd4e689fadb00c1a0`.
+
+The installed report confirms GUI launch **without elevation**, installed file
+integrity, process package identity and uninstall. It does not record manual
+acceptance or preservation of any external synthetic files in this run; the
+earlier owner attestations remain separate evidence.
+
+WACK still reports 22 PASS, one optional TEST88 FAIL and one required TEST92
+WARNING, overall WARNING with exit code 0. TEST92 again says it could not process
+Desktop2FA.exe. Thus adding the manifest did not clear the local warning, but
+the warning does not establish that the verified declaration is absent. The
+cause of WACK's processing failure is not established by these reports.
+
+Microsoft's current [MSIX packaging guidance](https://learn.microsoft.com/en-us/windows/msix/package/packaging-uwp-apps#validate-your-app-package-locally)
+states that WACK is deprecated, no longer maintained and available for optional
+local checks; official certification occurs in Partner Center. A clean local
+WACK run is therefore not a Microsoft prerequisite for submission, and local
+warnings must not be presented as a certification result. Existing release gates
+require review and disposition of findings, not endless rebuilds solely to
+change the local WACK label. The TEST92 disposition remains open pending runtime
+evidence and certification notes; other lifecycle/publication gates still apply.
+
+`scripts/inspect_msix_dpi.ps1` collects additional evidence from the running
+synthetic app. Keep the existing candidate open using `Run-Acceptance.ps1
+-ManualAcceptance`, then run the probe in a second PowerShell from the extracted
+directory. It does not install/sign packages, execute the EXE or modify
+certificates. It extracts the manifest from the installed EXE using resource-only
+mapping, records its hash, and checks the actual main-window context against
+PerMonitorV2 using the Windows context-comparison API. This observes one window;
+it does not replace scaling/dialog/manual checks. See
+[GetWindowDpiAwarenessContext](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowdpiawarenesscontext)
+and [AreDpiAwarenessContextsEqual](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-aredpiawarenesscontextsequal).
+The probe is a separate diagnostic and does not change candidate 97ef116.
+
+Supplied report SHA256 identifiers (raw reports are retained locally):
+
+- Installed report:
+  `a7302fd7ab332b9966fc733990d4fb7dfc8a398f0a2da118eca559ed2b23a037`.
+- WACK XML:
+  `f007aeeec833404f4537bde4dfa8787b0248f9d959e17728dcd1f2a6ce6b6878`.
