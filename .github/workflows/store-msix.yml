@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'packaging/msix/**'
+      - 'packaging/legal/**'
+      - 'scripts/runtime_legal.py'
+      - 'scripts/import_qt_legal.py'
       - 'scripts/*msix*'
       - 'scripts/manifest_xml.py'
       - 'scripts/gui_windows*'

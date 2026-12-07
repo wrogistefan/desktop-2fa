@@ -5,6 +5,10 @@ occurred. Parent task: [#165](https://github.com/wrogistefan/desktop-2fa/issues/
 
 ## Exact package to upload
 
+The file below is the historical candidate already uploaded to the draft.
+The runtime-legal-material update requires a replacement with new checksums and
+renewed acceptance before certification. See [redistribution closeout](runtime-redistribution.md).
+
 Use the existing unsigned Store candidate from source
 `fdb400988cf689e6f8fb25c4e96280ee1c9e295f`, retained in the unpublished v1.1.0
 draft as `Desktop2FA-1.1.0.0-x64-kilo-fdb4009.msix`.
@@ -20,21 +24,19 @@ Never upload TEST ONLY packages, baseline fixtures, test certificates or the SDK
 acceptance ZIP. Microsoft signs Store-distributed MSIX packages; the test signing
 key is not a Store credential. See [Microsoft signing guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/publish-first-app).
 
-## Initial controlled distribution
+## Owner-selected public distribution
 
-For a new product, use **Private audience** with an owner-controlled tester group
-on Pricing and availability. Package flights can be used after the initial
-submission; do not assume an initial public release is needed. A private release
-still undergoes certification and must actually be published to that audience
-before it can be installed from Store. Keep the public GitHub release as a draft.
-See [private testing](https://learn.microsoft.com/en-us/windows/apps/publish/beta-testing-and-targeted-distribution)
-and [visibility](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/visibility-options).
+The owner explicitly selected **Public** visibility instead of the proposed
+private test group. Keep Free pricing and all available markets. Store-signed
+installed acceptance can therefore occur after the owner-authorized public
+Store publication; do not claim that sideload acceptance already proves it.
+Private groups are optional, not a Microsoft submission requirement. Keep the
+GitHub release as a draft until its independent release gate is complete.
 
 Choose the manual publishing hold in Submission options, not the default
-immediate publication. Confirm audience and hold before submitting. Private
-audience publication, any later public visibility change and GitHub release
-publication are separate owner decisions. Do not enter testers' email addresses
-in public issues. See [submission options](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/manage-submission-options).
+immediate publication. Confirm visibility and hold before submitting. Submitting
+for certification and publishing the GitHub release are separate owner decisions.
+See [submission options](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/manage-submission-options).
 
 ## English Store listing copy
 
@@ -75,9 +77,8 @@ Suggested feature bullets:
 Suggested search terms: `TOTP`, `authenticator`, `2FA`, `offline`, `encrypted vault`.
 Suggested category: Security if available, otherwise the closest Utilities
 category. Confirm actual Partner Center choices. The owner selected **Free**
-pricing and **all available markets** for the eventual public release. The first
-test remains limited to a private audience; these choices do not authorize a
-submission or publication. Complete the age-rating questionnaire truthfully;
+pricing and **all available markets** for the eventual public release. These
+choices do not themselves authorize submission or publication. Complete the age-rating questionnaire truthfully;
 do not invent a rating or claim that handling local account labels means the
 product accesses no personal data.
 

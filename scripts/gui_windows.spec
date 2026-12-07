@@ -8,6 +8,7 @@ from PyInstaller.utils.hooks import copy_metadata
 root = Path(SPECPATH).parent
 sys.path.insert(0, str(root / "scripts"))
 from gui_windows_build import RUNTIME_DISTRIBUTIONS, prepare, keep_qt_data
+from runtime_legal import source_files
 
 work = root / "build/windows-executable"
 prepare(root, work)
@@ -18,6 +19,9 @@ for suffix in ("ts", "qm"):
     datas.append((str(root / f"src/desktop_2fa/app/translations/*.{suffix}"), "desktop_2fa/app/translations"))
 for name in ("LICENSE", "NOTICE"):
     datas.append((str(root / name), "desktop_2fa/app/legal"))
+datas.append((str(root / "packaging/legal/runtime"), "desktop_2fa/app/legal/third-party"))
+for source_archive in source_files(root):
+    datas.append((str(source_archive), "desktop_2fa/app/legal/third-party/sources"))
 datas.append((str(work / "BUILD-INFO.json"), "."))
 icon = root / "src/desktop_2fa/app/resources/desktop2fa.ico"
 datas.append((str(icon), "desktop_2fa/app/resources"))

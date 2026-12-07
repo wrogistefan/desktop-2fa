@@ -1,0 +1,28 @@
+{
+  "Python-3.13.11-LICENSE.txt": {
+    "url": "https://www.python.org/ftp/python/3.13.11/python-3.13.11-embed-amd64.zip#LICENSE.txt",
+    "sha256": "62bec384df47b0328307db41455ff6ea2559e5546b394ac69148561b21703120"
+  },
+  "zxcvbn-python-4.4.24-LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/dwolfhub/zxcvbn-python/c16dcd3bf717b9d6cbf3a87423b8e825095f4e7b/LICENSE.txt",
+    "sha256": "5ac25259c90840319086f710e6b71740f32020c5322b508b858479fbd9869792"
+  },
+  "OpenSSL-3.0.18-LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0.18/LICENSE.txt",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  "OpenSSL-4.1.1-LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/LICENSE.txt",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  "Mesa-llvmpipe.txt": {
+    "url": "https://doc.qt.io/qt-6/qt-attribution-llvmpipe.html",
+    "sha256": "d5bc4ea5f8e974ccc375e8b5dbc1930d028c073e0b1678907220664487cdddc3",
+    "upstream_html_sha256": "55432a584d21f4c4c7e058a5244c5488bda97f94182504b723a668de203d210f"
+  },
+  "LLVM-reference.txt": {
+    "url": "https://doc.qt.io/qt-6/qt-attribution-llvm.html",
+    "sha256": "7654b11811643603cba18afe09562a26777f529400a2b81d3c9dce482d974b0c",
+    "upstream_html_sha256": "bfe20ff114060c7210dce227e8e76cb3af29a8b7a4f872120fe66b7fcf4321ef"
+  }
+}

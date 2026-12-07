@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Windows builds retain reviewed third-party license/notice materials and
+  version-matched Qt/PySide corresponding sources; packaging rejects missing or
+  changed reviewed materials. Existing acceptance artifacts remain immutable.
+
 - Microsoft Store MSIX candidate build with pinned Microsoft SDK tools, validated
   Partner Center identity, verified PyInstaller payload and generated approved
   artwork. Packaged GUI launches preserve the Windows-assigned taskbar identity.
