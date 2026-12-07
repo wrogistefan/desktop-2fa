@@ -278,7 +278,6 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
             else original_hash(path)
         ),
     )
-    monkeypatch.setattr(msix, "verify", lambda root: manifest)
     monkeypatch.setattr(msix, "project_version", lambda root: "1.1.0")
     monkeypatch.setattr(msix, "prepare_assets", lambda *args: None)
     monkeypatch.setattr(

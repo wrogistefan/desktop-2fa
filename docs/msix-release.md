@@ -275,8 +275,9 @@ English `README.md`; the previous ZIP and its evidence remain historical.
 Further review hardening requires the fixed synthetic identity in test-mode
 builds and checks both candidate and internal MSIX manifest identities during
 handoff. Packaging compares the payload to the successful build inventory
-before fresh inspection; changed/missing/extra files fail instead of receiving
-a new trusted inventory. This is a trusted-build-host boundary, not protection
+without regenerating it; changed/missing/extra files fail instead of receiving
+a new trusted inventory. Source identity is rechecked before candidate publication.
+This is a trusted-build-host boundary, not protection
 against an attacker able to replace both the build record and its payload.
 
 The installed helper requires an independently trusted package SHA256 before

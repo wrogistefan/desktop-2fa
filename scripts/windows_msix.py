@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from gui_windows_build import project_version, source_state, verify
+from gui_windows_build import project_version, source_state
 
 FOUNDATION = "http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -258,8 +258,8 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
     ):
         raise ValueError("Windows-derived PFN differs from Partner Center")
     executable = verify_tools(root)
-    # Keep the successful build's inventory as the trust baseline. A fresh
-    # inspection must never silently bless changed native files or extra files.
+    # Consume the successful build's inventory without regenerating trust from
+    # mutable files. Stage copies and source identity are checked again below.
     baseline = json.loads(
         (root / "dist/windows/Desktop2FA-manifest.json").read_text(encoding="utf-8")
     )
@@ -271,9 +271,7 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
     }
     if current != baseline["files_sha256"]:
         raise ValueError("Payload differs from successful build inventory")
-    manifest = verify(root)
-    if manifest != baseline:
-        raise ValueError("Payload inspection differs from successful build record")
+    manifest = baseline
     version = project_version(root)
     folder = root / "dist/msix"
     folder.mkdir(parents=True, exist_ok=True)
