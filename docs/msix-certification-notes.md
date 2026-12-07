@@ -10,8 +10,46 @@ Complete the other release gates in [msix-release.md](msix-release.md) first.
 - Package Identity Name: `ukaszPerek.Desktop-2FA`.
 - Publisher: `CN=46A76D20-AF16-4283-924D-62068ED183AF`.
 - Version/architecture: `1.1.0.0`, x64.
-- Source commit: `97ef1160736d8e2cd4e15574b3203784a4b37ca9`.
+- Source commit: `fdb400988cf689e6f8fb25c4e96280ee1c9e295f`.
 - Unsigned Store MSIX SHA256:
+  `32f82000f5ac04f18378a44871a5c0943f108e8b63dbf060bd1f0259df1bede4`.
+- Main EXE SHA256:
+  `c14aae4679c3694bde35d0dc4037893256706dbaea208c299625fdf130c18f37`.
+
+## Proposed notes for the reviewer
+
+Desktop-2FA is an offline Windows desktop TOTP authenticator. No service login,
+paid account or external test credentials are required. Launch from Start,
+choose Create, select a new user-writable external vault path and choose a new
+nonempty test password. Add a synthetic account using the public example key
+`JBSWY3DPEHPK3PXP` with SHA1, six digits and a 30-second period. Use only a
+synthetic label such as `reviewer@example.invalid`; do not use a real account.
+Lock, verify rejection of a wrong password, then unlock using the chosen test
+password. Test encrypted backup and restore to a different new file. The Windows
+clock must be accurate. No developer password or account is supplied or needed.
+
+The runFullTrust capability is required by the existing Python/Qt Win32 desktop
+runtime and its local user-selected vault, backup and QR file operations. It runs
+as the normal user, without administrator elevation. This is not an AppContainer
+sandbox. No startup task, Windows service, camera capture or network capability
+is declared. All authenticator processing is local. The Store-signed package
+must be tested separately from our synthetic sideload identity.
+
+The owner reported manual and lifecycle acceptance of the fdb4009 synthetic
+candidate, including unelevated GUI, installed file inventory, closed/open-app
+updates, external data retention, backup recovery and Inno 1.0.0 coexistence.
+Deployment tests used a same-payload lower package-version fixture, not a
+historical application release. VM power loss while deployment was running left
+the baseline usable and a subsequent update succeeded; the internal deployment
+phase was not captured. See #162/#164 for the evidence and its limits.
+
+No WACK run is claimed for fdb4009. The following sections preserve historical
+97ef116 observations only; do not attach its XML as a test of the current package.
+
+## Historical candidate used for the WACK/DPI observations below
+
+- Source: `97ef1160736d8e2cd4e15574b3203784a4b37ca9`.
+- Store MSIX SHA256:
   `80858cddceff8e2214caec99f2008b74d6b60f4d49eef10bb6ebd4da7b9d2d89`.
 - Main EXE SHA256:
   `87b617211cb96e267c1ced11e97251b6fd7a0c60fecf08bdd4e689fadb00c1a0`.

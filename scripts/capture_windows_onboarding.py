@@ -28,7 +28,9 @@ from desktop_2fa.vault.models import TotpEntry, VaultData
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def capture(directory: Path, output: Path) -> dict[str, str]:
+def capture(
+    directory: Path, output: Path, *, store_size: bool = False
+) -> dict[str, str]:
     app = QApplication.instance() or QApplication([])
     if app.platformName() != "windows":
         raise RuntimeError("Capture requires the native Windows Qt platform")
@@ -38,6 +40,8 @@ def capture(directory: Path, output: Path) -> dict[str, str]:
     localization.restore()
     session = VaultSession()
     window = VaultWindow(localization, session)
+    if store_size:
+        window.resize(1366, 768)
     window.accounts.clock = lambda: 59
     # Even accidental Copy activation must never reach the system clipboard.
     window.accounts.clipboard = lambda code: True
@@ -123,7 +127,13 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, default=Path("build/windows-onboarding-captures")
     )
-    output = (ROOT / parser.parse_args().output).resolve()
+    parser.add_argument(
+        "--store-size",
+        action="store_true",
+        help="Capture at 1366 x 768 for the desktop Store listing",
+    )
+    arguments = parser.parse_args()
+    output = (ROOT / arguments.output).resolve()
     build = (ROOT / "build").resolve()
     if output == build or not output.is_relative_to(build):
         raise SystemExit("Choose a new output directory under build/")
@@ -138,7 +148,7 @@ def main() -> None:
         staged = directory / "result"
         staged.mkdir()
         with patch.object(Path, "home", return_value=directory):
-            images = capture(directory, staged)
+            images = capture(directory, staged, store_size=arguments.store_size)
         if source_hashes() != sources:
             raise RuntimeError("Source files changed during capture; retry")
         report = {
