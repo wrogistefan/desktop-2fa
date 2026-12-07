@@ -1,13 +1,16 @@
 # Elevated active PowerShell on a disposable account/VM only; synthetic identity.
 param(
     [Parameter(Mandatory = $true)][string]$Package,
+    [Parameter(Mandatory = $true)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$PackageSha256,
     [switch]$RunWack,
     [switch]$ManualAcceptance,
-    [switch]$DisposableHost
+    [switch]$DisposableHost,
+    [switch]$SkipGui
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if (-not $DisposableHost) { throw 'Use -DisposableHost only on a disposable Windows account/VM.' }
+if ($SkipGui -and ($ManualAcceptance -or $RunWack)) { throw 'SkipGui cannot be combined with manual acceptance or WACK.' }
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Test certificate trust and WACK require an elevated active session.'
@@ -24,9 +27,27 @@ using System.Runtime.InteropServices;
 public static class MsixSyntheticProcessIdentity {
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     public static extern int GetPackageFullName(IntPtr process, ref uint length, StringBuilder name);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool GetTokenInformation(IntPtr token, int kind, out int value, int size, out int length);
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(IntPtr handle);
+    public static bool IsElevated(IntPtr process) {
+        IntPtr token;
+        if (!OpenProcessToken(process, 8, out token)) throw new System.ComponentModel.Win32Exception();
+        try {
+            int value, length;
+            if (!GetTokenInformation(token, 20, out value, 4, out length)) throw new System.ComponentModel.Win32Exception();
+            return value != 0;
+        } finally { CloseHandle(token); }
+    }
 }
 '@
 $packagePath = (Resolve-Path -LiteralPath $Package).Path
+if ((Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash -ne $PackageSha256) {
+    throw 'Package hash differs from the independently verified candidate. Refusing to sign or install.'
+}
 $archive = [IO.Compression.ZipFile]::OpenRead($packagePath)
 try {
     $reader = New-Object IO.StreamReader($archive.GetEntry('AppxManifest.xml').Open())
@@ -41,6 +62,9 @@ $work = Join-Path $root ('build/msix-installed/' + [guid]::NewGuid().ToString('N
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $signedPackage = Join-Path $work 'synthetic-signed.msix'
 Copy-Item -LiteralPath $packagePath -Destination $signedPackage
+if ((Get-FileHash -LiteralPath $signedPackage -Algorithm SHA256).Hash -ne $PackageSha256) {
+    throw 'Copied package hash differs from the verified candidate.'
+}
 $signTool = Join-Path $root 'build/tooling/windows-sdk-10.0.26100.9457/bin/10.0.26100.0/x64/signtool.exe'
 $cert = $null
 $installed = $null
@@ -49,11 +73,16 @@ $application = $null
 $wackResult = $null
 $wackSummary = $null
 $manualAccepted = $false
+$guiVerified = $false
+$recovery = Join-Path $work 'recovery.json'
 try {
     $cert = New-SelfSignedCertificate -Type Custom -Subject $syntheticPublisher `
         -CertStoreLocation Cert:/CurrentUser/My -KeyUsage DigitalSignature `
         -KeyExportPolicy NonExportable -HashAlgorithm SHA256 `
         -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+    @{ certificate_thumbprint = $cert.Thumbprint } | ConvertTo-Json |
+        Set-Content -LiteralPath $recovery -Encoding UTF8
+    Write-Output ('Interrupted-run cleanup record: ' + $recovery)
     $publicCertificate = Join-Path $work 'synthetic-public.cer'
     Export-Certificate -Cert $cert -FilePath $publicCertificate | Out-Null
     Import-Certificate -FilePath $publicCertificate -CertStoreLocation Cert:/LocalMachine/TrustedPeople | Out-Null
@@ -70,8 +99,22 @@ try {
         if (-not $file.StartsWith($installed.InstallLocation + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Inventory escapes installation.' }
         if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.Value) { throw 'Installed payload hash mismatch.' }
     }
-    $application = Start-Process -FilePath (Join-Path $installed.InstallLocation 'Desktop2FA.exe') -PassThru
+    if (-not $SkipGui) {
+    Write-Output 'Launch Desktop-2FA TEST ONLY normally from the Windows Start menu (not as administrator). Waiting up to 120 seconds.'
+    $deadline = [DateTime]::UtcNow.AddSeconds(120)
+    do {
+        $matches = @(Get-Process -Name Desktop2FA -ErrorAction SilentlyContinue | Where-Object {
+            $_.SessionId -eq (Get-Process -Id $PID).SessionId -and
+            $_.Path -eq (Join-Path $installed.InstallLocation 'Desktop2FA.exe')
+        })
+        if ($matches.Count -eq 1) { $application = $matches[0]; break }
+        Start-Sleep -Milliseconds 250
+    } while ([DateTime]::UtcNow -lt $deadline)
+    if ($null -eq $application) { throw 'Start-menu GUI launch was not detected.' }
     $null = $application.Handle
+    if ([MsixSyntheticProcessIdentity]::IsElevated($application.Handle)) {
+        throw 'GUI must run without administrator elevation.'
+    }
     $deadline = [DateTime]::UtcNow.AddSeconds(30)
     do {
         Start-Sleep -Milliseconds 250
@@ -85,6 +128,8 @@ try {
     $processIdentity = New-Object Text.StringBuilder([int]$identityLength)
     if ([MsixSyntheticProcessIdentity]::GetPackageFullName($application.Handle, [ref]$identityLength, $processIdentity) -ne 0 -or
         $processIdentity.ToString() -ne $installed.PackageFullName) { throw 'Installed process identity mismatch.' }
+    $guiVerified = $true
+    }
     $manualData = Join-Path $work 'manual-data'
     New-Item -ItemType Directory -Path $manualData | Out-Null
     if ($ManualAcceptance) {
@@ -92,10 +137,12 @@ try {
         Write-Output 'Complete the README checklist using synthetic data only. Do not enter real secrets.'
         $manualAccepted = (Read-Host 'Type ACCEPTED after all manual checks pass, or anything else to record incomplete acceptance') -ceq 'ACCEPTED'
     }
-    $application.Refresh()
-    if (-not $application.HasExited) {
+    if ($null -ne $application) {
+      $application.Refresh()
+      if (-not $application.HasExited) {
         $null = $application.CloseMainWindow()
         if (-not $application.WaitForExit(10000)) { throw 'Installed synthetic GUI did not close.' }
+      }
     }
     $externalHashes = @(Get-ChildItem -LiteralPath $manualData -File | Get-FileHash -Algorithm SHA256)
     if ($RunWack) {
@@ -127,8 +174,9 @@ try {
         source_package_sha256 = (Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash
         signed_test_sha256 = (Get-FileHash -LiteralPath $signedPackage -Algorithm SHA256).Hash
         installed_inventory = $true
-        gui_window = $true
-        process_package_identity = $true
+        gui_window = $guiVerified
+        process_package_identity = $guiVerified
+        gui_unelevated = $guiVerified
         manual_acceptance_confirmed = $manualAccepted
         external_synthetic_files_preserved = $externalHashes.Count
         uninstall = $true
@@ -140,16 +188,15 @@ try {
         $wackSummary.required_failures -gt 0)) { throw 'WACK did not pass; inspect report.' }
     Write-Output $work
 } finally {
+    try {
     if ($null -ne $application) {
         $application.Refresh()
         if (-not $application.HasExited) { $application.Kill(); $application.WaitForExit() }
         $application.Dispose()
     }
-    if ($packageInstalled) {
-        Get-AppxPackage -Name $syntheticName | Remove-AppxPackage -ErrorAction Continue
-    }
+    } finally {
     if ($null -ne $cert) {
-        Remove-Item -LiteralPath ('Cert:/LocalMachine/TrustedPeople/' + $cert.Thumbprint) -ErrorAction Continue
-        Remove-Item -LiteralPath ('Cert:/CurrentUser/My/' + $cert.Thumbprint) -ErrorAction Continue
+        & (Join-Path $PSScriptRoot 'cleanup_msix_test.ps1') -CertificateThumbprint $cert.Thumbprint -DisposableHost
+    }
     }
 }

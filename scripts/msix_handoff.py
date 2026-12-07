@@ -3,11 +3,12 @@
 import argparse
 import json
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 from gui_windows_build import source_state
-from windows_msix import SDK_HASH, sha256
+from windows_msix import FOUNDATION, SDK_HASH, TEST_IDENTITY, sha256, validate_identity
 
 
 def bundle(root: Path, store: Path, synthetic: Path) -> Path:
@@ -37,6 +38,37 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
             *package_names,
         }:
             raise ValueError("Unexpected candidate file inventory")
+        for name, digest in provenance["files_sha256"].items():
+            if Path(name).name != name or any(char in name for char in "/\\:"):
+                raise ValueError("Unsafe candidate filename")
+            if sha256(directory / name) != digest:
+                raise ValueError("Candidate hash mismatch")
+        expected = (
+            TEST_IDENTITY
+            if test_identity
+            else json.loads(
+                (root / "packaging/msix/store-identity.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+        )
+        if (
+            validate_identity(provenance["identity"], test_only=test_identity)
+            != expected
+        ):
+            raise ValueError("Candidate identity differs from reviewed mode identity")
+        xml = (directory / "AppxManifest.xml").read_bytes()
+        with zipfile.ZipFile(directory / package_names[0]) as package:
+            if package.read("AppxManifest.xml") != xml:
+                raise ValueError("Candidate and packaged manifest differ")
+        if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
+            raise ValueError("Candidate manifest must not contain DTDs or entities")
+        identity = ET.fromstring(xml).find(f"{{{FOUNDATION}}}Identity")
+        if identity is None or any(
+            identity.get(field) != expected[key]
+            for field, key in (("Name", "name"), ("Publisher", "publisher"))
+        ):
+            raise ValueError("Packaged identity differs from reviewed mode identity")
         builds.append(provenance["build"])
         for name, digest in provenance["files_sha256"].items():
             if Path(name).name != name or any(char in name for char in "/\\:"):
@@ -53,6 +85,7 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         "scripts/bootstrap_msix_tools.ps1",
         "scripts/test_msix_installed.ps1",
         "scripts/msix_wack_report.ps1",
+        "scripts/cleanup_msix_test.ps1",
         "pyproject.toml",
         "LICENSE",
         "NOTICE",
@@ -68,6 +101,27 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".handoff-", dir=output) as temporary:
         staging = Path(temporary)
+        launcher = staging / "Run-Acceptance.ps1"
+        synthetic_provenance = json.loads(
+            (synthetic / "provenance.json").read_text(encoding="utf-8")
+        )
+        package_name = next(
+            name
+            for name in synthetic_provenance["files_sha256"]
+            if name.endswith(".msix")
+        )
+        digest = synthetic_provenance["files_sha256"][package_name]
+        quoted_package = package_name.replace("'", "''")
+        launcher.write_text(
+            "param([switch]$RunWack, [switch]$ManualAcceptance)\n"
+            "$ErrorActionPreference = 'Stop'\n"
+            "Set-Location -LiteralPath $PSScriptRoot\n"
+            "& ./scripts/test_msix_installed.ps1 "
+            f"-Package 'synthetic/{quoted_package}' -PackageSha256 '{digest}' "
+            "-DisposableHost -RunWack:$RunWack -ManualAcceptance:$ManualAcceptance\n",
+            encoding="utf-8",
+        )
+        files["Run-Acceptance.ps1"] = launcher
         archive = staging / f"Desktop2FA-{builds[0]['version']}-msix-acceptance.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
             hashes = {name: sha256(path) for name, path in sorted(files.items())}

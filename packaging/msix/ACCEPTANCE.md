@@ -36,15 +36,24 @@ WACK. Python and Qt do not need to be installed.
 4. Disconnect the network and run the test:
 
    ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test_msix_installed.ps1 -Package 'synthetic/Desktop2FA-TEST-ONLY-1.1.0.0-x64.msix' -DisposableHost -ManualAcceptance
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Acceptance.ps1 -ManualAcceptance
    ```
 
    `-DisposableHost` explicitly acknowledges a disposable test account/VM. The
    script creates a non-exportable synthetic signing key, temporarily trusts its
    public certificate and signs a separate copy of the synthetic MSIX. It
-   installs that identity, checks the installed files and launches the GUI.
+   installs that identity and checks the installed files. When prompted, launch
+   **Desktop-2FA TEST ONLY from the Windows Start menu**, normally without
+   administrator rights. The helper waits up to 120 seconds and verifies that
+   the GUI process is unelevated and has the installed package identity.
    Finally it removes its package and certificates. Do not use it for unknown
    packages or the real Store identity.
+
+   The generated launcher pins the expected package SHA256. Trust it only after
+   independently checking the outer ZIP against the checksum provided through
+   the authenticated GitHub draft. Do not replace the pinned digest with a hash
+   calculated from an unknown replacement package. The lower-level helper now
+   requires `-PackageSha256` and refuses a mismatch before signing/installing.
 
 ## Manual checklist
 
@@ -85,7 +94,14 @@ WACK is a separate step. Install Windows App Certification Kit from the official
 BuildTools archive in the ZIP does **not** contain WACK. Repeat the test above
 with `-RunWack` added, from an active administrator session, not a service or
 Session 0. To generate only the installed smoke/WACK evidence, omit
-`-ManualAcceptance`; that run will not record manual acceptance.
+`-ManualAcceptance`; that run will not record manual acceptance. For WACK only:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Acceptance.ps1 -RunWack
+```
+
+Launch the test app normally from Start when prompted. CI uses `-SkipGui` for
+installation/inventory/cleanup checks; it does not claim an unelevated GUI test.
 
 Reports are written under `build/msix-installed/<identifier>/`. Read
 `wack-report.xml`, not just the process exit code. The helper also records the
@@ -97,6 +113,22 @@ Provide the two reports, Windows version, ZIP SHA256, clean-host confirmation
 and checklist results. Do not send vaults, private keys, passwords, `otpauth`
 URIs, QR images or generated codes. Redact personal machine/account details
 before publishing reports.
+
+## Recover an interrupted run
+
+The helper prints and saves `build/msix-installed/<identifier>/recovery.json`
+before trusting its certificate or installing the package. If PowerShell or the
+machine stopped before cleanup, open an elevated PowerShell in this extracted
+directory and run (replace the identifier):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/cleanup_msix_test.ps1 -RecoveryFile 'build/msix-installed/<identifier>/recovery.json' -DisposableHost
+```
+
+This explicitly removes only the synthetic package with the expected publisher
+and the recorded certificate thumbprint with the expected synthetic subject.
+It checks both certificate stores and can be repeated. Cleanup failures are
+errors; resolve them before starting another run. Close the test GUI first.
 
 Upgrade from a previous installed MSIX, interrupted updates, CLI/Inno/MSIX
 coexistence and acceptance of the Store-signed package remain separate release

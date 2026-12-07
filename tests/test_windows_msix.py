@@ -29,6 +29,14 @@ def test_synthetic_identity_requires_explicit_test_mode():
     )
 
 
+def test_test_mode_rejects_real_store_identity():
+    identity = json.loads(
+        (ROOT / "packaging/msix/store-identity.json").read_text(encoding="utf-8")
+    )
+    with pytest.raises(ValueError, match="fixed synthetic"):
+        msix.build(ROOT, identity, test_only=True)
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -225,7 +233,16 @@ def test_generated_artwork_has_required_dimensions(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "failure", ["compiler", "source-change", "hash-write", "shared-manifest", "none"]
+    "failure",
+    [
+        "compiler",
+        "source-change",
+        "hash-write",
+        "shared-manifest",
+        "none",
+        "payload-change",
+        "extra-file",
+    ],
 )
 def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failure):
     # Shell syntax is legal path text on Windows and must remain one argument.
@@ -242,6 +259,11 @@ def test_failure_never_publishes_partial_candidate(tmp_path, monkeypatch, failur
             "tracked_changes": False,
         },
     }
+    (source.parent / "Desktop2FA-manifest.json").write_text(json.dumps(manifest))
+    if failure == "payload-change":
+        (source / "Desktop2FA.exe").write_bytes(b"tampered after successful build")
+    elif failure == "extra-file":
+        (source / "unexpected.dll").write_bytes(b"unapproved native bytes")
     previous = tmp_path / "dist/msix/accepted"
     previous.mkdir(parents=True)
     (previous / "old.msix").write_bytes(b"accepted old package")

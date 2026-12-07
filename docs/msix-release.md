@@ -151,7 +151,7 @@ On a confirmed disposable Windows test account/VM, the installed smoke helper is
 
 ```powershell
 # Elevated active PowerShell, after building with -TestIdentity:
-./scripts/test_msix_installed.ps1 -Package '<synthetic-candidate.msix>' -DisposableHost -RunWack
+./scripts/test_msix_installed.ps1 -Package '<synthetic-candidate.msix>' -PackageSha256 '<independently-trusted-sha256>' -DisposableHost -RunWack
 ```
 
 This separate test helper explicitly changes certificate trust: it creates a
@@ -271,3 +271,23 @@ required FAIL or overall FAIL fails the helper even if appcert exits with 0.
 Warnings remain visible review gates rather than being relabeled as passes.
 Synthetic XML regression checks run in the MSIX workflow. New handoffs use an
 English `README.md`; the previous ZIP and its evidence remain historical.
+
+Further review hardening requires the fixed synthetic identity in test-mode
+builds and checks both candidate and internal MSIX manifest identities during
+handoff. Packaging compares the payload to the successful build inventory
+before fresh inspection; changed/missing/extra files fail instead of receiving
+a new trusted inventory. This is a trusted-build-host boundary, not protection
+against an attacker able to replace both the build record and its payload.
+
+The installed helper requires an independently trusted package SHA256 before
+signing/installing, including a digest check of the copied file. Generated
+`Run-Acceptance.ps1` pins that value inside the hash-verified handoff. The GUI is
+launched manually from Start and its token is checked for lack of elevation;
+the helper never launches package code with its administrator token. CI now
+uses explicit `-SkipGui` and records GUI checks as false; owner acceptance must
+cover actual unelevated GUI behavior. The recovery record and
+`cleanup_msix_test.ps1` provide idempotent interrupted-run cleanup. Both
+certificate stores are checked; cleanup failures fail the helper. These helper
+changes require another installed acceptance run and must not inherit the old
+run's result. LICENSE, NOTICE and the PowerShell GUI build entrypoint now also
+trigger the MSIX workflow.

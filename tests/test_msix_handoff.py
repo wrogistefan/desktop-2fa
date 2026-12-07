@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -27,13 +28,37 @@ def candidates(tmp_path, monkeypatch):
         "tracked_changes": False,
     }
     build = {**state, "version": "1.1.0"}
+    registered = {
+        "name": "Acme.Authenticator",
+        "publisher": "CN=Acme",
+        "publisher_display_name": "Acme",
+        "display_name": "Authenticator",
+        "package_family_name": "Acme.Authenticator_0000000000000",
+        "store_id": "",
+    }
+    config = tmp_path / "packaging/msix/store-identity.json"
+    config.parent.mkdir(parents=True)
+    config.write_text(json.dumps(registered))
     for label, test_only in (("store", False), ("synthetic", True)):
         folder = tmp_path / label
         folder.mkdir()
         names = ("candidate.msix", "AppxManifest.xml", "payload-manifest.json")
         for name in names:
             (folder / name).write_bytes(b"explicitly synthetic build fixture")
+        identity = handoff.TEST_IDENTITY if test_only else registered
+        manifest = ET.Element(f"{{{handoff.FOUNDATION}}}Package")
+        ET.SubElement(
+            manifest,
+            f"{{{handoff.FOUNDATION}}}Identity",
+            Name=identity["name"],
+            Publisher=identity["publisher"],
+        )
+        xml = ET.tostring(manifest)
+        (folder / "AppxManifest.xml").write_bytes(xml)
+        with zipfile.ZipFile(folder / "candidate.msix", "w") as package:
+            package.writestr("AppxManifest.xml", xml)
         provenance = {
+            "identity": identity,
             "test_identity": test_only,
             "signed": False,
             "build": build,
@@ -48,6 +73,7 @@ def candidates(tmp_path, monkeypatch):
         "scripts/bootstrap_msix_tools.ps1",
         "scripts/test_msix_installed.ps1",
         "scripts/msix_wack_report.ps1",
+        "scripts/cleanup_msix_test.ps1",
         "pyproject.toml",
         "LICENSE",
         "NOTICE",
@@ -80,6 +106,7 @@ def test_python_free_bundle_contains_exact_verified_files(candidates):
     with zipfile.ZipFile(archive_path) as archive:
         assert not any(name.endswith(".pfx") for name in archive.namelist())
         assert "README.md" in archive.namelist()
+        assert "Run-Acceptance.ps1" in archive.namelist()
         record = json.loads(archive.read("HANDOFF.json"))
         assert record["acceptance_only"] is True and record["release_ready"] is False
         for name, digest in record["files_sha256"].items():
@@ -87,7 +114,7 @@ def test_python_free_bundle_contains_exact_verified_files(candidates):
 
 
 @pytest.mark.parametrize(
-    "problem", ["identity-mode", "source", "payload", "extra-file"]
+    "problem", ["identity-mode", "source", "payload", "extra-file", "actual-identity"]
 )
 def test_invalid_candidate_does_not_replace_old_handoff(candidates, problem):
     previous = candidates / "dist/msix-handoff/accepted"
@@ -101,6 +128,17 @@ def test_invalid_candidate_does_not_replace_old_handoff(candidates, problem):
         provenance["build"]["source_commit"] = "c" * 40
     elif problem == "payload":
         (folder / "candidate.msix").write_bytes(b"changed")
+    elif problem == "actual-identity":
+        xml = (
+            (folder / "AppxManifest.xml")
+            .read_bytes()
+            .replace(handoff.TEST_IDENTITY["name"].encode(), b"Wrong.Actual.Identity")
+        )
+        (folder / "AppxManifest.xml").write_bytes(xml)
+        with zipfile.ZipFile(folder / "candidate.msix", "w") as package:
+            package.writestr("AppxManifest.xml", xml)
+        for name in ("AppxManifest.xml", "candidate.msix"):
+            provenance["files_sha256"][name] = handoff.sha256(folder / name)
     else:
         provenance["files_sha256"]["excluded-private.pfx"] = handoff.sha256(
             folder / "excluded-private.pfx"

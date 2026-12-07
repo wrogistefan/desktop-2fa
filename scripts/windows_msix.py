@@ -72,6 +72,8 @@ def validate_identity(value: object, *, test_only: bool = False) -> dict[str, st
     if any(not isinstance(item, str) for item in value.values()):
         raise ValueError("Identity fields must be strings")
     result = {**value, "store_id": value.get("store_id", "")}
+    if test_only and result != TEST_IDENTITY:
+        raise ValueError("Test builds require the fixed synthetic identity")
     for key in required:
         text = result[key]
         if not text or text != text.strip() or any(ord(char) < 32 for char in text):
@@ -256,7 +258,22 @@ def build(root: Path, identity: dict[str, str], *, test_only: bool = False) -> P
     ):
         raise ValueError("Windows-derived PFN differs from Partner Center")
     executable = verify_tools(root)
+    # Keep the successful build's inventory as the trust baseline. A fresh
+    # inspection must never silently bless changed native files or extra files.
+    baseline = json.loads(
+        (root / "dist/windows/Desktop2FA-manifest.json").read_text(encoding="utf-8")
+    )
+    payload = root / "dist/windows/Desktop2FA"
+    current = {
+        path.relative_to(payload).as_posix(): sha256(path)
+        for path in payload.rglob("*")
+        if path.is_file()
+    }
+    if current != baseline["files_sha256"]:
+        raise ValueError("Payload differs from successful build inventory")
     manifest = verify(root)
+    if manifest != baseline:
+        raise ValueError("Payload inspection differs from successful build record")
     version = project_version(root)
     folder = root / "dist/msix"
     folder.mkdir(parents=True, exist_ok=True)

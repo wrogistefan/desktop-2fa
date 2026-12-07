@@ -35,3 +35,15 @@ References: [PR #166](https://github.com/wrogistefan/desktop-2fa/pull/166),
 [release gates](msix-release.md), [roadmap #160](https://github.com/wrogistefan/desktop-2fa/issues/160).
 
 Security rationale: Python documents argument sequences and shell=False for direct process execution; shlex is intended for POSIX shell syntax and must not be added to Windows argument paths. See [subprocess security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations). The scoped audit marker does not itself prove security; regression tests and SDK verification cover the stated boundary.
+
+## Installed-acceptance follow-up review
+
+| Finding | Disposition |
+| --- | --- |
+| Test helper can sign/execute an untrusted synthetic package elevated | Require an independently trusted SHA256 and verify the source and copied package before signing. Generated launcher pins the digest inside the verified handoff. Remove elevated GUI launch: owner launches normally from Start; verify its process token is unelevated. CI explicitly skips GUI and does not claim that coverage. |
+| Fresh payload inspection blesses changed native files | Compare exact file set and hashes against the successful build record before inspection, then require unchanged inspection metadata. Staging still checks each copy. Local attackers controlling both records and payload are outside the trusted build-host boundary. |
+| Test-mode API accepts Store identity | Require exact fixed synthetic identity, and verify provenance plus external/internal MSIX manifest identities during handoff. |
+| Interrupted helper leaves package/certificate state | Record the exact certificate thumbprint before trust/install and provide explicit, idempotent recovery for that record, fixed synthetic publisher and certificate subject. Abrupt termination still requires owner recovery; no claim that finally runs after power loss. |
+| Certificate cleanup errors suppressed | Treat cleanup failures as errors, attempt both stores and verify absence. Cleanup runs even when closing the GUI fails. |
+| Workflow misses build/legal inputs | Include LICENSE, NOTICE and scripts/build_gui_windows.ps1 in MSIX workflow paths. |
+| Missing SDK file raises OSError rather than ValueError | Retain OSError: the CLI already handles it as an expected operational error. Missing files are I/O failures; content/integrity errors remain ValueError. Do not obscure that distinction for hypothetical callers. |

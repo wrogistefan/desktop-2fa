@@ -6,6 +6,9 @@ on:
       - 'packaging/msix/**'
       - 'scripts/*msix*'
       - 'scripts/gui_windows*'
+      - 'scripts/build_gui_windows.ps1'
+      - 'LICENSE'
+      - 'NOTICE'
       - 'scripts/gui-windows-requirements.txt'
       - 'src/desktop_2fa/**'
       - 'pyproject.toml'
@@ -72,7 +75,8 @@ jobs:
         run: |
           $packages = @(Get-ChildItem -LiteralPath dist/msix -Recurse -Filter 'Desktop2FA-TEST-ONLY-*.msix' -File)
           if ($packages.Count -ne 1) { throw 'Expected one synthetic candidate.' }
-          ./scripts/test_msix_installed.ps1 -Package $packages[0].FullName -DisposableHost
+          $expectedHash = (Get-FileHash -LiteralPath $packages[0].FullName -Algorithm SHA256).Hash
+          ./scripts/test_msix_installed.ps1 -Package $packages[0].FullName -PackageSha256 $expectedHash -DisposableHost -SkipGui
       - uses: actions/upload-artifact@v4
         with:
           name: store-msix-${{ (github.event_name == 'pull_request' || inputs.test_identity) && 'TEST-ONLY' || 'STORE' }}-${{ github.sha }}-${{ github.run_attempt }}
