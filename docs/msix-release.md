@@ -110,6 +110,10 @@ the unsigned Store candidate. Record both; do not imply identical bytes.
 
 ## Data compatibility and acceptance gates
 
+See the separate [synthetic lifecycle rehearsal](msix-lifecycle-acceptance.md)
+for deployment fixtures, external-file retention, Inno coexistence and the
+distinct VM interruption scenarios. Preparing a fixture is not passing a test.
+
 No vault format, encryption, path-selection or lock algorithm changes are made.
 The packaged process leaves the Windows-assigned AUMID intact. Unpackaged/Inno
 launches retain `Desktop2FA.Desktop`; unexpected identity detection errors avoid
@@ -197,6 +201,23 @@ changes have focused regression coverage; final CI and candidate hashes must be
 recorded against the final source commit rather than inferred from that run.
 
 No public release should be marked ready while any mandatory gate is pending.
+
+## Owner acceptance received for fdb4009
+
+The owner supplied an installed report for the latest synthetic candidate,
+SHA256 `50fa8039d65eff331dc338bac550c91d8eb8b54d636e70d135d467d307a8bfb9`,
+version 1.1.0.0 on Windows 10.0.26300.0. It records installed inventory, a GUI
+window, an unelevated GUI process with package identity, explicit manual
+acceptance and successful uninstall. The owner confirmed the same separate
+Windows host, without Python, Qt or developer tools before the original test.
+
+The report SHA256 is
+`6aa78d5d46381f31c16b75c6d93e5e13519e91b88cfe45e471fea0fcaffb4ff4`.
+WACK was not run for this candidate; no WACK result is inferred. The earlier
+97ef116 WACK warning remains historical evidence for that earlier package.
+The current report records **zero external synthetic files** checked after
+uninstall, so it does not establish external vault/backup retention. Updates,
+interruption, coexistence and Store-signed flight acceptance remain pending.
 
 ## Owner acceptance evidence: 2026-12-07
 
