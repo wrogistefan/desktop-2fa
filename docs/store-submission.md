@@ -74,9 +74,12 @@ Suggested feature bullets:
 
 Suggested search terms: `TOTP`, `authenticator`, `2FA`, `offline`, `encrypted vault`.
 Suggested category: Security if available, otherwise the closest Utilities
-category. Confirm actual Partner Center choices. Price, markets and age-rating
-questionnaire answers require owner selection; do not invent a rating or claim
-that handling local account labels means the product accesses no personal data.
+category. Confirm actual Partner Center choices. The owner selected **Free**
+pricing and **all available markets** for the eventual public release. The first
+test remains limited to a private audience; these choices do not authorize a
+submission or publication. Complete the age-rating questionnaire truthfully;
+do not invent a rating or claim that handling local account labels means the
+product accesses no personal data.
 
 ## Privacy and support
 
