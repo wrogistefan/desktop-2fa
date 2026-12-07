@@ -5,4 +5,5 @@ docs/transfer/desktop-2fa-transfer-v0.3.md -text
 native/transfer/** -text
 native/legal/WATCH-LICENSE -text
 tests/fixtures/transfer/offer-vectors.json -text
-packaging/legal/runtime/** -text
+# Preserve byte-exact upstream notices, including their original whitespace.
+packaging/legal/runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
