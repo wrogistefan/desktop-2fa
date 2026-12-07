@@ -14,7 +14,7 @@ explicit acceptance of these dispositions.
 | Microsoft certificate organization regex too strict | Retained the exact organization boundary: it matches the verified pinned Microsoft tool certificate and fails closed on a changed publisher. A loose substring could accept an unrelated organization suffix. Changing the SDK/certificate requires an explicit pin review. |
 | Silent optional AUMID failure | Retained existing behavior: a shell-branding failure must not block offline vault access. Detection errors leave Windows identity intact, with regression tests. No new logging channel or raw Windows diagnostics is introduced for a cosmetic fallback. |
 | NuGet download availability/cache | Added checksum-keyed Actions cache for the archive. Every restored archive and extracted x64 tool dependency is still verified. |
-| MaxVersionTested equals minimum | Retained conservatively pending installed acceptance. Release checklist explicitly requires recording tested Windows build and updating the declaration; no invented acceptance of a newer build. This remains a release gate. |
+| MaxVersionTested equals minimum | Updated the template to 10.0.26300.0 after owner-supplied installed/manual and runtime DPI evidence on Windows 11 build 26300.10075. MinVersion remains 10.0.22000.0. This affects subsequent builds; candidate 97ef116 and its evidence remain unchanged. |
 | Generic PowerShell error | Added phase output and specific validation failures before the final packaging error. |
 | LOGO_HASH maintenance | Added code and artwork documentation requiring an approved hash update after source artwork changes. |
 | PACKAGE_ID zero version | Documented that PFN excludes version and architecture. |
@@ -28,7 +28,7 @@ explicit acceptance of these dispositions.
 | Shared payload manifest can change after staging | Fixed: candidate serializes the exact in-memory manifest used for staging, instead of copying a later shared file. Copies still verify each hash; source identity is rechecked before publication. |
 | Partial SDK extraction / overlapping bootstraps | Fixed: exclusive bootstrap lock, private extraction and atomic publication only after signature checks. An interrupted extraction never becomes the destination. Existing tampered tooling fails closed. |
 | Staging test only checks filename | Added digest assertion; added copy-corruption regression coverage. |
-| XML / XXE warning | The parser only reads the reviewed local template, never user XML. Added explicit rejection of DTD/entity declarations before parsing. No external XML resources or new XML dependency are needed. |
+| XML / XXE warning | Shared parser-level DTD rejection covers executable, template and handoff manifests after encoding detection. See the Kilo XML follow-up below; the earlier byte-pattern check has been replaced. |
 | Subprocess command-injection audit | Audited and locally suppressed only `python.lang.security.audit.dangerous-subprocess-use-audit` at the SDK invocation. The verifier now returns an absolute existing EXE path, eliminating PATH/current-directory lookup. The archive and every extracted x64 tool dependency are hash-verified; switches are fixed, paths stay separate argv entries and `shell=False` is explicit. Added EXE/DLL tampering and shell-metacharacter path regression coverage. No blanket scanner exclusion or shell quoting is used. This boundary assumes the build host and reviewed source are trusted; concurrent local attackers able to rewrite verified tools are outside this packaging guarantee. |
 
 References: [PR #166](https://github.com/wrogistefan/desktop-2fa/pull/166),
@@ -47,3 +47,29 @@ Security rationale: Python documents argument sequences and shell=False for dire
 | Certificate cleanup errors suppressed | Treat cleanup failures as errors, attempt both stores and verify absence. Cleanup runs even when closing the GUI fails. |
 | Workflow misses build/legal inputs | Include LICENSE, NOTICE and scripts/build_gui_windows.ps1 in MSIX workflow paths. |
 | Missing SDK file raises OSError rather than ValueError | Retain OSError: the CLI already handles it as an expected operational error. Missing files are I/O failures; content/integrity errors remain ValueError. Do not obscure that distinction for hypothetical callers. |
+
+## Kilo XML and CI follow-up audit
+
+These are proposed dispositions requiring owner acceptance before merge.
+A check's SUCCESS status does not establish that inline findings were resolved.
+
+| Finding | Disposition and evidence |
+| --- | --- |
+| Critical: ET.fromstring without explicit parser; byte-level checks bypassed by UTF-16 | Fixed all three Python manifest readers with shared manifest_xml.parse_manifest: an explicit XMLParser target rejects the doctype callback after encoding detection, before the DTD subset. Limit manifests to 1 MiB. UTF-8/UTF-16/LE/BE internal/external DTD regressions reject input; valid UTF-16 remains supported. XMLParser(resolve_entities=False) is not a supported stdlib ElementTree argument; no unsupported keyword or new dependency is introduced. |
+| Exact execution-level attribute comparison rejects optional extensions | Retained strict reviewed policy: asInvoker and uiAccess=false, without unreviewed attributes. The generated manifest has exactly those attributes; no supported optional attribute is currently needed. Extensions require policy review rather than silently bypassing validation. |
+| Literal manifest resource ID 1 | Replaced the verifier literal with CREATEPROCESS_MANIFEST_RESOURCE_ID. |
+| Critical: empty SelectNodes becomes one null item | Disproved on PowerShell 5: SelectNodes returns an empty XmlNodeList, enumerated to Count=0. Existing empty-report regression rejects it; strengthened the regression to require the exact no-tests error rather than accepting an incidental null-reference failure. |
+| Installed AppxManifest parsed without explicit DTD/entity settings | Fixed: XmlReaderSettings.DtdProcessing=Prohibit, XmlResolver=null on reader/document and 1 MiB character limit, with stream/reader disposal. Package hash checks still precede parsing/signing. |
+| Helper does not throw on warnings and optional FAIL | Intentional: required FAIL/overall FAIL/nonzero tool exit fail execution; warnings and optional FAIL are printed and recorded for review, never labeled a clean PASS. Current Microsoft guidance treats WACK as optional local validation; the observed warning has separate static/runtime DPI evidence. |
+| Missing DTD bypass and longPathAware removal tests | Added encoded internal/external DTD cases, valid UTF-16 coverage and removal of longPathAware to policy regressions. |
+| Cache save needs contents:write | Rejected: actual read-only workflow saved the cache in run 47851485604 and restored it in 47870805651. Do not grant repository write permission for a disproven claim. |
+| Missing LASTEXITCODE check after bootstrap script | Retained: bootstrap uses terminating PowerShell errors and checks signatures/hashes; it does not invoke native programs whose exit codes need checking. Wrappers already check native tool exits. Stale LASTEXITCODE does not measure success of PowerShell cmdlets. |
+| WACK not executed in CI | Intentional documented boundary: CI covers packaging/inventory/cleanup, with GUI explicitly skipped. Owner supplied interactive WACK and unelevated GUI evidence. Do not describe CI as WACK/clean-host certification. |
+| Failure prevents diagnostic artifact upload | Fixed: upload uses always() to preserve existing candidate/diagnostic files after failure. This does not imply a failed test passed or that a report exists if execution failed before creating one. |
+| Handoff README differs from repository README | Intentional standalone-bundle acceptance README. Added explicit source comment; release instructions link the acceptance document. |
+| Fixed WACK installation path | Default derives from ProgramFiles(x86); helper/generated launcher accept WackPath for nonstandard installations and explicitly report a missing tool. |
+
+References: [ElementTree parser targets](https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.TreeBuilder.doctype),
+[cache save](https://github.com/wrogistefan/desktop-2fa/actions/runs/47851485604),
+[cache restore](https://github.com/wrogistefan/desktop-2fa/actions/runs/47870805651),
+[current local-validation guidance](https://learn.microsoft.com/en-us/windows/msix/package/packaging-uwp-apps#validate-your-app-package-locally).

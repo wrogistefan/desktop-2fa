@@ -368,3 +368,15 @@ that WACK passed or that Microsoft approved an exemption. The evidence supports
 documenting the discrepancy for certification rather than removing the valid
 DPI declaration or rebuilding solely to change the WACK label. Draft
 [certification notes](msix-certification-notes.md) retain these distinctions.
+
+## Subsequent Kilo review hardening
+
+Python manifest readers now share a size-bounded, explicit XML parser target
+that rejects DTDs after encoding detection, including UTF-16. The installed
+PowerShell helper explicitly prohibits DTDs and disables external resolution.
+Tests cover encoded DTDs and removal of long-path awareness. Artifact upload
+runs after job failures; WACK location is configurable. The template's
+MaxVersionTested is now 10.0.26300.0, matching the recorded test platform, while
+the minimum remains 10.0.22000.0. These source changes affect subsequent builds,
+not the immutable candidate 97ef116 or its recorded acceptance evidence.
+See the complete [review dispositions](msix-review-dispositions.md).

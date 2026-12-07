@@ -5,7 +5,8 @@ param(
     [switch]$RunWack,
     [switch]$ManualAcceptance,
     [switch]$DisposableHost,
-    [switch]$SkipGui
+    [switch]$SkipGui,
+    [string]$WackPath = "${env:ProgramFiles(x86)}/Windows Kits/10/App Certification Kit/appcert.exe"
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -50,8 +51,19 @@ if ((Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash -ne $Package
 }
 $archive = [IO.Compression.ZipFile]::OpenRead($packagePath)
 try {
-    $reader = New-Object IO.StreamReader($archive.GetEntry('AppxManifest.xml').Open())
-    try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    $settings = New-Object System.Xml.XmlReaderSettings
+    $settings.DtdProcessing = [System.Xml.DtdProcessing]::Prohibit
+    $settings.XmlResolver = $null
+    $settings.MaxCharactersInDocument = 1048576
+    $stream = $archive.GetEntry('AppxManifest.xml').Open()
+    try {
+        $reader = [System.Xml.XmlReader]::Create($stream, $settings)
+        try {
+            $manifest = New-Object System.Xml.XmlDocument
+            $manifest.XmlResolver = $null
+            $manifest.Load($reader)
+        } finally { $reader.Dispose() }
+    } finally { $stream.Dispose() }
 } finally { $archive.Dispose() }
 if ($manifest.Package.Identity.Name -ne $syntheticName -or
     $manifest.Package.Identity.Publisher -ne $syntheticPublisher) {
@@ -146,7 +158,10 @@ try {
     }
     $externalHashes = @(Get-ChildItem -LiteralPath $manualData -File | Get-FileHash -Algorithm SHA256)
     if ($RunWack) {
-        $appCert = 'C:/Program Files (x86)/Windows Kits/10/App Certification Kit/appcert.exe'
+        if (-not (Test-Path -LiteralPath $WackPath -PathType Leaf)) {
+            throw 'WACK executable not found. Install WACK or provide -WackPath.'
+        }
+        $appCert = (Resolve-Path -LiteralPath $WackPath).Path
         & $appCert reset
         if ($LASTEXITCODE -ne 0) { throw 'WACK reset failed.' }
         & $appCert test -packagefullname $installed.PackageFullName -reportoutputpath (Join-Path $work 'wack-report.xml')

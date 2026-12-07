@@ -102,6 +102,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Acceptance.ps1 -Ru
 
 Launch the test app normally from Start when prompted. CI uses `-SkipGui` for
 installation/inventory/cleanup checks; it does not claim an unelevated GUI test.
+For a nonstandard WACK installation, supply its full executable path with
+`-WackPath` to the generated launcher. Use the installed Microsoft WACK tool.
 
 Reports are written under `build/msix-installed/<identifier>/`. Read
 `wack-report.xml`, not just the process exit code. The helper also records the

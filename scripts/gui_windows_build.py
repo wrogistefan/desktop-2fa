@@ -11,8 +11,9 @@ import subprocess
 import sys
 import tomllib
 import types
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from manifest_xml import parse_manifest
 
 RUNTIME_DISTRIBUTIONS = (
     "PySide6-Essentials",
@@ -48,13 +49,12 @@ FORBIDDEN_MODULES = (
     "PySide6.QtWebEngine",
 )
 QT_PLUGINS = {"qwindows.dll", "qjpeg.dll", "qico.dll", "qmodernwindowsstyle.dll"}
+CREATEPROCESS_MANIFEST_RESOURCE_ID = 1
 
 
 def verify_windows_manifest(data: bytes) -> None:
     """Check the actual embedded EXE policy, not just the input XML file."""
-    if b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
-        raise ValueError("Executable manifest must not contain DTDs or entities")
-    manifest = ET.fromstring(data)
+    manifest = parse_manifest(data)
     settings = "{urn:schemas-microsoft-com:asm.v3}"
     windows = manifest.find(f"{settings}application/{settings}windowsSettings")
     expected = {
@@ -396,7 +396,7 @@ def verify(root: Path) -> dict:
                         embedded.append(image.get_data(info.OffsetToData, info.Size))
             if resource.id == pefile.RESOURCE_TYPE["RT_MANIFEST"]:
                 for identifier in resource.directory.entries:
-                    if identifier.id == 1:
+                    if identifier.id == CREATEPROCESS_MANIFEST_RESOURCE_ID:
                         for language in identifier.directory.entries:
                             info = language.data.struct
                             manifests.append(

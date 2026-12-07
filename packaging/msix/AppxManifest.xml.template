@@ -20,7 +20,7 @@
   </Resources>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0"
-                        MaxVersionTested="10.0.22000.0" />
+                        MaxVersionTested="10.0.26300.0" />
   </Dependencies>
   <Applications>
     <Application Id="Desktop2FA" Executable="Desktop2FA.exe" EntryPoint="windows.fullTrustApplication">

@@ -20,6 +20,10 @@ try {
     if ((Read-MsixWackReport -Path $temporary).required_failures -ne 1) {
         throw 'Required failure was lost.'
     }
+    [IO.File]::WriteAllText($temporary, '<REPORT OVERALL_RESULT="PASS" PARTIAL_RUN="FALSE"/>')
+    $emptyMessage = ''
+    try { $null = Read-MsixWackReport -Path $temporary } catch { $emptyMessage = $_.Exception.Message }
+    if ($emptyMessage -ne 'WACK report contains no tests.') { throw 'Empty XmlNodeList was not rejected by the intended guard.' }
     foreach ($invalid in @(
         $xml.Replace('PARTIAL_RUN="FALSE"', 'PARTIAL_RUN="TRUE"'),
         $xml.Replace('<RESULT>PASS</RESULT>', '<RESULT>UNKNOWN</RESULT>'),

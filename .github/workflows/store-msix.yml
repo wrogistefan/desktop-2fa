@@ -5,6 +5,7 @@ on:
     paths:
       - 'packaging/msix/**'
       - 'scripts/*msix*'
+      - 'scripts/manifest_xml.py'
       - 'scripts/gui_windows*'
       - 'scripts/build_gui_windows.ps1'
       - 'LICENSE'
@@ -78,6 +79,7 @@ jobs:
           $expectedHash = (Get-FileHash -LiteralPath $packages[0].FullName -Algorithm SHA256).Hash
           ./scripts/test_msix_installed.ps1 -Package $packages[0].FullName -PackageSha256 $expectedHash -DisposableHost -SkipGui
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
         with:
           name: store-msix-${{ (github.event_name == 'pull_request' || inputs.test_identity) && 'TEST-ONLY' || 'STORE' }}-${{ github.sha }}-${{ github.run_attempt }}
           path: |

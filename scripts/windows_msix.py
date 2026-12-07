@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from gui_windows_build import project_version, source_state
+from manifest_xml import parse_manifest
 
 FOUNDATION = "http://schemas.microsoft.com/appx/manifest/foundation/windows10"
 UAP = "http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -153,9 +154,7 @@ def write_manifest(
     ET.register_namespace("rescap", RESCAP)
     # Only the versioned local template is parsed, never a user-supplied XML.
     template = (root / "packaging/msix/AppxManifest.xml.template").read_bytes()
-    if b"<!DOCTYPE" in template.upper() or b"<!ENTITY" in template.upper():
-        raise ValueError("Manifest templates must not declare DTDs or entities")
-    tree = ET.ElementTree(ET.fromstring(template))
+    tree = ET.ElementTree(parse_manifest(template))
     package = tree.getroot()
     identity_node = package.find(f"{{{FOUNDATION}}}Identity")
     assert identity_node is not None

@@ -3,11 +3,11 @@
 import argparse
 import json
 import tempfile
-import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 from gui_windows_build import source_state
+from manifest_xml import parse_manifest
 from windows_msix import FOUNDATION, SDK_HASH, TEST_IDENTITY, sha256, validate_identity
 
 
@@ -61,9 +61,7 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         with zipfile.ZipFile(directory / package_names[0]) as package:
             if package.read("AppxManifest.xml") != xml:
                 raise ValueError("Candidate and packaged manifest differ")
-        if b"<!DOCTYPE" in xml.upper() or b"<!ENTITY" in xml.upper():
-            raise ValueError("Candidate manifest must not contain DTDs or entities")
-        identity = ET.fromstring(xml).find(f"{{{FOUNDATION}}}Identity")
+        identity = parse_manifest(xml).find(f"{{{FOUNDATION}}}Identity")
         if identity is None or any(
             identity.get(field) != expected[key]
             for field, key in (("Name", "name"), ("Publisher", "publisher"))
@@ -94,6 +92,7 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         files[name] = root / name
     if sha256(files["build/tooling/msix-download/sdk.nupkg"]) != SDK_HASH:
         raise ValueError("SDK hash mismatch")
+    # This is the standalone bundle's acceptance README, not the repository README.
     files["README.md"] = root / "packaging/msix/ACCEPTANCE.md"
     for name in ("synthetic-file.png", "synthetic-file.jpg", "synthetic-clipboard.png"):
         files[f"fixtures/{name}"] = root / "tests/fixtures/release/windows-v1" / name
@@ -113,12 +112,14 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         digest = synthetic_provenance["files_sha256"][package_name]
         quoted_package = package_name.replace("'", "''")
         launcher.write_text(
-            "param([switch]$RunWack, [switch]$ManualAcceptance)\n"
+            "param([switch]$RunWack, [switch]$ManualAcceptance, [string]$WackPath)\n"
             "$ErrorActionPreference = 'Stop'\n"
             "Set-Location -LiteralPath $PSScriptRoot\n"
+            "$wackOptions = @{}\n"
+            "if ($WackPath) { $wackOptions.WackPath = $WackPath }\n"
             "& ./scripts/test_msix_installed.ps1 "
             f"-Package 'synthetic/{quoted_package}' -PackageSha256 '{digest}' "
-            "-DisposableHost -RunWack:$RunWack -ManualAcceptance:$ManualAcceptance\n",
+            "-DisposableHost -RunWack:$RunWack -ManualAcceptance:$ManualAcceptance @wackOptions\n",
             encoding="utf-8",
         )
         files["Run-Acceptance.ps1"] = launcher
