@@ -28,7 +28,13 @@ from desktop_2fa.vault.models import TotpEntry, VaultData
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def capture(directory: Path, output: Path) -> dict[str, str]:
+def capture(
+    directory: Path,
+    output: Path,
+    *,
+    store_size: bool = False,
+    language: str | None = None,
+) -> dict[str, str]:
     app = QApplication.instance() or QApplication([])
     if app.platformName() != "windows":
         raise RuntimeError("Capture requires the native Windows Qt platform")
@@ -36,8 +42,16 @@ def capture(directory: Path, output: Path) -> dict[str, str]:
         app, GuiPreferences(directory / "gui.ini"), lambda: ["en"]
     )
     localization.restore()
+    selected_language = language or "en"
+    if language is not None:
+        state = localization.apply(language, persist=False)
+        if state.language != language or state.catalog_fallback:
+            localization.close()
+            raise RuntimeError("Requested translation catalog is unavailable")
     session = VaultSession()
     window = VaultWindow(localization, session)
+    if store_size:
+        window.resize(1366, 768)
     window.accounts.clock = lambda: 59
     # Even accidental Copy activation must never reach the system clipboard.
     window.accounts.clipboard = lambda code: True
@@ -53,9 +67,9 @@ def capture(directory: Path, output: Path) -> dict[str, str]:
 
     try:
         window.show()
-        save("01-locked-en")
+        save(f"01-locked-{selected_language}")
         window.show_form(Path("synthetic-vault.d2fa"), create=True)
-        save("02-create-en")
+        save(f"02-create-{selected_language}")
         window.cancel_form()
         vault = Vault(
             VaultData(
@@ -77,23 +91,24 @@ def capture(directory: Path, output: Path) -> dict[str, str]:
         session.vault = vault
         session.path = directory / "synthetic-vault.d2fa"
         window.session_changed()
-        save("03-accounts-en")
+        save(f"03-accounts-{selected_language}")
         window.show_add_form()
-        save("04-add-en")
+        save(f"04-add-{selected_language}")
         window.show_qr_form()
-        save("05-qr-en")
+        save(f"05-qr-{selected_language}")
         window.navigate(1)
-        save("06-backups-en")
+        save(f"06-backups-{selected_language}")
         window.begin_backup(restore=True)
-        save("07-restore-en")
+        save(f"07-restore-{selected_language}")
         window.navigate(2)
-        save("08-settings-en")
+        save(f"08-settings-{selected_language}")
         window.navigate(3)
-        save("09-about-en")
-        localization.apply("pl", persist=False)
-        save("10-about-pl")
-        window.navigate(0)
-        save("11-accounts-pl")
+        save(f"09-about-{selected_language}")
+        if language is None:
+            localization.apply("pl", persist=False)
+            save("10-about-pl")
+            window.navigate(0)
+            save("11-accounts-pl")
     finally:
         window.close()
         app.processEvents()
@@ -123,7 +138,18 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, default=Path("build/windows-onboarding-captures")
     )
-    output = (ROOT / parser.parse_args().output).resolve()
+    parser.add_argument(
+        "--store-size",
+        action="store_true",
+        help="Capture at 1366 x 768 for the desktop Store listing",
+    )
+    parser.add_argument(
+        "--language",
+        choices=("en", "pl", "de", "it", "ja"),
+        help="Capture all nine views in one language; default retains legacy EN/PL views",
+    )
+    arguments = parser.parse_args()
+    output = (ROOT / arguments.output).resolve()
     build = (ROOT / "build").resolve()
     if output == build or not output.is_relative_to(build):
         raise SystemExit("Choose a new output directory under build/")
@@ -138,7 +164,12 @@ def main() -> None:
         staged = directory / "result"
         staged.mkdir()
         with patch.object(Path, "home", return_value=directory):
-            images = capture(directory, staged)
+            images = capture(
+                directory,
+                staged,
+                store_size=arguments.store_size,
+                language=arguments.language,
+            )
         if source_hashes() != sources:
             raise RuntimeError("Source files changed during capture; retry")
         report = {
@@ -150,6 +181,7 @@ def main() -> None:
             "account_clock_unix_seconds": 59,
             "system_clipboard_used": False,
             "native_installed_acceptance": False,
+            "languages": [arguments.language] if arguments.language else ["en", "pl"],
             "images_sha256": images,
             "sources_sha256": sources,
         }
