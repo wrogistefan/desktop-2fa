@@ -52,6 +52,7 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
     for name in (
         "scripts/bootstrap_msix_tools.ps1",
         "scripts/test_msix_installed.ps1",
+        "scripts/msix_wack_report.ps1",
         "pyproject.toml",
         "LICENSE",
         "NOTICE",
@@ -60,7 +61,7 @@ def bundle(root: Path, store: Path, synthetic: Path) -> Path:
         files[name] = root / name
     if sha256(files["build/tooling/msix-download/sdk.nupkg"]) != SDK_HASH:
         raise ValueError("SDK hash mismatch")
-    files["README.pl.md"] = root / "packaging/msix/ACCEPTANCE.pl.md"
+    files["README.md"] = root / "packaging/msix/ACCEPTANCE.md"
     for name in ("synthetic-file.png", "synthetic-file.jpg", "synthetic-clipboard.png"):
         files[f"fixtures/{name}"] = root / "tests/fixtures/release/windows-v1" / name
     output = root / "dist/msix-handoff"

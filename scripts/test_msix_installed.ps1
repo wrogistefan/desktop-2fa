@@ -47,6 +47,7 @@ $installed = $null
 $packageInstalled = $false
 $application = $null
 $wackResult = $null
+$wackSummary = $null
 $manualAccepted = $false
 try {
     $cert = New-SelfSignedCertificate -Type Custom -Subject $syntheticPublisher `
@@ -88,7 +89,7 @@ try {
     New-Item -ItemType Directory -Path $manualData | Out-Null
     if ($ManualAcceptance) {
         Write-Output ('Synthetic vault/backup test directory: ' + $manualData)
-        Write-Output 'Complete the Polish README checklist using synthetic data only. Do not enter real secrets.'
+        Write-Output 'Complete the README checklist using synthetic data only. Do not enter real secrets.'
         $manualAccepted = (Read-Host 'Type ACCEPTED after all manual checks pass, or anything else to record incomplete acceptance') -ceq 'ACCEPTED'
     }
     $application.Refresh()
@@ -103,6 +104,13 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'WACK reset failed.' }
         & $appCert test -packagefullname $installed.PackageFullName -reportoutputpath (Join-Path $work 'wack-report.xml')
         $wackResult = $LASTEXITCODE
+        . (Join-Path $PSScriptRoot 'msix_wack_report.ps1')
+        $wackSummary = Read-MsixWackReport -Path (Join-Path $work 'wack-report.xml')
+        Write-Output ('WACK XML summary: ' + ($wackSummary | ConvertTo-Json -Compress))
+        if ($wackSummary.overall_result -ne 'PASS' -or $wackSummary.warnings -gt 0 -or
+            $wackSummary.optional_failures -gt 0) {
+            Write-Warning 'WACK XML is not a clean pass. Review all warnings and optional failures.'
+        }
     }
     Remove-AppxPackage -Package $installed.PackageFullName
     $packageInstalled = $false
@@ -125,9 +133,11 @@ try {
         external_synthetic_files_preserved = $externalHashes.Count
         uninstall = $true
         wack_exit_code = $wackResult
+        wack_report = $wackSummary
         clean_host_without_python = $false
     } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $work 'installed-report.json') -Encoding UTF8
-    if ($RunWack -and $wackResult -ne 0) { throw 'WACK did not pass; inspect report.' }
+    if ($RunWack -and ($wackResult -ne 0 -or $wackSummary.overall_result -eq 'FAIL' -or
+        $wackSummary.required_failures -gt 0)) { throw 'WACK did not pass; inspect report.' }
     Write-Output $work
 } finally {
     if ($null -ne $application) {

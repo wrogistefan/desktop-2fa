@@ -47,11 +47,12 @@ def candidates(tmp_path, monkeypatch):
     names = (
         "scripts/bootstrap_msix_tools.ps1",
         "scripts/test_msix_installed.ps1",
+        "scripts/msix_wack_report.ps1",
         "pyproject.toml",
         "LICENSE",
         "NOTICE",
         "build/tooling/msix-download/sdk.nupkg",
-        "packaging/msix/ACCEPTANCE.pl.md",
+        "packaging/msix/ACCEPTANCE.md",
     )
     for name in names:
         path = tmp_path / name
@@ -78,7 +79,7 @@ def test_python_free_bundle_contains_exact_verified_files(candidates):
     ] == handoff.sha256(archive_path)
     with zipfile.ZipFile(archive_path) as archive:
         assert not any(name.endswith(".pfx") for name in archive.namelist())
-        assert "README.pl.md" in archive.namelist()
+        assert "README.md" in archive.namelist()
         record = json.loads(archive.read("HANDOFF.json"))
         assert record["acceptance_only"] is True and record["release_ready"] is False
         for name, digest in record["files_sha256"].items():

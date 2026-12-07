@@ -185,7 +185,7 @@ Build both identities from the same reviewed commit, then assemble:
 
 The immutable `dist/msix-handoff/handoff-*/` contains a ZIP and outer SHA256.
 It includes the pinned SDK archive, two unsigned candidates with provenance,
-PowerShell scripts, and [Polish acceptance instructions](../packaging/msix/ACCEPTANCE.pl.md).
+PowerShell scripts, and [acceptance instructions](../packaging/msix/ACCEPTANCE.md).
 No Python is required on the receiving Windows host. The owner confirmed they
 will run acceptance on a separate Windows machine. The optional `-ManualAcceptance`
 step keeps the test GUI open for the checklist, then checks retention of the
@@ -197,3 +197,77 @@ changes have focused regression coverage; final CI and candidate hashes must be
 recorded against the final source commit rather than inferred from that run.
 
 No public release should be marked ready while any mandatory gate is pending.
+
+## Owner acceptance evidence: 2026-12-07
+
+The owner reported that all manual checklist tests passed on the designated
+Windows test machine. The supplied Windows screenshot shows Windows 11 Home,
+version 26H2, build 26300.10075. WACK records OS version `10.0.26300.0`.
+The owner also explicitly confirmed that Python, Qt and developer tools were
+absent before testing. Both facts are owner attestations, separate from the
+automated report flags.
+
+The tested ZIP SHA256 was independently verified against the supplied archive:
+`1dcbfdeefc5415f31aea5d14c39a597f79b68fc3eb54efa21f4d7fda6227987a`.
+It identifies source commit `d44962834a997a409c52565a5390ae5748b2575a`.
+The installation report identifies synthetic MSIX version `1.1.0.0`, source
+package SHA256
+`2fea9691d3f4bf8a58dbeca473164d4c91256d2f4d5c80a613ef086283afbf8b`.
+
+The supplied installation report confirms installed file integrity, a GUI
+window, process package identity and uninstall. Its manual-acceptance and
+clean-host flags are false; these flags must not be rewritten to manufacture
+automated evidence. The separate owner statement above supplies the manual
+result. The report counted zero external synthetic files, so it does not
+establish file retention after uninstall.
+
+WACK `10.0.26100.9457` completed a non-partial Centennial run with exit code 0,
+but its XML overall result is **WARNING**, not PASS:
+
+| Result | Count | Assessment |
+| --- | --- | --- |
+| PASS | 22 | Includes package manifest, branding, architecture and other checks. |
+| FAIL | 1 | Optional test 88, blocked executables: process-launch API imports and executable-name matches in the PyInstaller executable and bundled Python/Qt/OpenSSL/native dependencies. These matches alone do not establish that the application launches the named executables. |
+| WARNING | 1 | Required test 92, DPIAwarenessValidation: could not process Desktop2FA.exe and reported no DPI awareness. Investigate the embedded executable manifest and WACK parsing before disposition or a rebuild. |
+
+Microsoft documents optional Desktop Bridge tests as informational for Store
+onboarding; this does not justify ignoring a warning in a required test or
+claiming Store certification. See
+[required versus optional tests and blocked executables](https://learn.microsoft.com/en-us/windows/uwp/debug-test-perf/windows-desktop-bridge-app-tests)
+and [Windows executable DPI manifest declarations](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests).
+
+Evidence identifiers (raw local reports and the screenshot are not copied into
+the repository, avoiding publication of machine/account details):
+
+- Installed report SHA256:
+  `4bf3dbd4a6d051da050eb9468b5cb1c8a8e5f2de593e26fd87ca4bb95f3a0357`.
+- WACK XML SHA256:
+  `93dee9f597573b6dcd9dac3cc543989d8d9f84ddbd3f5e4365223764d023a76b`.
+
+The existing draft remains an acceptance candidate. DPI review, a documented
+optional-test disposition, lifecycle/coexistence evidence,
+Store-signed flight acceptance and the remaining
+publication/review gates are still outstanding. Preserve this evidence against
+the tested commit; a later rebuild requires its own candidate identification.
+
+## DPI follow-up candidate
+
+Inspection of the tested executable's RT_MANIFEST resource confirmed that the
+default PyInstaller manifest contained no DPI declaration. Qt normally enables
+Per-Monitor DPI Aware V2 at runtime, but this does not supply a static executable
+manifest declaration for WACK. The build now embeds
+`scripts/gui_windows.manifest`, declaring `PerMonitorV2`, the `true/pm` fallback,
+long-path support and `asInvoker` without UI access. The Win32 assembly identity
+version is a fixed `1.0.0.0` assembly identifier, independent of the application
+release and MSIX Identity version. Package versioning remains unchanged.
+The payload verifier checks the actual embedded resource for these settings;
+the next WACK run must establish whether this also resolves its binary-parsing
+warning. See [Qt high DPI](https://doc.qt.io/qt-6/highdpi.html) and
+[PyInstaller manifest support](https://pyinstaller.org/en/stable/spec-files.html#the-windows-application-manifest).
+
+The installed helper now reads WACK XML with DTDs prohibited, records the overall
+result and required/optional result counts, and warns on non-clean results. A
+required FAIL or overall FAIL fails the helper even if appcert exits with 0.
+Warnings remain visible review gates rather than being relabeled as passes.
+Synthetic XML regression checks run in the MSIX workflow. New handoffs use an
+English `README.md`; the previous ZIP and its evidence remain historical.

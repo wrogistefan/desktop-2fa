@@ -59,6 +59,8 @@ jobs:
         run: ./scripts/build_gui_windows.ps1
       - name: Exercise copied payload
         run: .venv/Scripts/python.exe scripts/gui_windows_smoke.py
+      - name: Check WACK report interpretation with synthetic XML
+        run: ./scripts/test_msix_wack_report.ps1
       - name: Build synthetic candidate
         if: github.event_name == 'pull_request' || inputs.test_identity
         run: ./packaging/msix/build.ps1 -TestIdentity
