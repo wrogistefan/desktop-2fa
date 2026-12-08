@@ -3,3 +3,21 @@ Copyright 2025 Łukasz Perek
 
 This product includes software developed by Łukasz Perek.
 Licensed under the Apache License, Version 2.0.
+
+This application uses Qt 6.12.1, PySide6 and Shiboken6, copyright The Qt Company
+Ltd. and other contributors, under the GNU Lesser General Public License v3
+option. Third-party components retain their own licenses. The application's
+license does not restrict modification of those libraries or reverse engineering
+for debugging LGPL library modifications.
+
+In Windows distributions, complete third-party notices, LGPLv3/GPLv3 texts,
+version-matched Qt/PySide source archives and rebuilding/installation information
+are provided under _internal/desktop_2fa/app/legal/third-party/. Start with
+README.txt in that directory. Original dependency license files and SBOMs remain
+under _internal/*.dist-info/. Application source and build scripts:
+https://github.com/wrogistefan/desktop-2fa
+
+Python is copyright the Python Software Foundation and contributors. Additional
+runtime components include OpenSSL, Argon2, CFFI, Pydantic, ZXing, zxcvbn and
+Mesa; their original notices are retained in the third-party materials. Microsoft
+runtime DLLs retain Microsoft's redistribution terms.

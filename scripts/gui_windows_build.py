@@ -14,6 +14,7 @@ import types
 from pathlib import Path
 
 from manifest_xml import parse_manifest
+from runtime_legal import materials, source_files, verify_payload
 
 RUNTIME_DISTRIBUTIONS = (
     "PySide6-Essentials",
@@ -268,6 +269,8 @@ def prepare(root: Path, work: Path) -> None:
         if actual != expected:
             raise ValueError(f"Build dependency mismatch: {name}")
         pinned[name] = actual
+    materials(root)
+    source_files(root)
     state = source_state(root)
     work.mkdir(parents=True, exist_ok=True)
     hooks = work / "hooks"
@@ -364,6 +367,7 @@ def verify(root: Path) -> dict:
     if not required <= found:
         raise ValueError("Missing required Qt native dependency")
     internal = folder / "_internal"
+    verify_payload(root, internal)
     for lang in ("en", "pl", "de", "it", "ja"):
         for suffix in ("ts", "qm"):
             relative = Path(f"desktop_2fa/app/translations/{lang}.{suffix}")

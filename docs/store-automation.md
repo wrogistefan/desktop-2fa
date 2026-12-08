@@ -8,8 +8,8 @@ not the separate MSI/EXE submission API.
 
 Complete the first app submission, including the age-rating questionnaire, in
 Partner Center. The CLI requires the first publication to be complete before
-automating updates. Our initial distribution should remain a private audience,
-as described in [the submission handoff](store-submission.md).
+automating updates. The owner selected public visibility with a manual publishing
+hold, as described in [the submission handoff](store-submission.md).
 
 Associate an Entra tenant/application with the developer account. Its Tenant ID,
 Client ID and credential are separate from the MSIX Publisher, PFN and Store ID.
