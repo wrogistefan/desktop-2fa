@@ -1,5 +1,8 @@
 # Microsoft Store submission handoff — 1.1.0
 
+Current Store publication and dependency-patch status: see the
+[1.1 release record](release-1.1.md).
+
 Prepared 7 December 2026. Draft for owner review; no submission or publication has
 occurred. Parent task: [#165](https://github.com/wrogistefan/desktop-2fa/issues/165).
 

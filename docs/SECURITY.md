@@ -1,5 +1,9 @@
 # Security Model
 
+For the published 1.1.0 dependency findings and planned 1.1.1 remediation, see
+the [release record](release-1.1.md). Store certification does not resolve those
+findings; no confirmed application exploit path or proven non-applicability is claimed.
+
 ## MSIX deployment boundary
 
 The [MSIX candidate channel](msix-release.md) packages the existing full-trust

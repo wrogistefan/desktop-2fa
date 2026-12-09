@@ -40,7 +40,8 @@ headers. nanobind 3.1.0 is the upstream ZXing CMake fallback reference; no exact
 binding-generator version is inferred for the prebuilt wheel from that alone.
 
 rust-reference/ preserves notices from the exact upstream Cargo.lock dependency
-sets for cryptography and pydantic-core. This includes build/dev/target-specific
+sets for cryptography and pydantic-core, including retained historical versions
+and the 1.1.1 core update. This includes build/dev/target-specific
 dependencies, not all of which are linked into the shipped Windows extensions.
 SOURCE-INDEX.json records their source URLs and Cargo.lock-verified SHA256s.
 Microsoft Visual C++ runtime DLLs are Microsoft redistributable components,
