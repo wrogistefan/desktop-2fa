@@ -68,9 +68,19 @@ When updating linked guidance:
    target exists in the pinned commit, and check relevant fragment anchors.
 3. Run `.venv/Scripts/python.exe -m pytest -q tests/test_readme_links.py` and
    `git diff --check`. Confirm only the intended documentation changed.
-4. If pins reference commits introduced by the PR, use a history-preserving merge
-   so those commits remain ancestors of `main`. Before squash/rebase instead,
-   repin to an existing reviewed snapshot retained on `main` and validate again.
+4. Check branch protection before choosing the merge method. `main` requires
+   linear history. Prefer pins to reviewed snapshots already on `main`; rebase
+   or squash can replace the original PR commit IDs.
+5. If an approved pin references an original PR commit, retain a remote branch
+   containing it after merge. Do not delete, rebase or force-push that branch
+   while published README copies depend on those pins. A later documentation
+   change can repin to a verified snapshot on `main`; account for previously
+   published package descriptions before removing the retained branch.
+
+For PR #175, retain `docs/product-consistency-audit` containing the README target
+`60857b9cbde54cc1dad9573002027cc7cc3b9139`. The approved rebase merge preserves
+linear history on `main`; it does not promise that the original pin is an
+ancestor of `main`. The retained branch keeps that reviewed snapshot reachable.
 
 Pins do not automatically follow future changes. Recheck affected pins during
 documentation updates and release preparation; do not rewrite historical
