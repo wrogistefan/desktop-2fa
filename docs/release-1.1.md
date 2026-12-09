@@ -23,9 +23,10 @@ only update this evidence document. The original MSIX was not rebuilt.
 - The local full-suite GUI backup timeout and isolated passing rerun remain
   recorded below; no cause or universal clean regression result is asserted.
 - No new Inno installer or PyPI publication. No Watch transfer or vault migration.
-- Certification/publication is the owner's report. Actual Store-signed install,
-  update and account access still require explicit acceptance under #165/#160.
-  Certification is not a security audit or a fresh clean WACK pass.
+- The maintainer explicitly confirmed installation/update directly from Store
+  and successful vault/account access on 2026-12-09. #165 and #160 are closed
+  with this manual owner acceptance; it is separate from automated tests and
+  does not establish a clean-host matrix, security audit or fresh clean WACK pass.
 
 The preparation checkpoints below are historical. Their publication-pending
 statements are superseded by this section; their hashes and test limitations

@@ -72,8 +72,9 @@ It is not a claim that the ordinary wheel or Windows installer can transfer to W
 ## [1.1.1] — 2026-12-09
 
 Microsoft Store dependency update. The maintainer confirmed certification and
-initiated Store publication; GitHub Release v1.1.1 is public. Actual Store-signed
-install/update acceptance remains separate and is not inferred from certification.
+initiated Store publication; GitHub Release v1.1.1 is public. The maintainer also confirmed
+Store installation/update and successful vault/account access. This is manual
+owner acceptance, separate from certification and automated tests.
 
 ### Changed
 

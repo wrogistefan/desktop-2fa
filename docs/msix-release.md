@@ -2,7 +2,8 @@
 
 Published baseline: **1.1.1 / MSIX 1.1.1.0**. The maintainer confirmed update
 certification and initiated Store publication on 2026-12-09; GitHub Release
-v1.1.1 is public. Actual Store-signed install/update acceptance remains separate.
+v1.1.1 is public. The maintainer also confirmed
+Store installation/update and successful vault/account access. #165/#160 are closed.
 See the [current release record](release-1.1.md); earlier candidate checkpoints
 below retain their original scope and limitations.
 Roadmap: [#160](https://github.com/wrogistefan/desktop-2fa/issues/160),
