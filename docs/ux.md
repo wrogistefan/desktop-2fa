@@ -10,8 +10,9 @@ The goal is to ensure that all CLI interactions are:
 - deterministic
 - free of silent side‑effects
 
-This document is the authoritative UX contract for both CLI and future GUI
-implementations.
+This document is the authoritative CLI UX contract. The delivered Windows GUI
+has its own [user workflow](windows-user-guide.md) and [design records](design/README.md),
+while preserving the shared vault safety requirements.
 
 ---
 

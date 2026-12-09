@@ -1,8 +1,9 @@
 # Cryptographic Design
 
-The future [LAN transfer profile](transfer/README.md) is separate from at-rest
+The experimental [LAN transfer profile](transfer/README.md) is separate from at-rest
 encryption. Its document/wire versions and Watch v2 receipts do not change this
-Desktop v1 format or add Watch v2 file support. Transfer is not implemented yet.
+Desktop v1 format or add Watch v2 file support. Transfer implementation exists
+in development but is not an accepted end-user feature of the Store release.
 
 This document describes the vault format and cryptographic operations currently
 implemented by Desktop-2FA. It is an implementation description, not a security

@@ -1,13 +1,13 @@
 # Desktop-2FA User Manual
 
 For the Windows desktop application, use the
-[v1.0 Windows user guide](windows-user-guide.md). It covers installation without
+[Windows user guide](windows-user-guide.md). It covers installation from Microsoft Store without
 Python and the current desktop workflows. The CLI/Textual instructions below
 retain their existing command contracts; historical preview links record the
 development process, not the current Windows onboarding path.
 
-Selected-account transfer to Wear OS is [planned](transfer/README.md), not an
-available feature in 0.11.0. Its interface will be part of Textual, with no new
+Selected-account transfer to Wear OS has an [experimental implementation](transfer/README.md),
+not an accepted end-user release. Its configurator is part of Textual, with no new
 transfer CLI. Local device-to-device transfer needs a LAN, not Internet or cloud
 services. It will leave Desktop accounts intact and require approval on Watch;
 the plan does not add synchronization or whole-vault replacement.
@@ -17,20 +17,22 @@ under **Watch transfer / Ctrl+T**. It can prepare copied vault selections or a
 temporary memory-only list, with explicit LAN selection and masked code/status
 screens. Transmission remains unavailable without the private native component;
 experimental [host-wheel checks](transfer/distribution.md), shared-core corrections and paired Watch acceptance
-are still pending. This is not a claim that the published 0.11.0 package can
+are still pending. This is not a claim that the published Store or Python package can
 transfer accounts. Lock/quit or five minutes without input clears temporary data,
 including at the root screen without a vault. Keep service recovery codes.
 
 ## Overview
 
-Desktop-2FA is a secure, offline two-factor authentication (2FA) manager for desktop environments. It provides a command-line interface for managing TOTP (Time-based One-Time Password) tokens with strong encryption and no cloud dependencies.
+Desktop-2FA is an offline desktop authenticator with a Windows graphical
+application, an encrypted local vault and no required cloud account. The separate
+Python package provides CLI and Textual workflows documented below.
 
 ## Quick Start
 
 ### Windows desktop application
 
-The v1.0 desktop application supports creating/opening vaults, password unlock,
-manual/idle lock and five interface languages. The 1.0.0 Windows installer
+The Windows 1.x application supports creating/opening vaults, password unlock,
+manual/idle lock and five interface languages. The Microsoft Store application
 requires no Python; the Python package retains the CLI/Textual interface.
 The desktop includes account search, live codes, explicit Copy, manual account
 creation, editing/deletion, QR import and encrypted backup/restore. Follow the
@@ -161,9 +163,10 @@ pip install desktop-2fa
 The CLI requires Typer >=0.18.0 and Click >=8.0.0; pip resolves these requirements
 automatically. See the [dependency validation policy](ci.md#cli-dependency-bounds).
 
-This manual covers 1.0.0 and the retained CLI/Textual contracts introduced
-in 0.11.0. The Windows application and Python package share the 1.0.0 version;
-Python installation provides the CLI/Textual interface by default.
+This manual covers the Windows 1.x workflows and retained CLI/Textual contracts.
+The published Store update is 1.1.1; PyPI currently provides 1.0.0. These are
+separate publication channels. Check **About** or `d2fa --version` for the installed
+version. Python installation provides the CLI/Textual interface by default.
 The public Python `Vault.save()` and
 `Vault.load()` methods require an explicit, non-empty password. If you created
 a passwordless vault through the Python API in an earlier version, open and
@@ -1289,8 +1292,9 @@ For issues and questions:
 
 ---
 
-*This manual covers desktop-2fa 1.0.0 and the retained CLI/Textual contracts
-introduced in 0.11.0.*
+*For current Windows release and channel-specific evidence, see the
+[1.1 release record](release-1.1.md). Historical CLI/Textual introduction versions
+do not identify the installed Windows build.*
 
 ## Documentation and verification
 
