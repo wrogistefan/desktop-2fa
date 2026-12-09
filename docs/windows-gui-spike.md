@@ -1,5 +1,10 @@
 # Windows GUI technology and packaging spike
 
+Historical technology-selection and preview evidence for the delivered Windows
+GUI. Use the [Windows guide](windows-user-guide.md) for the current application
+and [release record](release-1.1.md) for current publication evidence.
+
+
 Integration review hardening: report-write failures now exit with a fixed
 diagnostic and nonzero status; timeout remains failure until thread completion;
 repeated Close waits through the existing completion handler without adding

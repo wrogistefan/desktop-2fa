@@ -53,6 +53,46 @@ workflow syntax. See the [CI contract](ci.md) for the full graph and supported
 OS/Python matrix. Application runtime remains offline; this development check
 requires network access.
 
+## README links in package descriptions
+
+The README is also rendered on PyPI. Repository documentation and image links
+must be absolute HTTPS URLs pinned to a full commit SHA, as required by
+`tests/test_readme_links.py`. A pin identifies a reviewed documentation snapshot;
+it does not have to equal the commit containing the README edit.
+
+When updating linked guidance:
+
+1. Commit and review the target documentation first. Choose that existing commit's
+   full SHA; never substitute a guessed future merge SHA.
+2. Update the affected README pins in a later documentation commit. Verify every
+   target exists in the pinned commit, and check relevant fragment anchors.
+3. Run `.venv/Scripts/python.exe -m pytest -q tests/test_readme_links.py` and
+   `git diff --check`. Confirm only the intended documentation changed.
+4. Check branch protection before choosing the merge method. `main` requires
+   linear history. Prefer pins to reviewed snapshots already on `main`; rebase
+   or squash can replace the original PR commit IDs.
+5. If an approved pin references an original PR commit, retain a remote branch
+   containing it after merge. Do not delete, rebase or force-push that branch
+   while published README copies depend on those pins. A later documentation
+   change can repin to a verified snapshot on `main`; account for previously
+   published package descriptions before removing the retained branch.
+
+For PR #175, retain `docs/product-consistency-audit` containing the README target
+`60857b9cbde54cc1dad9573002027cc7cc3b9139`. The approved rebase merge preserves
+linear history on `main`; it does not promise that the original pin is an
+ancestor of `main`. The retained branch keeps that reviewed snapshot reachable.
+
+Pins do not automatically follow future changes. Recheck affected pins during
+documentation updates and release preparation; do not rewrite historical
+provenance links merely to make every URL use the same SHA.
+
+## Contributor instructions
+
+The repository's [AGENTS.md](../AGENTS.md) defines the active contribution and
+security requirements. The retained [global instruction reference](codex/global-AGENTS.md)
+and [Watch instruction reference](codex/watch-AGENTS.md) provide context; they do
+not automatically synchronize with local settings or the separate Watch repository.
+
 ## Synthetic Textual captures
 
 Run `.venv/Scripts/python.exe -m scripts.capture_textual --output assets/screenshots/textual-ui`
@@ -77,16 +117,18 @@ from `scripts/gui-spike-requirements.txt`. See
 [localization requirements and evidence](design/localization.md) for behavior,
 synthetic test paths and current limits.
 
-## Native vault GUI (v1.0 development)
+## Current GUI source run
 
-With `.[dev,gui]` installed, launch the desktop preview using
+With `.[dev,gui]` installed, launch the Windows GUI from source using
 `.venv/Scripts/python.exe scripts/gui_shell.py` or the separate installed
-`desktop-2fa-gui` entry point. The current preview supports explicit file
-selection, create/unlock, language selection and session locking. It never opens
-the default CLI vault automatically. Account/code screens remain a later task.
+`desktop-2fa-gui` entry point. It supports explicit file selection, create/unlock,
+accounts/live codes, QR image import, encrypted backups, language selection and
+session locking. It never opens the default CLI vault automatically. Source
+execution is not acceptance of an installed Store package.
 
-Use `scripts/build_gui_vault.ps1` with the pinned PyInstaller tools to build
-the unsigned onedir preview. See [flow, screenshots and acceptance limits](design/gui-vault.md)
+For the product build, follow the [Windows executable instructions](windows-executable.md)
+and [MSIX release process](msix-release.md). The older `scripts/build_gui_vault.ps1`
+creates a historical feature-preview onedir. See [flow, screenshots and acceptance limits](design/gui-vault.md)
 and [security/lifetime analysis](gui-vault-security.md). Tests must use temporary
 paths and synthetic credentials; do not test against a user's vault.
 

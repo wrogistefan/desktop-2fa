@@ -1,7 +1,7 @@
 # Desktop-2FA privacy policy
 
-Updated: 7 December 2026. Publisher: Łukasz Perek.
-Scope: Desktop-2FA 1.1.0 Windows desktop application.
+Updated: 9 December 2026 (product-scope wording only). Publisher: Łukasz Perek.
+Scope: Desktop-2FA Windows 1.x desktop application. Data practices are unchanged.
 
 ## Information processed on your device
 

@@ -1,5 +1,10 @@
 # MSIX release roadmap
 
+Historical MSIX delivery plan. The 1.1.1 Store update is published and owner
+installation/update acceptance is recorded in the [release record](release-1.1.md).
+The proposed target and task wording below are not current publication blockers.
+
+
 Target: next desktop feature release (proposed 1.1.0), retaining the direct Inno
 installer and adding a separately identified MSIX channel. The release version
 will be finalized with acceptance; existing 1.0.0 artifacts remain immutable.

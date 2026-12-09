@@ -1,5 +1,10 @@
 # Release 0.11.0 preparation
 
+Historical 0.11.0 checklist. Its tests and publication steps are evidence for
+that release only; use the [1.1 release record](release-1.1.md) for the current
+Windows Store channel.
+
+
 Historical checklist for 0.11.0. Current Windows v1.0 preparation is tracked in
 the [1.0.0 candidate checklist](release-v1.0.md); the authorization below applies
 only to the earlier 0.11.0 release.

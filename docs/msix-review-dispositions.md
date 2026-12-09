@@ -1,5 +1,10 @@
 # MSIX review dispositions — PR #166
 
+Historical PR #166 review record. Proposed dispositions and acceptance notes
+below refer to that review checkpoint; current publication and acceptance are
+in the [release record](release-1.1.md). Preserve this review history.
+
+
 These are proposed dispositions for owner review before merging, as required
 by `AGENTS.md`. Kilo raised findings; green CI does not replace the owner's
 explicit acceptance of these dispositions.

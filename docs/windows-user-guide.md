@@ -1,4 +1,4 @@
-# Desktop-2FA v1.0 — Windows user guide
+# Desktop-2FA — Windows user guide
 
 Current Store publication and dependency-patch status: see the
 [1.1 release record](release-1.1.md).
@@ -6,14 +6,41 @@ Current Store publication and dependency-patch status: see the
 Desktop-2FA stores time-based two-factor authentication accounts in an encrypted
 file on your computer. The Windows application works offline and does not need
 Python. It supports Windows 11 x64 and English, Polish, German, Italian and
-Japanese. Windows 10, ARM64, Microsoft Store distribution and device
-synchronization are outside the v1.0 release scope.
+Japanese. Install it through Microsoft Store. Windows 10, ARM64 and device
+synchronization are not supported by this Windows release.
 
-This guide describes **Desktop-2FA 1.0.0**. **About** shows the actual version
-of the build you have installed. Acceptance and publication evidence are tracked
-in the [release checklist](release-v1.0.md).
+This guide covers the Windows 1.x application; the current published Store update
+is **1.1.1**. **About** shows your installed version. See the
+[release record](release-1.1.md) for publication and acceptance evidence. The
+[1.0.0 checklist](release-v1.0.md) preserves the older direct-installer evidence.
 
 ## Install and start
+
+### Microsoft Store — recommended
+
+1. Open [Desktop-2FA on Microsoft Store](https://apps.microsoft.com/detail/9PJ2PJ2TS8K3)
+   and install it. Python and a separate installer are not required.
+2. Start **Desktop-2FA** from the Start menu. It opens locked; choosing a vault
+   file never unlocks it.
+3. Use **Settings** to choose a language, or keep automatic selection from your
+   Windows display-language preferences.
+
+The Store delivers signed MSIX packages and manages package updates. Installation
+and updates need network access; vault operations and code generation work
+offline. Signing identifies the distribution package; it is not an independent
+security audit. GitHub release `.msix` files are unsigned Store-ingestion inputs,
+not signed installers for ordinary sideloading.
+
+Keep vaults and backups in a location you control, outside application installation
+directories. The Store and direct-download channels share the encrypted vault
+format; no conversion is needed. Close all app instances before opening the same
+vault from another installation. Store preferences are package-specific; language
+settings may differ from an existing direct-download installation.
+
+### Older direct download — Inno installer 1.0.0
+
+This is a separate, older distribution channel. Its instructions, installation
+path and unsigned-publisher warning below apply to the Inno package, not Store.
 
 1. Obtain the Windows installer from the project's
    [1.0.0 GitHub release](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0).
@@ -31,7 +58,7 @@ in the [release checklist](release-v1.0.md).
    follows supported Windows display-language preferences, with English fallback.
    Changes apply immediately and are remembered.
 
-The application is installed in `%LOCALAPPDATA%\Programs\Desktop-2FA` for the
+The Inno application is installed in `%LOCALAPPDATA%\Programs\Desktop-2FA` for the
 current user. Keep vaults and backups outside that application directory.
 The 1.0.0 Windows installer is unsigned; SHA256 checksums accompany the release. If Windows shows an unknown-publisher or SmartScreen
 message, verify the source and the expected artifact with the maintainer before
@@ -161,6 +188,18 @@ the individual services' recovery procedures; keep their recovery codes separate
 
 ## Updates and uninstall
 
+For the Store installation, use Microsoft Store to obtain updates. Keep an
+encrypted backup before upgrading. Windows manages the package lifecycle; the
+Inno repair/downgrade rules below do not describe Store updates.
+
+Uninstall either channel through **Settings → Apps → Installed apps**. Your
+separately stored vaults and backups are not application package contents.
+Store uninstall/reset may remove package-private preferences or files you placed
+inside package-managed storage; keep backups elsewhere. Uninstall is not secure
+data erasure. See the [MSIX storage boundary](SECURITY.md#msix-deployment-boundary).
+
+For the older **Inno channel**:
+
 Close every Desktop-2FA window, then run the newer ordinary installer under the
 same Windows account. Downgrades are refused. Reinstalling the same version is
 allowed for repair. If installation or uninstall reports that the app is running,
@@ -195,10 +234,13 @@ your Windows session. See the [security model and limitations](SECURITY.md).
 ## Screenshots and other interfaces
 
 The [Windows GUI screenshots](../assets/screenshots/windows-v1/README.md) use
-synthetic data and identify their capture method and build limitations. Earlier
+synthetic data and identify their capture method and build limitations. These
+are historical 1.0.0 captures; About in your installed app shows its actual
+version. Earlier
 terminal/Textual captures illustrate different interfaces.
 
 For Python installation, CLI commands and Textual, see the
 [CLI/Textual manual](user_manual.md). For packaging and maintainer checks, see
-the [installer technical guide](windows-installer.md). Microsoft Store, Watch,
-pairing and synchronization are separate future work.
+the [installer technical guide](windows-installer.md) and
+[MSIX release instructions](msix-release.md). Watch transfer remains experimental;
+pairing and synchronization are not supported Store-release workflows.

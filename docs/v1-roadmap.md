@@ -1,5 +1,10 @@
 # Desktop-2FA v1.0 — Windows release roadmap
 
+Historical v1.0 delivery plan and acceptance checkpoints. The product now has
+a published Microsoft Store update; see the [1.1 release record](release-1.1.md).
+Statements about the planning baseline and runtime below retain their original scope.
+
+
 Status: scope and implementation order approved by the maintainer on 2026-12-03.
 Core GUI, Windows packaging, installer and artifact CI are delivered. Windows
 onboarding (#127) and candidate validation (#128) are accepted. Final publication

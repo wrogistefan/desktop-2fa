@@ -1,0 +1,637 @@
+FILE,LINE,SCOPE,CONTEXT
+.github/workflows/ci.yml,232,CONTEXTUAL REVIEW,windows-release:
+.github/workflows/ci.yml,233,CONTEXTUAL REVIEW,name: Windows release artifacts
+.github/workflows/ci.yml,298,CONTEXTUAL REVIEW,"needs: [changes, docs, quality, tests, package, cli-minimum, gui, windows-release]"
+.github/workflows/transfer-native.yml,78,CONTEXTUAL REVIEW,"run: cmake -S native/transfer -B build/native -G Ninja -DD2FA_BORINGSSL_SOURCE=""$PWD/build/boringssl-source"" -DD2FA_TEST_API=ON -DD2FA_JNI=ON -DCMAKE_BUILD_TYPE=Release ${{ runner.os == 'macOS' && '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0' || '' }}"
+.github/workflows/transfer-native.yml,80,CONTEXTUAL REVIEW,run: cmake --build build/native --config Release --target d2fa_core_test --parallel 2
+.github/workflows/transfer-native.yml,82,CONTEXTUAL REVIEW,run: ctest --test-dir build/native -C Release --output-on-failure
+.github/workflows/transfer-native.yml,88,CONTEXTUAL REVIEW,task_library=build/native/Release/d2fa_transfer.dll
+.github/workflows/transfer-native.yml,107,CONTEXTUAL REVIEW,run: cmake --build build/native --config Release --target d2fa_transfer --parallel 2
+.github/workflows/transfer-native.yml,120,CONTEXTUAL REVIEW,"[""cmake"", ""--build"", ""build/native"", ""--config"", ""Release"","
+.github/workflows/transfer-native.yml,133,CONTEXTUAL REVIEW,task_library=build/native/Release/d2fa_transfer.dll
+.github/workflows/transfer-native.yml,153,CONTEXTUAL REVIEW,task_library=build/native/Release/d2fa_transfer.dll
+CHANGELOG.md,10,CONTEXTUAL REVIEW,Experimental transfer work below remains outside Windows desktop v1.0 support.
+CHANGELOG.md,18,CONTEXTUAL REVIEW,"- Opt-in experimental host wheels with private native components, source/export/"
+CHANGELOG.md,22,CONTEXTUAL REVIEW,"- Experimental Textual Watch configurator with stable multi-selection, eligibility"
+CHANGELOG.md,38,CONTEXTUAL REVIEW,- Experimental authenticated native frame stream with bounded read/write
+CHANGELOG.md,53,CONTEXTUAL REVIEW,"- Experimental opt-in CFFI Desktop owner with authenticated-I/O state gates,"
+CHANGELOG.md,59,CONTEXTUAL REVIEW,"- Experimental UI-independent transfer v1 codecs, bounded framing and immutable"
+CHANGELOG.md,69,CONTEXTUAL REVIEW,"compatibility, test gates and implementation roadmap. No transfer runtime,"
+CHANGELOG.md,75,CONTEXTUAL REVIEW,initiated Store publication; GitHub Release v1.1.1 is public. The maintainer also confirmed
+CHANGELOG.md,91,CONTEXTUAL REVIEW,[1.1 release record](docs/release-1.1.md).
+CHANGELOG.md,109,CONTEXTUAL REVIEW,publication. GitHub Release 1.1.0 preserves the accepted MSIX source and bytes.
+CHANGELOG.md,111,CONTEXTUAL REVIEW,[release record](docs/release-1.1.md). No new Inno installer or PyPI release.
+CHANGELOG.md,115,CONTEXTUAL REVIEW,"Windows desktop release, accepted on clean Windows without Python."
+CHANGELOG.md,118,CONTEXTUAL REVIEW,in #128/#158 and [the release checklist](docs/release-v1.0.md).
+CHANGELOG.md,132,CONTEXTUAL REVIEW,"decoding, non-secret preview and authenticated confirmation before saving."
+CHANGELOG.md,138,CONTEXTUAL REVIEW,read-only LICENSE/NOTICE viewer; no development-preview label.
+CHANGELOG.md,163,CONTEXTUAL REVIEW,localized errors and retry; release operation-local password references.
+CHANGELOG.md,179,CONTEXTUAL REVIEW,Microsoft Store distribution is outside this release; SmartScreen warnings
+CHANGELOG.md,221,CONTEXTUAL REVIEW,historical release evidence and identify outstanding publication conditions.
+CHANGELOG.md,229,CONTEXTUAL REVIEW,- Add a repeatable synthetic CLI release campaign and English dark-terminal
+CHANGELOG.md,401,CONTEXTUAL REVIEW,a non-empty password using the previous release before upgrading.
+CHANGELOG.md,611,CONTEXTUAL REVIEW,- Updated CHANGELOG with 0.7.0 release notes
+CHANGELOG.md,803,CONTEXTUAL REVIEW,- Sync version with PyPI release.
+CHANGELOG.md,910,CONTEXTUAL REVIEW,"This release contains no functional changes. It focuses entirely on documentation quality, readability, and internal consistency."
+CHANGELOG.md,936,CONTEXTUAL REVIEW,### 📊 Coverage milestone
+CHANGELOG.md,967,CONTEXTUAL REVIEW,- Signed Git tag for secure release distribution.
+CHANGELOG.md,983,CONTEXTUAL REVIEW,- First official release prepared for publication on PyPI.
+CHANGELOG.md,985,CONTEXTUAL REVIEW,- GPG‑signed release tag for distribution integrity.
+README.md,22,CONTEXTUAL REVIEW,[Windows 11 x64 release files and publication status](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
+README.md,23,CONTEXTUAL REVIEW,or install the Python package as described below. If the release page or its assets
+README.md,62,CONTEXTUAL REVIEW,See the [capture notes and report](https://github.com/wrogistefan/desktop-2fa/blob/1fff643ce491f00c1a13cd620780942b278194d5/assets/screenshots/release-0.10.0/README.md).
+README.md,64,CONTEXTUAL REVIEW,![Add entry with hidden secret](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/1fff643ce491f00c1a13cd620780942b278194d5/assets/screenshots/release-0.10.0/interactive.png)
+README.md,67,CONTEXTUAL REVIEW,![Accounts and indices](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/1fff643ce491f00c1a13cd620780942b278194d5/assets/screenshots/release-0.10.0/accounts.png)
+README.md,70,CONTEXTUAL REVIEW,![Code output modes](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/1fff643ce491f00c1a13cd620780942b278194d5/assets/screenshots/release-0.10.0/codes.png)
+README.md,73,CONTEXTUAL REVIEW,![Encrypted backup and recovery](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/1fff643ce491f00c1a13cd620780942b278194d5/assets/screenshots/release-0.10.0/recovery.png)
+README.md,86,CONTEXTUAL REVIEW,runs without Python and works offline. The installer is **unsigned**; the release
+README.md,94,CONTEXTUAL REVIEW,"For Python >=3.11, once 1.0.0 is listed on PyPI, install this CLI/Textual release with:"
+README.md,104,CONTEXTUAL REVIEW,# Prints 1.0.0 for this release.
+README.md,210,CONTEXTUAL REVIEW,non-empty password using the previous release before upgrading. CLI and
+README.md,403,CONTEXTUAL REVIEW,| [1.0.0 release checklist](https://github.com/wrogistefan/desktop-2fa/blob/863008b6930f086e4a8b42bb1f8105a28c5288d4/docs/release-v1.0.md) | Exact-artifact acceptance and publication evidence |
+SECURITY.md,94,CONTEXTUAL REVIEW,must be re-saved with a non-empty password using the previous release before
+assets/screenshots/release-0.10.0/README.md,28,HISTORICAL/COPY,".venv/Scripts/python.exe scripts/render_cli_captures.py --browser ""C:/Program Files/Google/Chrome/Application/chrome.exe"" assets/screenshots/release-0.10.0"
+assets/screenshots/release-0.10.0/README.md,33,HISTORICAL/COPY,password file is copied from the [demo fixture](../../../tests/fixtures/release/README.md).
+assets/screenshots/textual-ui/10-transfer-selection.svg,262,HISTORICAL/COPY,"<rect fill=""#292929"" stroke=""rgba(255,255,255,0.35)"" stroke-width=""1"" x=""1"" y=""1"" width=""1480"" height=""1512"" rx=""8""/><text class=""terminal-2129691264-title"" fill=""#c5c8c6"" text-anchor=""middle"" x=""740"" y=""27"">Desktop-2FA&#160;|&#160;SYNTHETIC&#160;TRANSFER&#160;PREVIEW&#160;/&#160;No&#160;peer&#160;connection</text>"
+assets/screenshots/textual-ui/10-transfer-selection.svg,275,HISTORICAL/COPY,"</text><text class=""terminal-2129691264-r5"" x=""122"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-3)"">│</text><text class=""terminal-2129691264-r7"" x=""158.6"" y=""93.2"" textLength=""488"" clip-path=""url(#terminal-2129691264-line-3)"">Selected&#160;accounts&#160;→&#160;Watch&#160;(experimental)</text><text class=""terminal-2129691264-r5"" x=""1329.8"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-3)"">│</text><text class=""terminal-2129691264-r4"" x=""1464"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-3)"">"
+assets/screenshots/textual-ui/10-transfer-selection.svg,284,HISTORICAL/COPY,"</text><text class=""terminal-2129691264-r12"" x=""24.4"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">│</text><text class=""terminal-2129691264-r15"" x=""48.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">▊</text><text class=""terminal-2129691264-r16"" x=""61"" y=""312.8"" textLength=""61"" clip-path=""url(#terminal-2129691264-line-12)"">▔▔▔▔▔</text><text class=""terminal-2129691264-r5"" x=""122"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">│</text><text class=""terminal-2129691264-r8"" x=""158.6"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">▊</text><text class=""terminal-2129691264-r17"" x=""195.2"" y=""312.8"" textLength=""244"" clip-path=""url(#terminal-2129691264-line-12)"">Filter&#160;preview&#160;names</text><text class=""terminal-2129691264-r14"" x=""1268.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">▎</text><text class=""terminal-2129691264-r5"" x=""1329.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">│</text><text class=""terminal-2129691264-r19"" x=""1342"" y=""312.8"" textLength=""48.8"" clip-path=""url(#terminal-2129691264-line-12)"">────</text><text class=""terminal-2129691264-r19"" x=""1390.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">╮</text><text class=""terminal-2129691264-r12"" x=""1427.4"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">│</text><text class=""terminal-2129691264-r4"" x=""1464"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-12)"">"
+assets/screenshots/textual-ui/10-transfer-selection.svg,315,HISTORICAL/COPY,"</text><text class=""terminal-2129691264-r12"" x=""24.4"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">│</text><text class=""terminal-2129691264-r5"" x=""122"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">│</text><text class=""terminal-2129691264-r8"" x=""158.6"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">▊</text><text class=""terminal-2129691264-r13"" x=""170.8"" y=""1069.2"" textLength=""231.8"" clip-path=""url(#terminal-2129691264-line-43)"">&#160;Preview&#160;selection&#160;</text><text class=""terminal-2129691264-r11"" x=""402.6"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">▎</text><text class=""terminal-2129691264-r5"" x=""1329.8"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">│</text><text class=""terminal-2129691264-r12"" x=""1427.4"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">│</text><text class=""terminal-2129691264-r4"" x=""1464"" y=""1069.2"" textLength=""12.2"" clip-path=""url(#terminal-2129691264-line-43)"">"
+assets/screenshots/textual-ui/11-transfer-temporary.svg,266,HISTORICAL/COPY,"</text><text class=""terminal-2010789138-r5"" x=""122"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-3)"">│</text><text class=""terminal-2010789138-r7"" x=""158.6"" y=""93.2"" textLength=""488"" clip-path=""url(#terminal-2010789138-line-3)"">Selected&#160;accounts&#160;→&#160;Watch&#160;(experimental)</text><text class=""terminal-2010789138-r5"" x=""1329.8"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-3)"">│</text><text class=""terminal-2010789138-r4"" x=""1464"" y=""93.2"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-3)"">"
+assets/screenshots/textual-ui/11-transfer-temporary.svg,275,HISTORICAL/COPY,"</text><text class=""terminal-2010789138-r12"" x=""24.4"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">│</text><text class=""terminal-2010789138-r15"" x=""48.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">▊</text><text class=""terminal-2010789138-r16"" x=""61"" y=""312.8"" textLength=""61"" clip-path=""url(#terminal-2010789138-line-12)"">▔▔▔▔▔</text><text class=""terminal-2010789138-r5"" x=""122"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">│</text><text class=""terminal-2010789138-r8"" x=""158.6"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">▊</text><text class=""terminal-2010789138-r17"" x=""195.2"" y=""312.8"" textLength=""244"" clip-path=""url(#terminal-2010789138-line-12)"">Filter&#160;preview&#160;names</text><text class=""terminal-2010789138-r14"" x=""1268.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">▎</text><text class=""terminal-2010789138-r5"" x=""1329.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">│</text><text class=""terminal-2010789138-r19"" x=""1342"" y=""312.8"" textLength=""48.8"" clip-path=""url(#terminal-2010789138-line-12)"">────</text><text class=""terminal-2010789138-r19"" x=""1390.8"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">╮</text><text class=""terminal-2010789138-r12"" x=""1427.4"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">│</text><text class=""terminal-2010789138-r4"" x=""1464"" y=""312.8"" textLength=""12.2"" clip-path=""url(#terminal-2010789138-line-12)"">"
+assets/screenshots/textual-ui/README.md,23,HISTORICAL/COPY,these as pre-release terminal UI captures. Their original titles and report are
+assets/screenshots/textual-ui/README.md,24,HISTORICAL/COPY,retained as capture provenance; they do not prove a public 0.11.0 release.
+assets/screenshots/textual-ui/README.md,44,HISTORICAL/COPY,## Experimental transfer preview checkpoint
+assets/screenshots/textual-ui/README.md,47,HISTORICAL/COPY,"selection, outgoing eligibility and escaped-name preview."
+assets/screenshots/textual-ui/transfer-report.json,10,HISTORICAL/COPY,"""Headless Textual preview/input only"","
+assets/screenshots/windows-v1/README.md,7,HISTORICAL/COPY,the handed-off installer on clean Windows without Python and authorized release
+assets/screenshots/windows-v1/README.md,9,HISTORICAL/COPY,These source captures themselves do not establish installed-artifact acceptance. The development-preview label is absent in all
+assets/screenshots/windows-v1/README.md,51,HISTORICAL/COPY,"![About with the actual version, author and license, without a preview label](09-about-en.png)"
+docs/README.md,5,CONTEXTUAL REVIEW,"vault, accounts/QR, encrypted backups and recovery. The 1.0.0 release was"
+docs/README.md,18,CONTEXTUAL REVIEW,- [Desktop-2FA v1.0 Windows release roadmap](v1-roadmap.md)
+docs/README.md,19,CONTEXTUAL REVIEW,- [Windows GUI create/unlock preview](design/gui-vault.md) and [session security](gui-vault-security.md)
+docs/README.md,20,CONTEXTUAL REVIEW,- [Desktop GUI manual account creation preview](design/gui-add-account.md)
+docs/README.md,21,CONTEXTUAL REVIEW,- [Desktop GUI account editing/deletion preview](design/gui-edit-account.md)
+docs/README.md,22,CONTEXTUAL REVIEW,- [Selected-account LAN transfer design and roadmap](transfer/README.md) (not implemented)
+docs/README.md,25,CONTEXTUAL REVIEW,- [Windows 1.0.0 release checklist](release-v1.0.md) and [historical 0.11.0 checklist](release_checklist.md)
+docs/README.md,27,CONTEXTUAL REVIEW,"- [MSIX release build, assigned identity and acceptance](msix-release.md)"
+docs/SECURITY.md,3,CONTEXTUAL REVIEW,"For the published 1.1.0 dependency findings and planned 1.1.1 remediation, see"
+docs/SECURITY.md,4,CONTEXTUAL REVIEW,the [release record](release-1.1.md). Store certification does not resolve those
+docs/SECURITY.md,9,CONTEXTUAL REVIEW,The [MSIX candidate channel](msix-release.md) packages the existing full-trust
+docs/SECURITY.md,20,CONTEXTUAL REVIEW,"acceptance remain mandatory release gates. Build scripts do not install packages,"
+docs/SECURITY.md,42,CONTEXTUAL REVIEW,cooperating current binaries; pre-release r3 binaries lack the protocol and must
+docs/SECURITY.md,46,CONTEXTUAL REVIEW,The planned [local device-to-device transfer](transfer/README.md) has a separate
+docs/SECURITY.md,48,CONTEXTUAL REVIEW,"cloud or relay, and is not implemented in 0.11.0. It does not change the existing"
+docs/SECURITY.md,51,CONTEXTUAL REVIEW,Experimental [host-wheel assembly](transfer/distribution.md) verifies the private
+docs/SECURITY.md,55,CONTEXTUAL REVIEW,OpenSSL coexistence outside checkout. No release or paired acceptance follows
+docs/SECURITY.md,71,CONTEXTUAL REVIEW,- Experimental external adapters parse selected plaintext files locally and
+docs/SECURITY.md,152,CONTEXTUAL REVIEW,password using the previous release before upgrading; the current API will not
+docs/SECURITY.md,322,CONTEXTUAL REVIEW,a particular release. Validation and publication evidence are tracked in the
+docs/SECURITY.md,323,CONTEXTUAL REVIEW,[v1.0 checklist](release-v1.0.md).
+docs/SECURITY.md,364,CONTEXTUAL REVIEW,## Experimental transfer adapter boundary
+docs/SECURITY.md,426,CONTEXTUAL REVIEW,The LAN owner and experimental Textual configurator compose these foundations;
+docs/archive/DOCUMENTATION_UPDATES.md,44,HISTORICAL/COPY,- **Future Improvements**: Planned features and research areas
+docs/archive/README.md,5,HISTORICAL/COPY,release evidence. Originals remain in Git at `60afdb7`; original Git-blob content SHA-256
+docs/ci.md,1,CONTEXTUAL REVIEW,# CI and release gates
+docs/ci.md,19,CONTEXTUAL REVIEW,"combinations on main pushes and release tags), without fail-fast cancellation."
+docs/ci.md,25,CONTEXTUAL REVIEW,release tags retain all nine combinations.
+docs/ci.md,35,CONTEXTUAL REVIEW,8.0.0 or the current Click release on Python 3.11/3.12/3.13. `pip check` and
+docs/ci.md,45,CONTEXTUAL REVIEW,mismatched tag fails validation. See the [1.0 release procedure](release-v1.0.md#publication-gate).
+docs/ci.md,53,CONTEXTUAL REVIEW,The package/tag checks themselves do not create a tag or publish a release.
+docs/ci.md,65,CONTEXTUAL REVIEW,The release PR records the controlled failing-gate and repaired-gate runs and
+docs/ci.md,77,CONTEXTUAL REVIEW,See the [upstream release notes](https://typer.tiangolo.com/release-notes/#0180).
+docs/ci.md,88,CONTEXTUAL REVIEW,unbounded to detect future incompatibilities before release.
+docs/ci.md,105,CONTEXTUAL REVIEW,"diffs, and all release tags: core/CLI OS and Python matrix (seven combinations"
+docs/ci.md,106,CONTEXTUAL REVIEW,"for PRs; all nine for main pushes and release tags),"
+docs/ci.md,111,CONTEXTUAL REVIEW,merging. Release tags cannot use a reduced plan. A tag push validates only;
+docs/ci.md,119,CONTEXTUAL REVIEW,implementation is part of this milestone.
+docs/cli-ux.md,10,CONTEXTUAL REVIEW,unlock-window behavior and colored examples are not implemented contracts.
+docs/crypto.md,5,CONTEXTUAL REVIEW,Desktop v1 format or add Watch v2 file support. Transfer is not implemented yet.
+docs/crypto.md,67,CONTEXTUAL REVIEW,the default branch. They were not dismissed. No public release is authorized by
+docs/crypto.md,151,CONTEXTUAL REVIEW,that every vault produced by every release lacks extension metadata. No binary
+docs/crypto.md,286,CONTEXTUAL REVIEW,"be opened by this release. If such a vault contains data you need, use the"
+docs/crypto.md,287,CONTEXTUAL REVIEW,previous release to open and re-save it with a non-empty password before
+docs/design/README.md,37,HISTORICAL/COPY,- QR: source and preview areas; input sources/decoder remain undecided.
+docs/design/README.md,68,HISTORICAL/COPY,"layout selection and absence of external resources. Browser preview evidence,"
+docs/design/README.md,72,HISTORICAL/COPY,Local Edge preview: all 11 screen selections produced a heading; both layouts
+docs/design/gui-accounts.md,20,CONTEXTUAL REVIEW,Native [Polish preview](gui-accounts-pl.png) uses public RFC test material and
+docs/design/gui-accounts.md,23,CONTEXTUAL REVIEW,"manual visual, screen-reader or high-DPI acceptance. The [pagination preview](gui-accounts-paging-pl.png)"
+docs/design/gui-accounts.md,74,CONTEXTUAL REVIEW,Build the development preview from the repository root:
+docs/design/gui-accounts.md,77,CONTEXTUAL REVIEW,powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_gui_vault.ps1 -Preview Accounts
+docs/design/gui-accounts.md,81,CONTEXTUAL REVIEW,"Keep the entire output folder together. This is a development preview, without"
+docs/design/gui-accounts.md,101,CONTEXTUAL REVIEW,The maintainer reported that the delivered frozen preview test passed and
+docs/design/gui-accounts.md,102,CONTEXTUAL REVIEW,explicitly authorized merging PR #139. This acceptance applies to the preview
+docs/design/gui-accounts.md,106,CONTEXTUAL REVIEW,clean-machine or accessibility evidence. Final release-build verification remains
+docs/design/gui-accounts.md,107,CONTEXTUAL REVIEW,part of the Windows release checklist.
+docs/design/gui-add-account.md,3,CONTEXTUAL REVIEW,This feature directly supports the Windows v1.0 release. One branch and PR cover
+docs/design/gui-add-account.md,4,CONTEXTUAL REVIEW,"its form, authenticated background write, translations, verification and preview."
+docs/design/gui-add-account.md,78,CONTEXTUAL REVIEW,delivered preview. Qt plugin minimization and license inventory remain release
+docs/design/gui-add-account.md,86,CONTEXTUAL REVIEW,./scripts/build_gui_vault.ps1 -Preview AddAccount
+docs/design/gui-add-account.md,90,CONTEXTUAL REVIEW,"Keep the entire folder together. This is a development preview; installer, final"
+docs/design/gui-add-account.md,91,CONTEXTUAL REVIEW,"icon/version metadata, accessibility and final clean-machine release acceptance"
+docs/design/gui-add-account.md,92,CONTEXTUAL REVIEW,remain Windows-release work. No networking or cross-device features are added.
+docs/design/gui-backup-restore.md,7,CONTEXTUAL REVIEW,## Release contribution and approved interaction
+docs/design/gui-backup-restore.md,23,CONTEXTUAL REVIEW,work outside this PR. Installer and release-wide acceptance remain separate issues.
+docs/design/gui-backup-restore.md,37,CONTEXTUAL REVIEW,"4. Verify round trips, errors, races and lifecycle; build a standalone preview and"
+docs/design/gui-edit-account.md,7,CONTEXTUAL REVIEW,## Release contribution
+docs/design/gui-edit-account.md,11,CONTEXTUAL REVIEW,"No vault-format, crypto, KDF or public Vault/CLI contract changes are planned."
+docs/design/gui-edit-account.md,52,CONTEXTUAL REVIEW,"5. Update all five TS/QM catalogs, user guide, security notes, changelog and roadmap."
+docs/design/gui-edit-account.md,54,CONTEXTUAL REVIEW,"integration; Ruff, Black, mypy and normal scoped CI. Build a Windows preview for"
+docs/design/gui-edit-account.md,102,CONTEXTUAL REVIEW,Complete preview ZIP: `dist/gui-edit-account/Desktop2FA-EditAccount-win11-x64.zip`
+docs/design/gui-qr-import.md,12,CONTEXTUAL REVIEW,"Decode locally, preview editable service/account labels and read-only algorithm,"
+docs/design/gui-qr-import.md,27,CONTEXTUAL REVIEW,"3. Add the approved preview, explicit authentication and stale-session guards."
+docs/design/gui-qr-import.md,36,CONTEXTUAL REVIEW,The PyInstaller preview copies zxing-cpp distribution metadata and its bundled
+docs/design/gui-qr-import.md,37,CONTEXTUAL REVIEW,license directory; final installer-wide dependency/license inventory is release work.
+docs/design/gui-qr-import.md,54,CONTEXTUAL REVIEW,"Cancel, lock, navigation and close clear preview/password and invalidate pending"
+docs/design/gui-qr-import.md,75,CONTEXTUAL REVIEW,Native Windows screenshots and standalone test instructions accompany the preview.
+docs/design/gui-qr-import.md,76,CONTEXTUAL REVIEW,"Scaling, screen readers and final installer acceptance remain release-level checks."
+docs/design/gui-qr-import.md,85,CONTEXTUAL REVIEW,![Review non-secret TOTP settings and confirm saving](gui-qr-preview-pl.png)
+docs/design/gui-session-errors.md,3,CONTEXTUAL REVIEW,This task directly supports the Windows v1.0 release. One branch and PR cover
+docs/design/gui-session-errors.md,18,CONTEXTUAL REVIEW,2. Release worker payload references and busy state when thread startup raises;
+docs/design/gui-session-errors.md,22,CONTEXTUAL REVIEW,4. Deliver a standalone preview for maintainer validation before merge.
+docs/design/gui-session-errors.md,32,CONTEXTUAL REVIEW,written or copied. Existing account preview is reset before starting a new QR
+docs/design/gui-session-errors.md,57,CONTEXTUAL REVIEW,"| Authentication, invalid inputs, I/O, publication uncertainty | `test_gui_vault_session.py`: fixed failure identifiers/password release, tamper, missing/invalid files, pre-publication I/O and post-publication uncertainty |"
+docs/design/gui-session-errors.md,67,CONTEXTUAL REVIEW,"and final release gates retain their existing policy. Native scaling/Narrator,"
+docs/design/gui-session-errors.md,68,CONTEXTUAL REVIEW,final installer and clean-host release acceptance remain separate release checks.
+docs/design/gui-settings-about.md,4,CONTEXTUAL REVIEW,"For #127, About no longer displays the development-preview label in any of the"
+docs/design/gui-settings-about.md,6,CONTEXTUAL REVIEW,The preview descriptions and captures below preserve historical #122 evidence;
+docs/design/gui-settings-about.md,13,CONTEXTUAL REVIEW,## Release contribution and approved interaction
+docs/design/gui-settings-about.md,22,CONTEXTUAL REVIEW,"About displays Desktop-2FA, the actual package version, Development preview,"
+docs/design/gui-settings-about.md,40,CONTEXTUAL REVIEW,"standalone preview, and obtain maintainer acceptance before merge."
+docs/design/gui-settings-about.md,46,CONTEXTUAL REVIEW,checkout explicitly. This does not replace the release-wide third-party license
+docs/design/gui-settings-about.md,47,CONTEXTUAL REVIEW,inventory. Version 0.11.0 was the package version for #122. Release work in #128
+docs/design/gui-settings-about.md,70,CONTEXTUAL REVIEW,rerun is needed for this UI/metadata-only change; release/core CI policy is unchanged.
+docs/design/gui-shell.md,17,CONTEXTUAL REVIEW,development preview. This is not a v1.0 release candidate.
+docs/design/gui-shell.md,34,CONTEXTUAL REVIEW,an unsigned onedir development preview under
+docs/design/gui-shell.md,36,CONTEXTUAL REVIEW,"It has no final application icon, installer or release metadata yet."
+docs/design/gui-shell.md,67,CONTEXTUAL REVIEW,44 existing wheel/release-check tests also passed. Draft delivery:
+docs/design/gui-shell.md,71,CONTEXTUAL REVIEW,This does not assert results for unrelated workflows or the full release gate.
+docs/design/gui-shell.md,77,CONTEXTUAL REVIEW,vault operations are not implemented in it yet.
+docs/design/gui-vault.md,1,CONTEXTUAL REVIEW,"# GUI create/unlock preview — #116, part 2"
+docs/design/gui-vault.md,11,CONTEXTUAL REVIEW,1. Start the development preview. No vault is discovered or opened automatically.
+docs/design/gui-vault.md,18,CONTEXTUAL REVIEW,"5. After success, the preview shows unlocked status and the account count."
+docs/design/gui-vault.md,60,CONTEXTUAL REVIEW,"This is a development preview, with no installer/final icon/release metadata."
+docs/design/gui-vault.md,95,CONTEXTUAL REVIEW,release-gate result is inferred from this local Windows run. Delivery:
+docs/design/localization.md,97,CONTEXTUAL REVIEW,and vault. Tests and the technical preview supply explicit temporary paths.
+docs/design/localization.md,127,CONTEXTUAL REVIEW,### Technical preview and evidence
+docs/design/localization.md,137,CONTEXTUAL REVIEW,The preview uses temporary language preferences by default. An explicit
+docs/design/localization.md,146,CONTEXTUAL REVIEW,Another 44 existing wheel-boundary/release-check tests passed after adding the
+docs/design/localization.md,159,CONTEXTUAL REVIEW,"unchanged. Clean-machine language-preview execution, complete screen translations,"
+docs/design/localization.md,162,CONTEXTUAL REVIEW,Native Qt/Windows rendering of the Japanese preview was visually inspected and
+docs/design/vault-file-extension.md,3,CONTEXTUAL REVIEW,Status: compatibility policy approved and Windows preview accepted by the maintainer
+docs/design/vault-file-extension.md,8,CONTEXTUAL REVIEW,## Release contribution and boundaries
+docs/design/vault-file-extension.md,64,CONTEXTUAL REVIEW,"3. Update current examples, onboarding, changelog and roadmap. Do not change historical"
+docs/design/vault-file-extension.md,83,CONTEXTUAL REVIEW,"selection, catalogs, historical fixture policy, roadmap and documentation examples."
+docs/design/vault-file-extension.md,91,CONTEXTUAL REVIEW,## Windows preview evidence
+docs/design/vault-file-extension.md,100,CONTEXTUAL REVIEW,"- This is a development GUI preview, not the final installer or a bundled CLI."
+docs/development.md,5,CONTEXTUAL REVIEW,It is separate from the historical feature-preview scripts. The
+docs/development.md,9,CONTEXTUAL REVIEW,The experimental [shared transfer native boundary](../native/README.md) has
+docs/development.md,13,CONTEXTUAL REVIEW,The [Desktop-to-Watch transfer roadmap](transfer/README.md) defines the future
+docs/development.md,73,CONTEXTUAL REVIEW,`scripts/gui_language_preview.py` is a neutral technical preview with temporary
+docs/development.md,82,CONTEXTUAL REVIEW,"With `.[dev,gui]` installed, launch the desktop preview using"
+docs/development.md,84,CONTEXTUAL REVIEW,`desktop-2fa-gui` entry point. The current preview supports explicit file
+docs/development.md,89,CONTEXTUAL REVIEW,"the unsigned onedir preview. See [flow, screenshots and acceptance limits](design/gui-vault.md)"
+docs/development.md,95,CONTEXTUAL REVIEW,See the [experimental CFFI owner](../native/adapter.md) for explicit trusted-binary
+docs/development.md,99,CONTEXTUAL REVIEW,### Manual-account desktop preview
+docs/development.md,101,CONTEXTUAL REVIEW,Use `./scripts/build_gui_vault.ps1 -Preview AddAccount` from the checkout root
+docs/development.md,108,CONTEXTUAL REVIEW,"For the edit/delete preview, run `./scripts/build_gui_vault.ps1 -Preview EditAccount`."
+docs/development.md,113,CONTEXTUAL REVIEW,alter earlier preview folders or create a final installer.
+docs/development.md,116,CONTEXTUAL REVIEW,`./scripts/build_gui_vault.ps1 -Preview QrImport`. The standalone directory is
+docs/development.md,118,CONTEXTUAL REVIEW,bundled zxing-cpp license metadata when distributing the preview.
+docs/development.md,121,CONTEXTUAL REVIEW,`./scripts/build_gui_vault.ps1 -Preview Backups`. Keep the entire
+docs/development.md,123,CONTEXTUAL REVIEW,same GUI; the preview name identifies the milestone being tested.
+docs/development.md,126,CONTEXTUAL REVIEW,`./scripts/build_gui_vault.ps1 -Preview Settings`. Distribute the complete
+docs/development.md,130,CONTEXTUAL REVIEW,### Windows release candidates in CI
+docs/gui-vault-security.md,11,CONTEXTUAL REVIEW,forms and file-selection flow; see [GUI vault preview](design/gui-vault.md).
+docs/gui-vault-security.md,61,CONTEXTUAL REVIEW,"event-loop responsiveness, fixed errors and password-reference release."
+docs/gui-vault-security.md,72,CONTEXTUAL REVIEW,This is not evidence that the full release gate or manual GUI acceptance passed.
+docs/gui-vault-security.md,74,CONTEXTUAL REVIEW,The integrated preview masks password/repeat fields and clears both on submission
+docs/gui-vault-security.md,106,CONTEXTUAL REVIEW,explicit code copying and QR decoding release the pending code/image reference
+docs/microsoft-store-publication.md,4,CONTEXTUAL REVIEW,identity. See [current MSIX release instructions](msix-release.md) and
+docs/microsoft-store-publication.md,5,CONTEXTUAL REVIEW,[roadmap #160](https://github.com/wrogistefan/desktop-2fa/issues/160).
+docs/microsoft-store-publication.md,36,CONTEXTUAL REVIEW,## Current pipeline and release 1.0.0
+docs/microsoft-store-publication.md,41,CONTEXTUAL REVIEW,"2. `.github/workflows/ci.yml`, job `windows-release`, uses `windows-2025`,"
+docs/microsoft-store-publication.md,65,CONTEXTUAL REVIEW,no Store publisher workflow or automated Windows GitHub Release publisher.
+docs/microsoft-store-publication.md,70,CONTEXTUAL REVIEW,1.0.0 release entry point. Native transfer uses CMake/CFFI and its own workflow
+docs/microsoft-store-publication.md,74,CONTEXTUAL REVIEW,`docs/release-v1.0.md` records publication authorization and the accepted installer
+docs/microsoft-store-publication.md,78,CONTEXTUAL REVIEW,the live GitHub release or PyPI state. A future Store candidate needs its own
+docs/microsoft-store-publication.md,134,CONTEXTUAL REVIEW,| MaxVersionTested | Template starts at `10.0.22000.0`; set to the actual verified Windows build before release. It is not a maximum supported OS version. |
+docs/microsoft-store-publication.md,135,CONTEXTUAL REVIEW,"| Version | Stable `major.minor.patch.0`, e.g. `1.0.0.0`. Components <=65535, major >0; fourth field reserved as 0. Increase one of the first three for a newly submitted replacement. Packaging-only corrections should get a normal patch release with synchronized product version. |"
+docs/microsoft-store-publication.md,186,CONTEXTUAL REVIEW,`.github/workflows/store-msix.yml`; see current release instructions instead of
+docs/microsoft-store-publication.md,200,CONTEXTUAL REVIEW,2. **Preserve direct release:** archive accepted 1.0.0 installer/provenance.
+docs/microsoft-store-publication.md,239,CONTEXTUAL REVIEW,"audience, then select publication timing. Preserve a forward-fix release"
+docs/microsoft-store-publication.md,242,CONTEXTUAL REVIEW,`docs/release-v1.0.md`/new release checklist and `CHANGELOG.md` when Store
+docs/microsoft-store-publication.md,258,CONTEXTUAL REVIEW,release/security/user documentation and relevant test coverage by source
+docs/microsoft-store-publication.md,268,CONTEXTUAL REVIEW,"README-link, CI-scope and Windows-release suites passed **44 tests** using the"
+docs/msix-certification-notes.md,5,CONTEXTUAL REVIEW,Complete the other release gates in [msix-release.md](msix-release.md) first.
+docs/msix-certification-notes.md,42,CONTEXTUAL REVIEW,historical application release. VM power loss while deployment was running left
+docs/msix-release.md,1,CONTEXTUAL REVIEW,# MSIX release build and acceptance
+docs/msix-release.md,4,CONTEXTUAL REVIEW,certification and initiated Store publication on 2026-12-09; GitHub Release
+docs/msix-release.md,7,CONTEXTUAL REVIEW,See the [current release record](release-1.1.md); earlier candidate checkpoints
+docs/msix-release.md,9,CONTEXTUAL REVIEW,"Roadmap: [#160](https://github.com/wrogistefan/desktop-2fa/issues/160),"
+docs/msix-release.md,110,CONTEXTUAL REVIEW,"store, never in the release ZIP, repository or issues. Installing certificate"
+docs/msix-release.md,133,CONTEXTUAL REVIEW,Release requires recorded evidence for the exact candidate:
+docs/msix-release.md,147,CONTEXTUAL REVIEW,before release. The initial minimum-value declaration does not claim that
+docs/msix-release.md,207,CONTEXTUAL REVIEW,No public release should be marked ready while any mandatory gate is pending.
+docs/msix-release.md,287,CONTEXTUAL REVIEW,release and MSIX Identity version. Package versioning remains unchanged.
+docs/msix-release.md,347,CONTEXTUAL REVIEW,warnings must not be presented as a certification result. Existing release gates
+docs/msix-review-dispositions.md,35,CONTEXTUAL REVIEW,"[release gates](msix-release.md), [roadmap #160](https://github.com/wrogistefan/desktop-2fa/issues/160)."
+docs/msix-review-dispositions.md,69,CONTEXTUAL REVIEW,| Handoff README differs from repository README | Intentional standalone-bundle acceptance README. Added explicit source comment; release instructions link the acceptance document. |
+docs/msix-roadmap.md,1,HISTORICAL/COPY,# MSIX release roadmap
+docs/msix-roadmap.md,3,HISTORICAL/COPY,"Target: next desktop feature release (proposed 1.1.0), retaining the direct Inno"
+docs/msix-roadmap.md,4,HISTORICAL/COPY,installer and adding a separately identified MSIX channel. The release version
+docs/msix-roadmap.md,38,HISTORICAL/COPY,## 5. Release and Store handoff — #165
+docs/msix-roadmap.md,42,HISTORICAL/COPY,"- Publish next release with MSIX, existing installer, checksums and provenance."
+docs/release-0.10.0-evidence.md,1,HISTORICAL/COPY,# Stabilization and release readiness
+docs/release-0.10.0-evidence.md,3,HISTORICAL/COPY,"Roadmap: [#31](https://github.com/wrogistefan/desktop-2fa/issues/31), milestone 3."
+docs/release-0.10.0-evidence.md,4,HISTORICAL/COPY,Completing this checklist does not publish a release or certify security.
+docs/release-0.10.0-evidence.md,8,HISTORICAL/COPY,"This release is **0.10.0**, rather than a patch: the roadmap adds"
+docs/release-0.10.0-evidence.md,15,HISTORICAL/COPY,Release. Follow [release PR #81](https://github.com/wrogistefan/desktop-2fa/pull/81)
+docs/release-0.10.0-evidence.md,21,HISTORICAL/COPY,must be opened and re-saved with a non-empty password using the previous release
+docs/release-0.10.0-evidence.md,26,HISTORICAL/COPY,## Criteria to recheck for the exact release commit
+docs/release-0.10.0-evidence.md,28,HISTORICAL/COPY,These are repeatable release requirements. The stabilization evidence below
+docs/release-0.10.0-evidence.md,29,HISTORICAL/COPY,predates the release version bump. Version 0.10.0 has separate local evidence;
+docs/release-0.10.0-evidence.md,30,HISTORICAL/COPY,CI must validate its exact commit before release. The tracker records completion
+docs/release-0.10.0-evidence.md,45,HISTORICAL/COPY,are recorded below. No release is published as part of stabilization.
+docs/release-0.10.0-evidence.md,47,HISTORICAL/COPY,## Release verification evidence
+docs/release-0.10.0-evidence.md,49,HISTORICAL/COPY,Branch: `release/0.10.0-preparation`. The local full suite on Windows/Python
+docs/release-0.10.0-evidence.md,57,HISTORICAL/COPY,"../assets/screenshots/release-0.10.0/README.md) distinguish real subprocesses,"
+docs/release-0.10.0-evidence.md,72,HISTORICAL/COPY,artifacts. Verify the published PyPI files before creating the GitHub Release.
+docs/release-0.10.0-evidence.md,74,HISTORICAL/COPY,## Stabilization evidence (before the release version bump)
+docs/release-0.10.0-evidence.md,98,HISTORICAL/COPY,skipped or incomplete validation results without creating a release tag.
+docs/release-0.10.0-evidence.md,99,HISTORICAL/COPY,The [roadmap completion record](https://github.com/wrogistefan/desktop-2fa/issues/31)
+docs/release-0.10.0-evidence.md,102,HISTORICAL/COPY,permission to publish a release.
+docs/release-1.1.md,1,CONTEXTUAL REVIEW,# Desktop-2FA 1.1 release record
+docs/release-1.1.md,6,CONTEXTUAL REVIEW,publication. [GitHub Release v1.1.1](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.1.1)
+docs/release-1.1.md,14,CONTEXTUAL REVIEW,original provenance. All candidate file hashes were rechecked before release;
+docs/release-1.1.md,38,CONTEXTUAL REVIEW,publication and explicitly authorized GitHub Release publication of the same
+docs/release-1.1.md,43,CONTEXTUAL REVIEW,- [GitHub Release](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.1.0)
+docs/release-1.1.md,53,CONTEXTUAL REVIEW,archive is `build/release-1.1.0/archive`; its inventory is
+docs/release-1.1.md,54,CONTEXTUAL REVIEW,"`build/release-1.1.0/draft-before.json`. These ignored files are local evidence,"
+docs/release-1.1.md,134,CONTEXTUAL REVIEW,relative to the patch worktree `build/release-1.1.1`. Every HANDOFF file digest
+docs/release-1.1.md,136,CONTEXTUAL REVIEW,end-user release assets.
+docs/release-v1.0.md,1,CONTEXTUAL REVIEW,# Desktop-2FA 1.0.0 release acceptance — #128 / #158
+docs/release-v1.0.md,5,CONTEXTUAL REVIEW,`b3b3dd4`. The maintainer authorized tag/release/PyPI publication and explicitly
+docs/release-v1.0.md,9,CONTEXTUAL REVIEW,closing #128 and the milestone.
+docs/release-v1.0.md,11,CONTEXTUAL REVIEW,This is the current release checklist. The [0.11.0 checklist](release_checklist.md)
+docs/release-v1.0.md,31,CONTEXTUAL REVIEW,Experimental transfer sources in the repository are outside v1.0 desktop support
+docs/release-v1.0.md,33,CONTEXTUAL REVIEW,"10, ARM64, MSIX/Store and synchronization remain outside this milestone."
+docs/release-v1.0.md,39,CONTEXTUAL REVIEW,"and its release PR. Keep the candidate ZIP, checksum, installer evidence,"
+docs/release-v1.0.md,45,CONTEXTUAL REVIEW,| Source | Release PR HEAD plus actual CI checkout SHA and source fingerprint in the candidate provenance |
+docs/release-v1.0.md,46,CONTEXTUAL REVIEW,"| Candidate | Exact CI run/attempt, ZIP SHA256 and contained installer SHA256; record in the release PR before handoff |"
+docs/release-v1.0.md,47,CONTEXTUAL REVIEW,"| Local validation | 85 focused version/About/build/release/link tests passed; Ruff, Black (176 tracked Python files) and mypy src (71 files) passed. Full pytest: 2067 passed, 10 skipped, one zxcvbn deprecation warning; 77 publication-gate/scope tests and README link regression also passed |"
+docs/release-v1.0.md,49,CONTEXTUAL REVIEW,| Security alerts | 2026-12-05 GitHub API check: 0 open Dependabot alerts and 0 open CodeQL alerts. Recheck before publication; do not dismiss findings to make a release green |
+docs/release-v1.0.md,51,CONTEXTUAL REVIEW,| Public signing | Maintainer approved the tested unsigned installer for public release on 2026-12-06; publish unchanged bytes with checksums |
+docs/release-v1.0.md,71,CONTEXTUAL REVIEW,"Changes after the tested artifact affect release automation, validators and"
+docs/release-v1.0.md,108,CONTEXTUAL REVIEW,Prepared [synthetic PNG/JPEG/clipboard inputs](../tests/fixtures/release/windows-v1/README.md)
+docs/release-v1.0.md,177,CONTEXTUAL REVIEW,"3. After the reviewed release commit is merged, create/verify the signed"
+docs/release-v1.0.md,178,CONTEXTUAL REVIEW,"`v1.0.0` tag for that commit. Prepare a GitHub Release draft, for example:"
+docs/release-v1.0.md,179,CONTEXTUAL REVIEW,"`gh release create v1.0.0 --verify-tag --draft --title ""Desktop-2FA 1.0.0"" --notes-file <release-notes-file> <installer> <accepted-candidate-zip> <SHA256SUMS.txt>`."
+docs/release-v1.0.md,185,CONTEXTUAL REVIEW,`gh release edit v1.0.0 --draft=false --latest`. Download the public installer
+docs/release-v1.0.md,187,CONTEXTUAL REVIEW,download page resolves and lists the installer. Do not close the milestone
+docs/release-v1.0.md,200,CONTEXTUAL REVIEW,This process change and the subsequent release/tag/PyPI publication were
+docs/release-v1.0.md,202,CONTEXTUAL REVIEW,against the reviewed final release tag after its required checks succeed.
+docs/release-v1.0.md,204,CONTEXTUAL REVIEW,- [x] Exact candidate identity and automated evidence recorded in the release PR.
+docs/release-v1.0.md,214,CONTEXTUAL REVIEW,The checklist records the maintainer's release authorization; it does not waive
+docs/release_checklist.md,1,HISTORICAL/COPY,# Release 0.11.0 preparation
+docs/release_checklist.md,4,HISTORICAL/COPY,the [1.0.0 candidate checklist](release-v1.0.md); the authorization below applies
+docs/release_checklist.md,5,HISTORICAL/COPY,only to the earlier 0.11.0 release.
+docs/release_checklist.md,7,HISTORICAL/COPY,"On 2026-11-11 the maintainer authorized merging the release PR, creating a"
+docs/release_checklist.md,8,HISTORICAL/COPY,"signed v0.11.0 tag, publishing the release and checking the PyPI README."
+docs/release_checklist.md,9,HISTORICAL/COPY,This checklist records the required validation; follow the GitHub Release
+docs/release_checklist.md,14,HISTORICAL/COPY,Version 0.11.0 is a minor release because it completes Textual account/vault
+docs/release_checklist.md,31,HISTORICAL/COPY,not validation of the later release version bump.
+docs/release_checklist.md,35,HISTORICAL/COPY,"- Validate the exact release PR commit: full tests, Ruff, Black, source mypy,"
+docs/release_checklist.md,59,HISTORICAL/COPY,use synthetic data and a controlled clock. Their original pre-release captions
+docs/release_checklist.md,61,HISTORICAL/COPY,The [0.10.0 release record](release-0.10.0-evidence.md) is historical evidence;
+docs/release_checklist.md,64,HISTORICAL/COPY,Release-branch validation results are recorded in the release PR. A green PR
+docs/repository_inventory.md,34,HISTORICAL/COPY,the release validation graph.
+docs/store-automation.md,7,CONTEXTUAL REVIEW,## First release and authentication
+docs/store-automation.md,37,CONTEXTUAL REVIEW,public release. Pricing Version 2 has API limitations; check the actual product
+docs/store-submission.md,4,CONTEXTUAL REVIEW,[1.1 release record](release-1.1.md).
+docs/store-submission.md,7,CONTEXTUAL REVIEW,statements are superseded by the linked release record: the owner has confirmed
+docs/store-submission.md,38,CONTEXTUAL REVIEW,GitHub release as a draft until its independent release gate is complete.
+docs/store-submission.md,42,CONTEXTUAL REVIEW,for certification and publishing the GitHub release are separate owner decisions.
+docs/store-submission.md,84,CONTEXTUAL REVIEW,pricing and **all available markets** for the eventual public release. These
+docs/store-submission.md,138,CONTEXTUAL REVIEW,"Before public release, assemble final Inno 1.1.0 and MSIX assets, checksums and"
+docs/textual-security.md,53,CONTEXTUAL REVIEW,## Experimental selected-account transfer
+docs/textual-security.md,67,CONTEXTUAL REVIEW,preview; no wire name is truncated or repaired. Wire Cc/U+202D/U+202E rejection
+docs/textual-security.md,97,CONTEXTUAL REVIEW,"headless tests and preview captures do not establish Watch consent/storage,"
+docs/textual-security.md,103,CONTEXTUAL REVIEW,"exit release references, not guaranteed memory erasure. Masking cannot protect"
+docs/transfer/README.md,3,CONTEXTUAL REVIEW,"Status: experimental transfer integration, 2026-11-28. Desktop has an opt-in"
+docs/transfer/README.md,26,CONTEXTUAL REVIEW,- [Implementation roadmap and task criteria](roadmap.md)
+docs/transfer/README.md,29,CONTEXTUAL REVIEW,- [Experimental host wheels and installed checks](distribution.md)
+docs/transfer/acceptance-ledger.md,7,CONTEXTUAL REVIEW,Desktop roadmap task numbers. PARTIAL never means aggregate acceptance passed.
+docs/transfer/acceptance-ledger.md,43,CONTEXTUAL REVIEW,"| T12 packaging/logs/lifecycle | PARTIAL: production exports/notices, synthetic keylog/no-vault-I/O checks, joined teardown, both-source installed native Textual flows and OpenSSL coexistence passed | Adversarial leakage/composition review, release packaging decision and physical lifecycle acceptance |"
+docs/transfer/architecture.md,4,CONTEXTUAL REVIEW,and an [experimental Textual flow](textual.md) implemented. Binary distribution
+docs/transfer/architecture.md,55,CONTEXTUAL REVIEW,"a preview, never success. Verify response transfer ID, digest and complete,"
+docs/transfer/architecture.md,102,CONTEXTUAL REVIEW,"count/preview, interface/address screen, pending participant and masked code,"
+docs/transfer/baseline.md,19,CONTEXTUAL REVIEW,"task to reuse. Closed Desktop roadmap #31 covers previous stabilization, not"
+docs/transfer/baseline.md,20,CONTEXTUAL REVIEW,transfer. Watch roadmap [#13](https://github.com/wrogistefan/desktop-2fa-watch/issues/13)
+docs/transfer/baseline.md,51,CONTEXTUAL REVIEW,installed wheel/sdist and CLI minimum dependency checks. Last release CI run
+docs/transfer/baseline.md,75,CONTEXTUAL REVIEW,## Release blockers
+docs/transfer/desktop-2fa-transfer-v0.3.md,34,CONTEXTUAL REVIEW,"Both endpoints use original BoringSSL, with the same pinned baseline revision for testing: `594a44291086dcc7cef06cabec4c0b47afd674c0` (upstream commit dated 2026-10-18). This is a proof-of-concept baseline, not a claim that it is the latest vulnerability-free version. Before building, confirm that this revision contains the PAKE and importer APIs described below. Before release, review newer security fixes. Do not replace the pinned revision with a moving `main` branch. If an update is needed, update both endpoints together and repeat the interoperability gate."
+docs/transfer/desktop-2fa-transfer-v0.3.md,47,CONTEXTUAL REVIEW,- BoringSSL's integrated `SSL_PAKE_SPAKE2PLUSV1` mode: its documentation marks the PAKE/TLS integration as experimental. Do not confuse it with the selected standalone SPAKE2 API.
+docs/transfer/desktop-2fa-transfer-v0.3.md,48,CONTEXTUAL REVIEW,- EC-JPAKE in Mbed TLS: its documentation also marks that TLS integration as experimental; it is excluded from the MVP.
+docs/transfer/desktop-2fa-transfer-v0.3.md,97,CONTEXTUAL REVIEW,"This is a specific application profile combining existing mechanisms, not a published standard for the entire application. The composition requires security review before release; interoperability tests alone do not establish protocol security. Do not describe an audit of BoringSSL as an audit of this wrapper or profile."
+docs/transfer/desktop-2fa-transfer-v0.3.md,105,CONTEXTUAL REVIEW,"Discovery uses DNS-SD/mDNS. Service type: `_d2fa-xfer._tcp.local.`; Android NsdManager uses `_d2fa-xfer._tcp.`. Desktop: python-zeroconf. Watch: NsdManager restricted to the acquired Wi-Fi network using APIs available on the supported platform versions. Before release, determine LAN/multicast permissions for the actual minSdk, targetSdk, and Wear OS versions. Do not assume the latest Android APIs are available on the watch."
+docs/transfer/desktop-2fa-transfer-v0.3.md,138,CONTEXTUAL REVIEW,"Restarting either application, expiration, CANCELLED, or explicitly ending the session destroys the credential; another connection requires a code. On termination, close the listener, channels, and mDNS advertisement and release buffers. One session handles one batch. After a valid RESULT, STATUS may be repeated until the session ends; do not send a different new batch under the same sid/wid."
+docs/transfer/desktop-2fa-transfer-v0.3.md,161,CONTEXTUAL REVIEW,"All parameters are mandatory. T0=0; use Unix time in seconds. HOTP and other T0 values are outside v1. An unsupported parameter rejects the batch. Do not change SHA256 to SHA1, eight digits to six, or the period to 30 seconds. If the watch does not support the full profile, block the v1 release or explicitly revise the specification. Vault passwords and vault file formats are not part of the transfer protocol."
+docs/transfer/desktop-2fa-transfer-v0.3.md,219,CONTEXTUAL REVIEW,"If the vault changes between REVIEW and approval, recheck the plan under the write lock. A changed outcome requires an updated REVIEW and renewed approval; do not approve a list different from the one shown. Missing safe storage or lifecycle handling on the watch blocks transfer release."
+docs/transfer/desktop-2fa-transfer-v0.3.md,244,CONTEXTUAL REVIEW,"Do not release transfer before the required watch stabilization work is complete: validation, TOTP conformance, transactional storage, locking, and lifecycle handling. Similar vault formats do not establish interoperability for this protocol."
+docs/transfer/desktop-2fa-transfer-v0.3.md,291,CONTEXTUAL REVIEW,"| T12 | Release packaging, JNI/CFFI, logs, and lifecycle | No keys in logs/persistent state; a closed session cannot be restored |"
+docs/transfer/desktop-2fa-transfer-v0.3.md,297,CONTEXTUAL REVIEW,"Release requires passing tests on supported platforms, completing the watch stabilization dependencies, and reviewing the security of the wrapper and SPAKE2/importer/TLS composition. Do not change the algorithm/profile while fixing tests without a separate specification revision."
+docs/transfer/distribution.md,1,CONTEXTUAL REVIEW,# Experimental host wheels — T07
+docs/transfer/documentation-checks.md,3,CONTEXTUAL REVIEW,Scope: first Desktop transfer documentation PR on `docs/watch-transfer-roadmap`.
+docs/transfer/documentation-checks.md,35,CONTEXTUAL REVIEW,no personal Watch was used and no release was published.
+docs/transfer/lifecycle.md,59,CONTEXTUAL REVIEW,"The [experimental Textual configurator](textual.md) supplies source selection,"
+docs/transfer/protocol-v1.md,49,CONTEXTUAL REVIEW,controller must release them at terminal cleanup as specified in
+docs/transfer/protocol-v1.md,88,CONTEXTUAL REVIEW,readiness. The parent roadmap stays open for the other implementation and final
+docs/transfer/roadmap.md,1,CONTEXTUAL REVIEW,# Desktop transfer implementation roadmap
+docs/transfer/roadmap.md,10,CONTEXTUAL REVIEW,merged in PR #107 (`6435248`). The [experimental Textual checkpoint](textual.md)
+docs/transfer/roadmap.md,12,CONTEXTUAL REVIEW,Experimental [host-wheel assembly and installed gates](distribution.md) merged
+docs/transfer/roadmap.md,20,CONTEXTUAL REVIEW,release/publication or repository-setting change is included. Tasks below are
+docs/transfer/roadmap.md,38,CONTEXTUAL REVIEW,roadmap #13 and open #27/#30/#37 for relevant existing dependencies.
+docs/transfer/roadmap.md,88,CONTEXTUAL REVIEW,- Existing users: optional/experimental capability; unavailable library fails
+docs/transfer/roadmap.md,124,CONTEXTUAL REVIEW,"preview, LAN session, masked code, progress, Watch consent wait, outcome/retry."
+docs/transfer/roadmap.md,148,CONTEXTUAL REVIEW,- Depends on: T01–T06 and Watch roadmap #13 receiver/storage/lifecycle readiness.
+docs/transfer/roadmap.md,152,CONTEXTUAL REVIEW,real-secret acceptance. No release publication is authorized by this task.
+docs/transfer/security.md,19,CONTEXTUAL REVIEW,"| Premature secret release/downgrade | Native-only exact SPAKE2/importer/TLS profile; no application data before Finished/profile checks; no certificates, weak fallback, 0-RTT/tickets/resumption |"
+docs/transfer/security.md,48,CONTEXTUAL REVIEW,"native handle, release source/OFFER/code references and clear controlled mutable"
+docs/transfer/textual.md,1,CONTEXTUAL REVIEW,# Experimental Textual configurator (T06)
+docs/transfer/textual.md,10,CONTEXTUAL REVIEW,on a table row toggles selection. Filtering uses the displayed preview and keeps
+docs/transfer/textual.md,24,CONTEXTUAL REVIEW,Long ineligible legacy names explicitly mark preview truncation. No confirmation
+docs/transfer/textual.md,25,CONTEXTUAL REVIEW,view displays a secret or TOTP code. Source validation/preview allocate no wire
+docs/transfer/transport.md,87,CONTEXTUAL REVIEW,"direction/profile, reservation/rejection/release, cancellation, stalled reads"
+docs/user_manual.md,6,CONTEXTUAL REVIEW,retain their existing command contracts; historical preview links record the
+docs/user_manual.md,9,CONTEXTUAL REVIEW,"Selected-account transfer to Wear OS is [planned](transfer/README.md), not an"
+docs/user_manual.md,15,CONTEXTUAL REVIEW,Unreleased repository builds now contain an [experimental Textual configurator](transfer/textual.md)
+docs/user_manual.md,19,CONTEXTUAL REVIEW,"experimental [host-wheel checks](transfer/distribution.md), shared-core corrections and paired Watch acceptance"
+docs/user_manual.md,94,CONTEXTUAL REVIEW,"but cannot cancel a save already in progress. See [scope, safety review and preview"
+docs/user_manual.md,107,CONTEXTUAL REVIEW,the preview without writing. Lock/navigation also clears pending import data.
+docs/user_manual.md,109,CONTEXTUAL REVIEW,"Use images up to 16 MB, 16 million pixels and 8192 pixels per side. The preview"
+docs/user_manual.md,541,CONTEXTUAL REVIEW,"| Lock / Ctrl+L | Clear accounts and codes from the view, clear/cancel open forms and release the decrypted session. Unlock again to continue. |"
+docs/user_manual.md,823,CONTEXTUAL REVIEW,and provisioning URIs are not accepted by this command. Experimental Python
+docs/user_manual.md,1150,CONTEXTUAL REVIEW,this is not a promise covering every release from v0.6.0 onward. Unknown
+docs/user_manual.md,1155,CONTEXTUAL REVIEW,"Python API vaults, use the previous API release (the v0.8.3 case is represented"
+docs/user_manual.md,1297,CONTEXTUAL REVIEW,See the [documentation index](README.md) and [release checklist](release_checklist.md)
+docs/ux.md,13,CONTEXTUAL REVIEW,This document is the authoritative UX contract for both CLI and future GUI
+docs/v1-roadmap.md,1,HISTORICAL/COPY,# Desktop-2FA v1.0 — Windows release roadmap
+docs/v1-roadmap.md,7,HISTORICAL/COPY,[GitHub milestone #5](https://github.com/wrogistefan/desktop-2fa/milestone/5).
+docs/v1-roadmap.md,9,HISTORICAL/COPY,## Milestone
+docs/v1-roadmap.md,11,HISTORICAL/COPY,Title: **Desktop-2FA v1.0 — Windows desktop release**
+docs/v1-roadmap.md,15,HISTORICAL/COPY,"release readiness, documentation/onboarding, then future extensibility."
+docs/v1-roadmap.md,16,HISTORICAL/COPY,At the original planning checkpoint no release date was committed. The maintainer
+docs/v1-roadmap.md,17,HISTORICAL/COPY,authorized the 1.0.0 release on 2026-12-06; publication verification is tracked in #158.
+docs/v1-roadmap.md,20,HISTORICAL/COPY,v1.0 release? Otherwise defer it to a later milestone.
+docs/v1-roadmap.md,24,HISTORICAL/COPY,Existing modules are not removed or developed as part of this milestone.
+docs/v1-roadmap.md,35,HISTORICAL/COPY,"No vault migration is planned. Preserve CLI contracts, path selection, historical"
+docs/v1-roadmap.md,49,HISTORICAL/COPY,supersede earlier preview-only notes; final exact-artifact checks belong to #128.
+docs/v1-roadmap.md,53,HISTORICAL/COPY,"| M0 | `docs/v1-release-plan` | Approved scope, roadmap, decision register and milestone definition | PR #112 merged |"
+docs/v1-roadmap.md,62,HISTORICAL/COPY,"| M1 | `feat/gui-vault` | Create, select and unlock vault; KDF/I/O do not block the window | PRs #137/#138 merged; #116 closed after 2026-12-05 evidence audit and later integrated Windows-without-Python acceptance; release-wide checks in #128 |"
+docs/v1-roadmap.md,63,HISTORICAL/COPY,"| M1 | `feat/gui-accounts` | Account list/search, live codes/countdowns and explicit copy | PR #139 merged; #117 closed; approved 50-account pagination and accepted preview; final artifact confirmation in #128; see design/gui-accounts.md |"
+docs/v1-roadmap.md,65,HISTORICAL/COPY,"| M1 | `feat/vault-d2fa-extension` | #142: consistent `.d2fa` names across CLI, Textual, GUI and backups; unchanged encrypted formats | Implemented; #142 closed; policy and Windows-without-Python preview accepted 2026-12-04 |"
+docs/v1-roadmap.md,68,HISTORICAL/COPY,"| M1 | `feat/gui-qr-import` | Offline QR decoding, preview and explicit account-add confirmation | Implemented and accepted; #120 closed; final artifact confirmation in #128 |"
+docs/v1-roadmap.md,71,HISTORICAL/COPY,"| M1 | `fix/gui-session-errors` | Session locking, safe errors, I/O failures and stale-write handling verified | PR #148 merged; #123 closed, Windows-without-Python preview accepted; 343 GUI tests per Windows Python 3.11/3.13; see design/gui-session-errors.md |"
+docs/v1-roadmap.md,73,HISTORICAL/COPY,"| M2 | `build/windows-installer` | Install, upgrade and uninstall verified; vault preserved | #125 / PR #150 merged; installer/wizard and lifecycle tests accepted on Windows 11 without Python, including explicit 0.11.0 → 0.11.1 About/language/same-vault checks. Patched-dependency installer also accepted in #151 / PR #152; final release checks in #128; see windows-installer.md |"
+docs/v1-roadmap.md,74,HISTORICAL/COPY,"| M2 | `ci/windows-release` | Build pipeline validates and retains Windows release artifacts | #126 / PR #153 merged as 8a2ece0; final run 47570216239 passed, including Windows artifacts and CI gate. Earlier candidate independently verified; see windows-installer.md#ci-candidates-126 |"
+docs/v1-roadmap.md,75,HISTORICAL/COPY,"| M3 | `docs/windows-onboarding` | End-user install/first-run/recovery guides and synthetic screenshots | #127 / PR #156 merged as 0ce4723; guide and 11 captures accepted, About has no development-preview wording; final CI 47576807860 passed |"
+docs/v1-roadmap.md,76,HISTORICAL/COPY,"| M3 | `release/v1-rc` | Clean-Windows acceptance, changelog, release checklist and blocker closure | #128 accepted: PR #157 merged as b3b3dd4; full CI and clean-Windows-without-Python campaign passed. Maintainer authorized release/tag/PyPI and the tested unsigned installer on 2026-12-06. Final publication/docs verification in #158; see release-v1.0.md |"
+docs/v1-roadmap.md,100,HISTORICAL/COPY,Implementation issues belong to milestone #5; dependency links are recorded in
+docs/v1-roadmap.md,121,HISTORICAL/COPY,| `ci/windows-release` | [#126](https://github.com/wrogistefan/desktop-2fa/issues/126) |
+docs/v1-roadmap.md,123,HISTORICAL/COPY,| `release/v1-rc` | [#128](https://github.com/wrogistefan/desktop-2fa/issues/128) |
+docs/v1-roadmap.md,145,HISTORICAL/COPY,"| Installer scope, upgrade behavior and code signing | Inno Setup per-user, offline manual upgrades, preserve vaults/preferences, Start menu and optional desktop shortcut approved; tested unsigned installer approved for public release on 2026-12-06. MSIX/Store are separate future work from the same verified payload |"
+docs/v1-roadmap.md,146,HISTORICAL/COPY,"| Merge, tagging and public release | Separate maintainer authorization required; plan approval is not release approval |"
+docs/v1-roadmap.md,166,HISTORICAL/COPY,changes; the final release must pass existing tests and GUI tests. Do not modify
+docs/v1-roadmap.md,170,HISTORICAL/COPY,## Release acceptance checklist
+docs/v1-roadmap.md,182,HISTORICAL/COPY,- [x] Windows release pipeline validates the exact distributed artifacts.
+docs/v1-roadmap.md,184,HISTORICAL/COPY,- [ ] Release checklist contains evidence and no unresolved release blockers.
+docs/v1-roadmap.md,197,HISTORICAL/COPY,"Update this roadmap in each milestone PR with completed rows, decision outcomes,"
+docs/v1-roadmap.md,198,HISTORICAL/COPY,validation evidence and remaining blockers. Link the GitHub milestone and PRs
+docs/v1-roadmap.md,199,HISTORICAL/COPY,when available. Do not mark planned or unexecuted checks as passed.
+docs/v1-roadmap.md,201,HISTORICAL/COPY,2026-12-03: repository review completed; scope/order approved; roadmap recorded.
+docs/v1-roadmap.md,214,HISTORICAL/COPY,and removes the About preview label without changing the package version.
+docs/v1-roadmap.md,218,HISTORICAL/COPY,Release/tag/PyPI and unchanged unsigned Windows installer publication authorized.
+docs/v1-roadmap.md,219,HISTORICAL/COPY,"#158 finishes release-facing documentation, inline PyPI GUI screenshots and public"
+docs/v1-roadmap.md,220,HISTORICAL/COPY,artifact/rendering verification before milestone closure. Website work remains
+docs/windows-executable.md,5,CONTEXTUAL REVIEW,automated artifact pipeline (#126) and release-candidate approval (#128) remain
+docs/windows-executable.md,6,CONTEXTUAL REVIEW,separate work. This directly supports the Windows v1.0 release.
+docs/windows-executable.md,45,CONTEXTUAL REVIEW,Do not distribute diagnostic builds with uncommitted inputs as release artifacts.
+docs/windows-executable.md,53,CONTEXTUAL REVIEW,accepted #128 release build uses 1.0.0; see the [current release checklist](release-v1.0.md).
+docs/windows-executable.md,54,CONTEXTUAL REVIEW,"Building does not publish v1.0, create a release tag, sign the EXE or install the product."
+docs/windows-executable.md,90,CONTEXTUAL REVIEW,"separate evidence. Final installer, OS scaling, Narrator and full release gates"
+docs/windows-executable.md,109,CONTEXTUAL REVIEW,replacing the artwork in preview r2 and the earlier text-mark proposals.
+docs/windows-executable.md,140,CONTEXTUAL REVIEW,Artifact delivery does not imply maintainer acceptance or v1.0 release approval.
+docs/windows-gui-spike.md,14,HISTORICAL/COPY,This document contributes directly to the v1.0 Windows release.
+docs/windows-gui-spike.md,41,HISTORICAL/COPY,"| PySide6 / Qt Quick (QML) | Flexible styling and animation; same Python core remains usable | Adds QML language, Python/QML boundary and deployment assets; more concepts to maintain for a forms-oriented release | Revisit if approved mockups need capabilities Widgets cannot reasonably provide |"
+docs/windows-gui-spike.md,48,HISTORICAL/COPY,this milestone without a concrete need. No web server or networking is needed.
+docs/windows-gui-spike.md,99,HISTORICAL/COPY,Run appropriate code/quality checks and update the roadmap. Keep #113 open
+docs/windows-gui-spike.md,139,HISTORICAL/COPY,The probe is not a supported account-management interface or release artifact.
+docs/windows-gui-spike.md,143,HISTORICAL/COPY,`build/gui-spike/environment.txt`; this is not yet a locked/reproducible release
+docs/windows-gui-spike.md,199,HISTORICAL/COPY,manual checks. Do not promote this technical probe to a product release.
+docs/windows-installer.md,9,CONTEXTUAL REVIEW,"[candidate build and acceptance process](msix-release.md), using the same"
+docs/windows-installer.md,25,CONTEXTUAL REVIEW,operation. Multiple GUI instances remain permitted. Pre-release r3 binaries
+docs/windows-installer.md,75,CONTEXTUAL REVIEW,## Validation scope and remaining release checks
+docs/windows-installer.md,82,CONTEXTUAL REVIEW,"Release-wide checks in #128 still include explicit OS build/architecture details,"
+docs/windows-installer.md,97,CONTEXTUAL REVIEW,"- Compiler bootstrap: official `jrsoftware/issrc` release `is-7_1_1`, x64 installer"
+docs/windows-installer.md,104,CONTEXTUAL REVIEW,- The maintainer approved the logo-bearing wizard preview on 2026-12-05. This is
+docs/windows-installer.md,106,CONTEXTUAL REVIEW,Approved preview SHA256:
+docs/windows-installer.md,128,CONTEXTUAL REVIEW,## Manual handoff for the approved preview
+docs/windows-installer.md,134,CONTEXTUAL REVIEW,1. Verify the installer SHA256 against the approved preview above. Run it from a
+docs/windows-installer.md,152,CONTEXTUAL REVIEW,are recorded below. Public release and signing approval remain separate from
+docs/windows-installer.md,219,CONTEXTUAL REVIEW,`Desktop2FA-0.11.0-win11-x64-approved-preview.exe`.
+docs/windows-installer.md,229,CONTEXTUAL REVIEW,is distinct from the earlier preview and TEST ONLY fixture results.
+docs/windows-installer.md,337,CONTEXTUAL REVIEW,ordinary release builds. Review the runner and fixture descriptors together
+docs/windows-installer.md,383,CONTEXTUAL REVIEW,No workflow here creates a GitHub Release or publishes a Windows binary.
+docs/windows-user-guide.md,4,CONTEXTUAL REVIEW,[1.1 release record](release-1.1.md).
+docs/windows-user-guide.md,10,CONTEXTUAL REVIEW,synchronization are outside the v1.0 release scope.
+docs/windows-user-guide.md,14,CONTEXTUAL REVIEW,in the [release checklist](release-v1.0.md).
+docs/windows-user-guide.md,19,CONTEXTUAL REVIEW,[1.0.0 GitHub release](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0).
+docs/windows-user-guide.md,36,CONTEXTUAL REVIEW,The 1.0.0 Windows installer is unsigned; SHA256 checksums accompany the release. If Windows shows an unknown-publisher or SmartScreen
+docs/windows-user-guide.md,107,CONTEXTUAL REVIEW,"Image limits: 16 MB, 16 million pixels and 8192 pixels per side. The preview"
+native/README.md,3,CONTEXTUAL REVIEW,Experimental developer builds only. Nothing imports/loads this library from the
+native/README.md,34,CONTEXTUAL REVIEW,cmake --build build/native --config Release --target d2fa_transfer --parallel 2
+native/README.md,35,CONTEXTUAL REVIEW,.venv/Scripts/python.exe native/tools/verify.py --library build/native/Release/d2fa_transfer.dll
+native/README.md,74,CONTEXTUAL REVIEW,No release/PyPI publication is part of this task.
+native/README.md,145,CONTEXTUAL REVIEW,The experimental [CFFI owner and verification guide](adapter.md) describes
+native/adapter.md,1,CONTEXTUAL REVIEW,# Experimental Python owner (T03)
+native/tools/check_adversarial.py,194,CONTEXTUAL REVIEW,# must independently fail and release every owned channel.
+native/tools/check_textual.py,110,CONTEXTUAL REVIEW,screen.preview()
+packaging/msix/ACCEPTANCE.md,3,CONTEXTUAL REVIEW,"This is an acceptance candidate, not a published release or Store certification."
+packaging/msix/ACCEPTANCE.md,75,CONTEXTUAL REVIEW,60 s). The issuer is `SYNTHETIC RC`. Check preview and cancellation.
+packaging/msix/ACCEPTANCE.md,137,CONTEXTUAL REVIEW,coexistence and acceptance of the Store-signed package remain separate release
+scripts/build_gui_language_preview.ps1,16,CONTEXTUAL REVIEW,if ($LASTEXITCODE -ne 0) { throw 'Language preview build failed.' }
+scripts/build_gui_vault.ps1,4,CONTEXTUAL REVIEW,[string]$Preview = 'Vault'
+scripts/build_gui_vault.ps1,15,CONTEXTUAL REVIEW,"$previewName = ""Desktop2FA-$Preview"""
+scripts/build_gui_vault.ps1,16,CONTEXTUAL REVIEW,$previewSlug = if ($Preview -eq 'SessionErrors') { 'session-errors' } elseif ($Preview -eq 'Backups') { 'backups' } elseif ($Preview -eq 'QrImport') { 'qr-import' } elseif ($Preview -eq 'AddAccount') { 'add-account' } elseif ($Preview -eq 'EditAccount') { 'edit-account' } else { $Preview.ToLowerInvariant() }
+scripts/build_gui_windows.ps1,1,CONTEXTUAL REVIEW,# Repeatable onedir build; final installer/release pipeline are separate issues.
+scripts/capture_transfer.py,57,CONTEXTUAL REVIEW,screen.preview()
+scripts/capture_transfer.py,62,CONTEXTUAL REVIEW,"title=""Desktop-2FA | SYNTHETIC TRANSFER PREVIEW / No peer connection"""
+scripts/capture_transfer.py,113,CONTEXTUAL REVIEW,"""Headless Textual preview/input only"","
+scripts/ci_scope.py,9,CONTEXTUAL REVIEW,"def select_scope(paths: list[str], *, release: bool = False) -> str:"
+scripts/ci_scope.py,10,CONTEXTUAL REVIEW,if release or not paths:
+scripts/ci_scope.py,54,CONTEXTUAL REVIEW,"def validate_selected_gate(needs: dict, scope: str, *, release: bool = False) -> None:"
+scripts/ci_scope.py,55,CONTEXTUAL REVIEW,"if scope not in {""docs"", ""gui"", ""full""} or (release and scope != ""full""):"
+scripts/ci_scope.py,58,CONTEXTUAL REVIEW,"for job in (""quality"", ""tests"", ""package"", ""cli-minimum"", ""gui"", ""windows-release""):"
+scripts/ci_scope.py,60,CONTEXTUAL REVIEW,"scope == ""gui"" and job in {""quality"", ""gui"", ""windows-release""}"
+scripts/ci_scope.py,78,CONTEXTUAL REVIEW,"release = os.getenv(""GITHUB_REF_TYPE"") == ""tag"""
+scripts/ci_scope.py,82,CONTEXTUAL REVIEW,"validate_selected_gate(needs, scope, release=release)"
+scripts/ci_scope.py,93,CONTEXTUAL REVIEW,"if base and set(base) != {""0""} and not release:"
+scripts/ci_scope.py,109,CONTEXTUAL REVIEW,and not release
+scripts/gui_language_preview.py,1,CONTEXTUAL REVIEW,"""""""Neutral technical language preview. No vault, secrets or product design."""""""
+scripts/gui_language_preview.py,27,CONTEXTUAL REVIEW,class Preview(QWidget):
+scripts/gui_language_preview.py,34,CONTEXTUAL REVIEW,"QLabel(""Technical preview — synthetic data only; not product design."")"
+scripts/gui_language_preview.py,98,CONTEXTUAL REVIEW,"self.setWindowTitle(tr(""Language preview""))"
+scripts/gui_language_preview.py,124,CONTEXTUAL REVIEW,"with tempfile.TemporaryDirectory(prefix=""d2fa-language-preview-"") as directory:"
+scripts/gui_language_preview.py,127,CONTEXTUAL REVIEW,window = Preview(service)
+scripts/msix_handoff.py,118,CONTEXTUAL REVIEW,"files[f""fixtures/{name}""] = root / ""tests/fixtures/release/windows-v1"" / name"
+scripts/release_checks.py,1,CONTEXTUAL REVIEW,"""""""Fail closed for mismatched release tags and incomplete validation graphs."""""""
+scripts/release_checks.py,12,CONTEXTUAL REVIEW,"raise ValueError(""Release tag must exactly match v<project version>."")"
+scripts/release_checks.py,23,CONTEXTUAL REVIEW,"raise ValueError(""PyPI publication requires a manual run for a release tag."")"
+scripts/release_cli.py,1,CONTEXTUAL REVIEW,"""""""Exercise the release CLI on synthetic data and capture real output as SVG."
+scripts/release_cli.py,33,CONTEXTUAL REVIEW,"DEMO_CREDENTIAL = ROOT / ""tests/fixtures/release/demo-password.txt"""
+scripts/release_cli.py,50,CONTEXTUAL REVIEW,"default=ROOT / f""assets/screenshots/release-{__version__}"","
+scripts/release_cli.py,60,CONTEXTUAL REVIEW,"with tempfile.TemporaryDirectory(prefix=""d2fa-release-"") as directory:"
+scripts/release_cli.py,336,CONTEXTUAL REVIEW,"patch(""getpass.getpass"", return_value=""synthetic-new-release-password""),"
+scripts/release_cli.py,340,CONTEXTUAL REVIEW,"assert Vault.load(work / ""demo.d2fa"", ""synthetic-new-release-password"").entries"
+scripts/release_cli.py,385,CONTEXTUAL REVIEW,"print(f""{len(cases)} release CLI checks passed; captures: {output}"")"
+src/desktop_2fa/app/qr_import.py,1,CONTEXTUAL REVIEW,"""""""Bounded offline QR decoding and an explicitly confirmed, non-secret preview."""""""
+src/desktop_2fa/app/qr_import.py,126,CONTEXTUAL REVIEW,self.preview = QWidget()
+src/desktop_2fa/app/qr_import.py,127,CONTEXTUAL REVIEW,fields = QVBoxLayout(self.preview)
+src/desktop_2fa/app/qr_import.py,147,CONTEXTUAL REVIEW,layout.addWidget(self.preview)
+src/desktop_2fa/app/qr_import.py,254,CONTEXTUAL REVIEW,self.preview.setVisible(self.entry is not None)
+src/desktop_2fa/app/qr_import.py,255,CONTEXTUAL REVIEW,self.preview.setEnabled(not self._saving and not self._closing)
+src/desktop_2fa/app/vault_session.py,157,CONTEXTUAL REVIEW,"self._password = """"  # Release reference; Python cannot guarantee erasure."
+src/desktop_2fa/transfer/__init__.py,1,CONTEXTUAL REVIEW,"""""""Experimental selected-account transfer foundations; no listener or UI yet."""""""
+src/desktop_2fa/transfer/native.py,1,CONTEXTUAL REVIEW,"""""""Explicit, experimental CFFI boundary; never loaded during normal app startup."
+src/desktop_2fa/transfer/transport.py,256,CONTEXTUAL REVIEW,prompt. Only the controller can release the reservation by closing its
+src/desktop_2fa/ui_textual/transfer_screen.py,48,CONTEXTUAL REVIEW,"""Selected accounts → Watch (experimental)"","
+src/desktop_2fa/ui_textual/transfer_screen.py,64,CONTEXTUAL REVIEW,"yield Input(placeholder=""Filter preview names"", id=""transfer-search"")"
+src/desktop_2fa/ui_textual/transfer_screen.py,114,CONTEXTUAL REVIEW,"yield Label("""", id=""transfer-preview"", markup=False)"
+src/desktop_2fa/ui_textual/transfer_screen.py,115,CONTEXTUAL REVIEW,"yield Button(""Preview selection"", id=""transfer-preview-button"")"
+src/desktop_2fa/ui_textual/transfer_screen.py,186,CONTEXTUAL REVIEW,"self.query_one(""#transfer-preview"", Label).update("""")"
+src/desktop_2fa/ui_textual/transfer_screen.py,302,CONTEXTUAL REVIEW,def preview(self) -> None:
+src/desktop_2fa/ui_textual/transfer_screen.py,310,CONTEXTUAL REVIEW,"self.query_one(""#transfer-preview"", Label).update("
+src/desktop_2fa/ui_textual/transfer_screen.py,328,CONTEXTUAL REVIEW,"""#transfer-editor Input, #transfer-editor Select, #transfer-editor Button, #transfer-vault, #transfer-temporary, #transfer-search, #transfer-interface, #transfer-interfaces, #transfer-manual, #transfer-preview-button"""
+src/desktop_2fa/ui_textual/transfer_screen.py,518,CONTEXTUAL REVIEW,"for key in (""transfer-preview"", ""transfer-state"", ""transfer-endpoint""):"
+src/desktop_2fa/ui_textual/transfer_screen.py,595,CONTEXTUAL REVIEW,"elif key == ""transfer-preview-button"":"
+src/desktop_2fa/ui_textual/transfer_screen.py,596,CONTEXTUAL REVIEW,self.preview()
+src/desktop_2fa/ui_textual/transfer_source.py,76,CONTEXTUAL REVIEW,"""… [preview truncated]"" if len(value) > 256 else """""
+tests/fixtures/release/README.md,1,HISTORICAL/COPY,# Public release demo data
+tests/fixtures/release/demo-password.txt,1,HISTORICAL/COPY,synthetic-release-password
+tests/fixtures/release/windows-v1/README.md,30,HISTORICAL/COPY,"an installed release acceptance result. Do not include generated codes, setup"
+tests/fixtures/release/windows-v1/README.md,33,HISTORICAL/COPY,Follow the [candidate checklist](../../../../docs/release-v1.0.md) for the actual
+tests/fixtures/vaults/README.md,8,HISTORICAL/COPY,| Source release | Format | KDF | Current support |
+tests/fixtures/vaults/README.md,51,HISTORICAL/COPY,using the previous release before upgrading (see the root README). No fallback
+tests/fixtures/vaults/README.md,57,HISTORICAL/COPY,"Fixtures cover these identified releases, not every historical release or OS."
+tests/fixtures/vaults/generate.py,84,HISTORICAL/COPY,"for release, commit in RELEASES.items():"
+tests/fixtures/vaults/generate.py,108,HISTORICAL/COPY,"for empty in ([False, True] if release == ""v0.8.3"" else [False]):"
+tests/fixtures/vaults/generate.py,109,HISTORICAL/COPY,"filename = f""{release}{'-empty-password' if empty else ''}.bin"""
+tests/fixtures/vaults/generate.py,129,HISTORICAL/COPY,"release=release,"
+tests/fixtures/vaults/generate.py,132,HISTORICAL/COPY,"supported=release != ""v0.5.0"" and not empty,"
+tests/fixtures/vaults/manifest.json,4,HISTORICAL/COPY,"""release"": ""v0.5.0"","
+tests/fixtures/vaults/manifest.json,41,HISTORICAL/COPY,"""release"": ""v0.7.3"","
+tests/fixtures/vaults/manifest.json,78,HISTORICAL/COPY,"""release"": ""v0.8.3"","
+tests/fixtures/vaults/manifest.json,115,HISTORICAL/COPY,"""release"": ""v0.8.3"","
+tests/test_ci_scope.py,36,HISTORICAL/COPY,"assert select_scope([""README.md""], release=True) == ""full"""
+tests/test_ci_scope.py,41,HISTORICAL/COPY,"for job in (""quality"", ""tests"", ""package"", ""cli-minimum"", ""gui"", ""windows-release""):"
+tests/test_ci_scope.py,43,HISTORICAL/COPY,"scope == ""gui"" and job in {""quality"", ""gui"", ""windows-release""}"
+tests/test_ci_scope.py,69,HISTORICAL/COPY,"validate_selected_gate(graph(scope), scope, release=True)"
+tests/test_ci_scope.py,72,HISTORICAL/COPY,"@pytest.mark.parametrize(""release"", [False, True])"
+tests/test_ci_scope.py,73,HISTORICAL/COPY,"def test_selector_reads_git_diff_and_emits_plan(tmp_path, monkeypatch, release):"
+tests/test_ci_scope.py,85,HISTORICAL/COPY,"monkeypatch.setenv(""GITHUB_REF_TYPE"", ""tag"" if release else ""branch"")"
+tests/test_ci_scope.py,97,HISTORICAL/COPY,"assert lines[0] == (""scope=full"" if release else ""scope=docs"")"
+tests/test_ci_scope.py,99,HISTORICAL/COPY,pull_request=not release
+tests/test_ci_scope.py,101,HISTORICAL/COPY,assert bool(calls) is not release
+tests/test_gui_account_changes.py,218,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_account_changes.py,223,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_account_changes.py,235,HISTORICAL/COPY,release.set()
+tests/test_gui_accounts.py,267,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_accounts.py,271,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_accounts.py,293,HISTORICAL/COPY,release.set()
+tests/test_gui_accounts.py,300,HISTORICAL/COPY,release.set()
+tests/test_gui_accounts.py,344,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_accounts.py,348,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_accounts.py,362,HISTORICAL/COPY,release.set()
+tests/test_gui_accounts.py,366,HISTORICAL/COPY,release.set()
+tests/test_gui_add_account.py,277,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_add_account.py,282,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_add_account.py,299,HISTORICAL/COPY,release.set()
+tests/test_gui_backups.py,215,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_backups.py,220,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_backups.py,235,HISTORICAL/COPY,release.set()
+tests/test_gui_qr_import.py,272,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_qr_import.py,279,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_qr_import.py,297,HISTORICAL/COPY,release.set()
+tests/test_gui_settings_about.py,32,HISTORICAL/COPY,"assert ""Development preview"" not in window.about.text()"
+tests/test_gui_vault_forms.py,147,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_vault_forms.py,151,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_vault_forms.py,168,HISTORICAL/COPY,release.set()
+tests/test_gui_vault_forms.py,174,HISTORICAL/COPY,release.set()
+tests/test_gui_vault_session.py,154,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_vault_session.py,160,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_vault_session.py,184,HISTORICAL/COPY,release.set()
+tests/test_gui_vault_session.py,190,HISTORICAL/COPY,release.set()
+tests/test_gui_vault_session.py,279,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_gui_vault_session.py,284,HISTORICAL/COPY,assert release.wait(10)
+tests/test_gui_vault_session.py,293,HISTORICAL/COPY,release.set()
+tests/test_gui_vault_session.py,298,HISTORICAL/COPY,release.set()
+tests/test_msix_handoff.py,89,HISTORICAL/COPY,"fixture = tmp_path / ""tests/fixtures/release/windows-v1"" / name"
+tests/test_release_checks.py,1,HISTORICAL/COPY,"""""""Release validation must reject failed, skipped or incomplete evidence."""""""
+tests/test_transfer_availability.py,45,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_transfer_availability.py,50,HISTORICAL/COPY,release.wait(5)
+tests/test_transfer_availability.py,64,HISTORICAL/COPY,release.set()
+tests/test_transfer_discovery.py,32,HISTORICAL/COPY,self.release = asyncio.Event()
+tests/test_transfer_discovery.py,51,HISTORICAL/COPY,await self.release.wait()
+tests/test_transfer_discovery.py,241,HISTORICAL/COPY,release = None
+tests/test_transfer_discovery.py,246,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_discovery.py,257,HISTORICAL/COPY,"nonlocal started, release"
+tests/test_transfer_discovery.py,258,HISTORICAL/COPY,"started, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_discovery.py,267,HISTORICAL/COPY,release.set()
+tests/test_transfer_lifecycle.py,124,HISTORICAL/COPY,"entered, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_lifecycle.py,134,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_lifecycle.py,324,HISTORICAL/COPY,"entered, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_lifecycle.py,329,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_lifecycle.py,331,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_lifecycle.py,340,HISTORICAL/COPY,release.set()
+tests/test_transfer_lifecycle.py,351,HISTORICAL/COPY,"entered, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_lifecycle.py,355,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_lifecycle.py,366,HISTORICAL/COPY,release.set()
+tests/test_transfer_pairing.py,220,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_transfer_pairing.py,225,HISTORICAL/COPY,release.wait(timeout=3)
+tests/test_transfer_pairing.py,249,HISTORICAL/COPY,release.set()
+tests/test_transfer_resume.py,189,HISTORICAL/COPY,"both_waiting, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_resume.py,202,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_resume.py,223,HISTORICAL/COPY,release.set()
+tests/test_transfer_stream.py,346,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_transfer_stream.py,350,HISTORICAL/COPY,release.wait(timeout=3)
+tests/test_transfer_stream.py,361,HISTORICAL/COPY,release.set()
+tests/test_transfer_stream.py,445,HISTORICAL/COPY,"entered, release = threading.Event(), threading.Event()"
+tests/test_transfer_stream.py,454,HISTORICAL/COPY,release.wait(timeout=3)
+tests/test_transfer_stream.py,474,HISTORICAL/COPY,release.set()
+tests/test_transfer_transport.py,403,HISTORICAL/COPY,"started, release = asyncio.Event(), asyncio.Event()"
+tests/test_transfer_transport.py,407,HISTORICAL/COPY,await release.wait()
+tests/test_transfer_transport.py,416,HISTORICAL/COPY,release.set()
+tests/test_ui_forms.py,201,HISTORICAL/COPY,release = threading.Event()
+tests/test_ui_forms.py,208,HISTORICAL/COPY,assert release.wait(5)
+tests/test_ui_forms.py,226,HISTORICAL/COPY,release.set()
+tests/test_ui_forms.py,244,HISTORICAL/COPY,release = threading.Event()
+tests/test_ui_forms.py,253,HISTORICAL/COPY,assert release.wait(5)
+tests/test_ui_forms.py,284,HISTORICAL/COPY,release.set()
+tests/test_ui_transfer.py,160,HISTORICAL/COPY,await asyncio.sleep(0.05)  # Drain Select.Changed before explicit preview.
+tests/test_ui_transfer.py,161,HISTORICAL/COPY,screen.preview()
+tests/test_ui_transfer.py,200,HISTORICAL/COPY,screen.preview()
+tests/test_ui_transfer.py,201,HISTORICAL/COPY,"rendered = str(screen.query_one(""#transfer-preview"", Label).render())"
+tests/test_ui_transfer.py,350,HISTORICAL/COPY,screen.preview()
+tests/test_ui_transfer.py,487,HISTORICAL/COPY,"entered, release = asyncio.Event(), asyncio.Event()"
+tests/test_ui_transfer.py,492,HISTORICAL/COPY,await release.wait()
+tests/test_ui_transfer.py,494,HISTORICAL/COPY,await release.wait()
+tests/test_ui_transfer.py,503,HISTORICAL/COPY,screen.preview()
+tests/test_ui_transfer.py,510,HISTORICAL/COPY,release.set()
+tests/test_ui_transfer.py,533,HISTORICAL/COPY,screen.preview()
+tests/test_ui_transfer_source.py,84,HISTORICAL/COPY,"pytest.fail(""Validation/preview must not generate wire IDs"")"
+tests/test_vault_concurrency.py,147,HISTORICAL/COPY,"def _hold_lock(path, ready, release):"
+tests/test_vault_concurrency.py,150,HISTORICAL/COPY,assert release.wait(timeout=45)
+tests/test_vault_concurrency.py,160,HISTORICAL/COPY,"ready, release = ctx.Event(), ctx.Event()"
+tests/test_vault_concurrency.py,161,HISTORICAL/COPY,"process = ctx.Process(target=_hold_lock, args=(path, ready, release))"
+tests/test_vault_concurrency.py,173,HISTORICAL/COPY,release.set()
+tests/test_windows_installer.py,228,HISTORICAL/COPY,"approved = output / ""Desktop2FA-0.11.0-win11-x64-approved-preview.exe"""
