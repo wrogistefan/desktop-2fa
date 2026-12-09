@@ -77,16 +77,18 @@ from `scripts/gui-spike-requirements.txt`. See
 [localization requirements and evidence](design/localization.md) for behavior,
 synthetic test paths and current limits.
 
-## Native vault GUI (v1.0 development)
+## Current GUI source run
 
-With `.[dev,gui]` installed, launch the desktop preview using
+With `.[dev,gui]` installed, launch the Windows GUI from source using
 `.venv/Scripts/python.exe scripts/gui_shell.py` or the separate installed
-`desktop-2fa-gui` entry point. The current preview supports explicit file
-selection, create/unlock, language selection and session locking. It never opens
-the default CLI vault automatically. Account/code screens remain a later task.
+`desktop-2fa-gui` entry point. It supports explicit file selection, create/unlock,
+accounts/live codes, QR image import, encrypted backups, language selection and
+session locking. It never opens the default CLI vault automatically. Source
+execution is not acceptance of an installed Store package.
 
-Use `scripts/build_gui_vault.ps1` with the pinned PyInstaller tools to build
-the unsigned onedir preview. See [flow, screenshots and acceptance limits](design/gui-vault.md)
+For the product build, follow the [Windows executable instructions](windows-executable.md)
+and [MSIX release process](msix-release.md). The older `scripts/build_gui_vault.ps1`
+creates a historical feature-preview onedir. See [flow, screenshots and acceptance limits](design/gui-vault.md)
 and [security/lifetime analysis](gui-vault-security.md). Tests must use temporary
 paths and synthetic credentials; do not test against a user's vault.
 
