@@ -109,6 +109,9 @@ installed synthetic acceptance, Store submission/certification and Store-signed
 acceptance. No clean-host installation, physical Watch or macOS/Linux check was
 performed. Neither the patch nor its replacement package is published yet.
 
-Remote branch pushes were rejected by automatic approval review pending explicit
-permission to send the local code to origin. Both branches remain locally
-committed; no PR or hosted CI for the patch is claimed.
+Automatic approval review initially rejected remote branch pushes pending
+explicit permission. The maintainer subsequently authorized the patch push and
+PR creation; the patch is under review in
+[PR #173](https://github.com/wrogistefan/desktop-2fa/pull/173). Hosted check results
+must be read from that PR, not inferred from local results. The separate Watch
+workflow branch remains local pending completion of its remaining stage gates.
