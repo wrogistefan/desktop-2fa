@@ -279,3 +279,18 @@ test, packaging, workflow, native, transfer or asset files is part of the audit
 branch. The previous five commits were also checked for this allowed path scope;
 this retrospective check does not claim that additional checks ran before their
 original creation. Deferred findings retain their original scope and reasons.
+
+
+## PR validation correction
+
+PR #175 CI exposed the existing `test_readme_links` contract requiring absolute,
+commit-pinned repository links in the published README. The audit initially
+selected `main` links and did not run that documentation-specific regression;
+its earlier local target checks did not cover this requirement.
+
+README links now pin `60857b9cbde54cc1dad9573002027cc7cc3b9139`, which contains
+the approved current documentation, rather than the old release-era snapshots.
+This supersedes F03's maintained-branch recommendation and the implementation
+notes about branch URLs above. New documentation revisions should update these
+pins deliberately. Only README and this audit note change; the existing test,
+application and assets remain untouched. The failed CI is not counted as a pass.

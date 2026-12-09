@@ -5,8 +5,8 @@ graphical application, import QR images and keep encrypted backups under your
 control, with no cloud account required.
 
 **[Get Desktop-2FA from Microsoft Store](https://apps.microsoft.com/detail/9PJ2PJ2TS8K3)**
-— no Python installation required. See the [Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/windows-user-guide.md)
-and [current 1.1 release record](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/release-1.1.md).
+— no Python installation required. See the [Windows user guide](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/windows-user-guide.md)
+and [current 1.1 release record](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/release-1.1.md).
 
 🌐 **Landing Page**: [desktop-2fa.org](https://desktop-2fa.org/)
 
@@ -28,7 +28,7 @@ supported. **About** reports your installed build version.
 The Python package additionally provides CLI and Textual interfaces on Windows,
 macOS and Linux. It is distributed separately from the Windows Store application.
 Selected-account Watch transfer remains experimental and is not a supported
-feature of the Store release; see the [transfer status](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/transfer/README.md).
+feature of the Store release; see the [transfer status](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/transfer/README.md).
 
 | Feature | Description |
 |---------|-------------|
@@ -49,17 +49,17 @@ feature of the Store release; see the [transfer status](https://github.com/wrogi
 The Windows GUI captures below use synthetic accounts and a controlled clock.
 They were captured from 1.1.0 source for the Store listing; they are illustrative,
 not installed-package acceptance or a claim that every screenshot is from 1.1.1.
-See the [capture method and provenance](https://github.com/wrogistefan/desktop-2fa/blob/main/assets/screenshots/store-1.1.0/README.md).
+See the [capture method and provenance](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/store-1.1.0/README.md).
 
-![Windows GUI account list with synthetic accounts](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/main/assets/screenshots/store-1.1.0/03-accounts-en.png)
+![Windows GUI account list with synthetic accounts](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/store-1.1.0/03-accounts-en.png)
 *Search accounts, read live codes and choose Copy.*
 
-![Windows GUI QR import with synthetic account data](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/main/assets/screenshots/store-1.1.0/05-qr-en.png)
+![Windows GUI QR import with synthetic account data](https://raw.githubusercontent.com/wrogistefan/desktop-2fa/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/store-1.1.0/05-qr-en.png)
 *Import a QR image offline and review the account before saving.*
 
-Historical [Windows 1.0 captures](https://github.com/wrogistefan/desktop-2fa/blob/main/assets/screenshots/windows-v1/README.md),
-[CLI 0.10.0 captures](https://github.com/wrogistefan/desktop-2fa/blob/main/assets/screenshots/release-0.10.0/README.md) and
-[Textual captures](https://github.com/wrogistefan/desktop-2fa/blob/main/assets/screenshots/textual-ui/README.md) remain available with
+Historical [Windows 1.0 captures](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/windows-v1/README.md),
+[CLI 0.10.0 captures](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/release-0.10.0/README.md) and
+[Textual captures](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/assets/screenshots/textual-ui/README.md) remain available with
 capture notes. They are separate from the current Windows onboarding path.
 
 ---
@@ -77,7 +77,7 @@ The app works offline after installation and account setup. Store installation
 and updates need network access. Store-delivered MSIX packages are signed;
 GitHub's unsigned Store-ingestion `.msix` is not a signed sideload installer.
 The older [1.0.0 direct-download installer](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.0.0)
-is a separate unsigned Inno package. See the [Windows guide](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/windows-user-guide.md)
+is a separate unsigned Inno package. See the [Windows guide](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/windows-user-guide.md)
 for installation, recovery and channel differences.
 
 ### Python package: CLI and Textual
@@ -93,7 +93,7 @@ d2fa ui
 Python and Store publication are separate: PyPI currently provides 1.0.0, while
 the published Store update is 1.1.1. The command above does not pin an old release
 or guarantee that both channels have the same version. See the
-[CLI/Textual manual](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md) for command and password-file details.
+[CLI/Textual manual](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md) for command and password-file details.
 
 ### Basic Usage
 
@@ -139,13 +139,13 @@ Interactive `add` hides input at the dedicated `Secret` prompt; name and issuer
 remain visible. Secrets/URIs passed as arguments can appear in shell history or
 process inspection, and a URI pasted into the visible issuer prompt can be
 echoed. Prefer a plain issuer name plus the hidden secret prompt to avoid those
-exposures. See [interactive add](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#add---add-new-totp-entry).
+exposures. See [interactive add](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#add---add-new-totp-entry).
 
 The additional **Textual UI** supports account management, vault
 creation/unlocking, encrypted import/export/backup and password changes. Codes
 refresh automatically with a countdown and validity bar. Start with `d2fa ui`;
 without supplied credentials it opens a locked screen. Writes ask for a password
-again; Ctrl+L or five minutes of inactivity locks the session. See the [UI guide](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#textual-terminal-ui).
+again; Ctrl+L or five minutes of inactivity locks the session. See the [UI guide](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#textual-terminal-ui).
 
 ### Non-Interactive Usage
 
@@ -205,7 +205,7 @@ vault access. New records use canonical uppercase padded text with identical
 decoded bytes. Existing secret text is preserved on load/save. Legacy empty or
 historically admitted Unicode-folded secrets remain listable but cannot generate
 codes; `code` reports `invalid_secret` with status 6. See the
-[explicit repair procedure](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#legacy-invalid-totp-secrets).
+[explicit repair procedure](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#legacy-invalid-totp-secrets).
 
 In the CLI, only `vault init`, `list` and `add` create missing vaults. Other content commands
 report a missing-vault error. For creation:
@@ -224,7 +224,7 @@ When a command requires a vault and it exists:
 1. The CLI prompts for the existing password (interactive mode) or requires credentials (non-interactive mode)
 2. The vault is decrypted and loaded
 3. Authentication failure exits with status 2; other failures use the shared
-   [exit-status contract](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#exit-codes) and never report success.
+   [exit-status contract](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#exit-codes) and never report success.
 
 ### Duplicate Entry Handling
 
@@ -248,7 +248,7 @@ For legacy duplicates, run `d2fa list --indices`, then
 The selected entry must match `OLD` at the account-name/issuer tier that ordinary
 lookup would use. Indices describe the current list order, not permanent IDs;
 list again after adding/removing entries and avoid concurrent vault edits.
-See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#duplicate-names-in-vault).
+See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#duplicate-names-in-vault).
 
 ---
 
@@ -278,7 +278,7 @@ See [duplicate recovery](https://github.com/wrogistefan/desktop-2fa/blob/main/do
 | `d2fa ui` | Launch the Textual terminal UI |
 
 External-format Python helpers are described in the
-[adapter contract](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/import_adapters.md); they are not CLI import modes.
+[adapter contract](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/import_adapters.md); they are not CLI import modes.
 
 ### Global Options
 
@@ -294,7 +294,7 @@ External-format Python helpers are described in the
 Password files remove only one optional final LF or CRLF. Spaces, tabs and
 Unicode remain significant. Older files read with `.strip()` may require an
 explicit update to contain the actual previously used password; no alternate
-password is tried automatically. See [password-file compatibility](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#password-file-format-and-compatibility).
+password is tried automatically. See [password-file compatibility](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#password-file-format-and-compatibility).
 
 The `--vault` option takes precedence over `DESKTOP_2FA_VAULT`. When neither
 is provided, Desktop-2FA uses `~/.desktop-2fa/vault.d2fa`. The `code` command also
@@ -304,7 +304,7 @@ is available on vault initialization and import commands.
 `code --json` writes one JSON success/error object to stdout, including early
 option and password errors. `code --raw` prints only the code on success.
 Diagnostics and password prompts use stderr; `code --quiet` suppresses both
-streams but retains the exit status. See the [output contract](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md#json-error-format).
+streams but retains the exit status. See the [output contract](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md#json-error-format).
 
 ---
 
@@ -322,7 +322,7 @@ password without authorizing later commands. Textual keeps a decrypted `Vault`
 in its application object during the unlocked session, until manual locking,
 five minutes of inactivity, or exit. Writes, backup and export authenticate
 again. Releasing the session does not guarantee erasure of copies in Python or
-system memory. See the [security model](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/SECURITY.md#textual-session-0110).
+system memory. See the [security model](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/SECURITY.md#textual-session-0110).
 
 ### Password Strength Evaluation
 
@@ -378,22 +378,22 @@ passwords in the public Python vault API:
 
 ## 📚 Documentation
 
-Start at the [documentation index](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/README.md). Historical audits and
+Start at the [documentation index](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/README.md). Historical audits and
 completion reports are archived and are not current verification evidence.
 
 | Document | Description |
 |----------|-------------|
-| [Current release record](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/release-1.1.md) | Store publication, exact-artifact evidence and limitations |
-| [User Manual](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/user_manual.md) | Complete usage guide |
-| [Security Model](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/SECURITY.md) | Detailed threat analysis and cryptographic design |
-| [CLI UX Specification](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/ux.md) | UX contract and behavior |
-| [Cryptography](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/crypto.md) | Security implementation details |
+| [Current release record](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/release-1.1.md) | Store publication, exact-artifact evidence and limitations |
+| [User Manual](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/user_manual.md) | Complete usage guide |
+| [Security Model](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/SECURITY.md) | Detailed threat analysis and cryptographic design |
+| [CLI UX Specification](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/ux.md) | UX contract and behavior |
+| [Cryptography](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/crypto.md) | Security implementation details |
 
 ---
 
 ## 🧪 Testing
 
-See [development commands](https://github.com/wrogistefan/desktop-2fa/blob/main/docs/development.md) for the project environment,
+See [development commands](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/docs/development.md) for the project environment,
 quality checks and optional coverage measurement. Test counts and coverage
 change; use CI results for the exact commit rather than historical totals.
 
@@ -416,7 +416,7 @@ src/desktop_2fa/
 
 ## 📄 License
 
-Apache License 2.0. See [LICENSE](https://github.com/wrogistefan/desktop-2fa/blob/main/LICENSE).
+Apache License 2.0. See [LICENSE](https://github.com/wrogistefan/desktop-2fa/blob/60857b9cbde54cc1dad9573002027cc7cc3b9139/LICENSE).
 
 ---
 
