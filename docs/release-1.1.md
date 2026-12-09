@@ -65,11 +65,50 @@ security or complete reachability of vulnerable paths in 1.1.0.
 Local checks completed: `pip check`; Ruff; Black with one worker (187 files);
 `mypy src` (72 source files); 65 runtime-legal/MSIX/handoff tests; runtime notice
 and corresponding Qt source checksum verification; official wheel/core identity
-verification; diff whitespace check. The first full-test attempt used an absent
-temporary parent directory and is not valid regression evidence. A corrected
-full-suite run is in progress; no full-suite pass is claimed yet.
+verification; diff whitespace check.
 
-Remaining patch gates: full regression checks,
-CI and Kilo disposition, clean committed build, exact artifact provenance,
+Full Windows regression: **2172 passed, 10 skipped, 1 failed**, one existing
+zxcvbn deprecation warning, 1981.37 seconds. The failure was
+`test_gui_backups.py::test_round_trip_preserves_source_data_parameters_and_password`:
+the existing 15-second GUI wait expired during backup export. A separate rerun
+after the build completed passed (1 test, 19.88 seconds total). The cause is not
+established; concurrent build load is not proof of the cause. The full run is not
+entirely green, and an isolated pass does not prove that the timeout cannot recur.
+No persistence code, KDF parameters or test timeout was changed. The first
+attempted full run had an absent temporary parent directory and is not valid
+regression evidence. The corrected run used a fresh workspace basetemp and
+disabled pytest's cache provider.
+
+## Local 1.1.1 candidate, not published
+
+- Exact build source: `74de47ba9042e20a915662705c6543e0e1de5a39`. Subsequent
+  documentation-only commits do not relabel this candidate.
+- Clean-source Windows build and verifier: 842 artifact files checked.
+- Final isolated copied-payload smoke: five languages, image formats, synthetic
+  vault round trip, wrong-password file preservation, locked startup and manual
+  lock passed, without installed site-packages.
+- Of 52 native runtime DLL/PYD files compared with published 1.1.0, 51 are
+  byte-identical and only pydantic-core differs. Its frozen extension is identical
+  to the checksum-verified official core 2.50.5 Windows wheel. No native file was
+  added or removed. This comparison excludes the versioned EXE container.
+- Store and synthetic MSIX 1.1.1.0 completed MakeAppx and provenance checks.
+- Store-ingestion MSIX SHA256:
+  `4e835e5c24ac2e8080836705e265a9f3031fbda5c84dffe91c8a3c53576e4d6b`.
+- Synthetic MSIX SHA256:
+  `03ca5bc96f6f1c96d29bafb8592ddb42929a795c3d2b7a62c13a676698d43e64`.
+- Acceptance ZIP SHA256:
+  `2b6249f9e989ef7667f0bdb6b81465caa486542d683fbdd837c63627fd88f498`.
+  Local path: `dist/msix-handoff/handoff-krao5s77/Desktop2FA-1.1.1-msix-acceptance.zip`
+  relative to the patch worktree `build/release-1.1.1`. Every HANDOFF file digest
+  was checked after ZIP creation. The bundle includes test tooling, not public
+  end-user release assets.
+
+Remaining patch gates: review of the full-suite timeout limitation, hosted CI,
+Kilo review and any required owner acceptance of dispositions, exact-candidate
 installed synthetic acceptance, Store submission/certification and Store-signed
-acceptance. Neither the patch nor its replacement package is published yet.
+acceptance. No clean-host installation, physical Watch or macOS/Linux check was
+performed. Neither the patch nor its replacement package is published yet.
+
+Remote branch pushes were rejected by automatic approval review pending explicit
+permission to send the local code to origin. Both branches remain locally
+committed; no PR or hosted CI for the patch is claimed.
