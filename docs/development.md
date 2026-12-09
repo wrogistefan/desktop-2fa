@@ -53,6 +53,29 @@ workflow syntax. See the [CI contract](ci.md) for the full graph and supported
 OS/Python matrix. Application runtime remains offline; this development check
 requires network access.
 
+## README links in package descriptions
+
+The README is also rendered on PyPI. Repository documentation and image links
+must be absolute HTTPS URLs pinned to a full commit SHA, as required by
+`tests/test_readme_links.py`. A pin identifies a reviewed documentation snapshot;
+it does not have to equal the commit containing the README edit.
+
+When updating linked guidance:
+
+1. Commit and review the target documentation first. Choose that existing commit's
+   full SHA; never substitute a guessed future merge SHA.
+2. Update the affected README pins in a later documentation commit. Verify every
+   target exists in the pinned commit, and check relevant fragment anchors.
+3. Run `.venv/Scripts/python.exe -m pytest -q tests/test_readme_links.py` and
+   `git diff --check`. Confirm only the intended documentation changed.
+4. If pins reference commits introduced by the PR, use a history-preserving merge
+   so those commits remain ancestors of `main`. Before squash/rebase instead,
+   repin to an existing reviewed snapshot retained on `main` and validate again.
+
+Pins do not automatically follow future changes. Recheck affected pins during
+documentation updates and release preparation; do not rewrite historical
+provenance links merely to make every URL use the same SHA.
+
 ## Contributor instructions
 
 The repository's [AGENTS.md](../AGENTS.md) defines the active contribution and

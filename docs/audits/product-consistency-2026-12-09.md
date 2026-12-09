@@ -294,3 +294,24 @@ This supersedes F03's maintained-branch recommendation and the implementation
 notes about branch URLs above. New documentation revisions should update these
 pins deliberately. Only README and this audit note change; the existing test,
 application and assets remain untouched. The failed CI is not counted as a pass.
+
+## Kilo review dispositions — PR #175
+
+Review of `aa527ed`: five comments, no critical findings. The dispositions below
+are proposed for explicit maintainer acceptance before merge under AGENTS.md.
+Successful CI alone does not provide that acceptance.
+
+| Comment | Disposition | Evidence / boundary |
+| --- | --- | --- |
+| README pins create maintenance burden and differ from HEAD | Accept the maintenance concern; retain the reviewed snapshot pin and add the update procedure to `docs/development.md`. | The target snapshot already contains the intended guide changes. A README cannot pin the SHA of its own not-yet-created commit; matching HEAD is not the test contract. |
+| Transfer link points to an audit-branch commit | Retain the immutable link; propose a merge commit preserving branch history. | Repository settings permit merge commits. After that merge, `60857b9` will be an ancestor of `main`; the link does not depend on retaining the branch name. Do not substitute `/main/` or change transfer documentation here. |
+| CI pinning contract supersedes F03 | Acknowledge; preserve the correction record and document the test/procedure for future audits. | F03's original recommendation remains historical; the PR validation correction explicitly supersedes it. |
+| `docs/ux.md` still categorized UPDATE REQUIRED | Preserve the baseline category; add a separate execution note identifying the implemented F30 correction. | The CSV is a baseline snapshot, not a live backlog. Replacing the original category would misrepresent the audited state. |
+| `native/README.md` lacks a visible deferred category | Preserve the baseline category; add a separate execution note explicitly marked DEFERRED for F29. | The existing recommended action already defers it. No native or transfer file is edited in this PR. |
+
+The added CSV `EXECUTION NOTE` column distinguishes these two outcomes without
+changing baseline findings. Blank notes on other rows do not imply completion;
+consult the report's applied/deferred scope. Local validation for this follow-up
+checks Markdown targets/anchors, the existing README regression, CSV shape and
+the documentation-only diff before committing. No application, test, workflow,
+packaging, native, transfer or asset change is introduced.
