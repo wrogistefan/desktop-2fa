@@ -7,11 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Planned 1.1.1: update Windows Pydantic/core and required typing dependencies
-  for the PyO3 findings in #171; refresh Rust legal references and raise the
-  Python Pydantic floor. Validation and replacement MSIX acceptance remain pending.
-  Vault format and cryptographic parameters are unchanged.
-
 Experimental transfer work below remains outside Windows desktop v1.0 support.
 It is not a claim that the ordinary wheel or Windows installer can transfer to Watch.
 
@@ -73,6 +68,27 @@ It is not a claim that the ordinary wheel or Windows installer can transfer to W
   controlled updates, Desktop architecture/threat model, Textual integration,
   compatibility, test gates and implementation roadmap. No transfer runtime,
   CLI command or vault migration is introduced.
+
+## [1.1.1] — 2026-12-09
+
+Microsoft Store dependency update. The maintainer confirmed certification and
+initiated Store publication; GitHub Release v1.1.1 is public. The maintainer also confirmed
+Store installation/update and successful vault/account access. This is manual
+owner acceptance, separate from certification and automated tests.
+
+### Changed
+
+- Update Windows Pydantic to 2.14.4, pydantic-core to 2.50.5 and required typing
+  dependencies; raise the Python Pydantic floor to >=2.14.4,<3.
+- Refresh third-party legal references and record official wheel/core identity.
+  The updated core source lockfile selects PyO3 0.30.1, outside the two advisory
+  ranges tracked in #171. This is not an independent Rust build reproduction or
+  blanket dismissal of findings in preserved historical references.
+- No vault-format, password, KDF or TOTP-parameter migration. No new Inno installer,
+  PyPI publication or Watch feature is included.
+
+Exact source, immutable package checksum, CI results and local test limitations:
+[1.1 release record](docs/release-1.1.md).
 
 ## [1.1.0] ? 2026-12-09
 

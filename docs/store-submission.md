@@ -3,8 +3,9 @@
 Current Store publication and dependency-patch status: see the
 [1.1 release record](release-1.1.md).
 
-Prepared 7 December 2026. Draft for owner review; no submission or publication has
-occurred. Parent task: [#165](https://github.com/wrogistefan/desktop-2fa/issues/165).
+Historical preparation checkpoint from 7 December 2026. Its pending-submission
+statements are superseded by the linked release record: the owner has confirmed
+certification and initiated publication of 1.1.0 and the 1.1.1 update. Parent task: [#165](https://github.com/wrogistefan/desktop-2fa/issues/165).
 
 ## Exact package to upload
 
