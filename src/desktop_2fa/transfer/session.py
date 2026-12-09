@@ -63,6 +63,8 @@ class Action(str, Enum):
 
 @dataclass(frozen=True, repr=False)
 class Event:
+    """Controller input bound to a session generation; payload is never logged."""
+
     action: Action
     generation: int
     session_id: str
@@ -80,6 +82,8 @@ class EffectKind(str, Enum):
 
 @dataclass(frozen=True, repr=False)
 class Effect:
+    """Proposed controller action, not evidence of delivery or remote storage."""
+
     kind: EffectKind
     generation: int
     session_id: str
@@ -98,6 +102,8 @@ class SessionError(ValueError):
 
 @dataclass(frozen=True, repr=False)
 class Partition:
+    """Batch-local IDs acknowledged as added or skipped by the authenticated peer."""
+
     added: tuple[str, ...]
     skipped: tuple[str, ...]
 
@@ -136,6 +142,7 @@ class Session:
         self._cancel_requested = False
         self._review: Partition | None = None
         self._receipt: Partition | None = None
+        self._rejection_code: ErrorCode | None = None
 
     def __repr__(self) -> str:
         return "Session(redacted)"
@@ -163,6 +170,11 @@ class Session:
     @property
     def receipt(self) -> Partition | None:
         return self._receipt
+
+    @property
+    def rejection_code(self) -> ErrorCode | None:
+        """Validated refusal/parser code for display; never proof of rollback."""
+        return self._rejection_code
 
     @property
     def termination_deadline(self) -> float:
@@ -354,7 +366,8 @@ class Session:
         effects: tuple[Effect, ...] = ()
         try:
             effects = self._message(payload, now)
-        except ProtocolError:
+        except ProtocolError as error:
+            self._rejection_code = error.code
             invalid = True
         if invalid:
             return self._end()
@@ -395,6 +408,7 @@ class Session:
                 if self._phase != Phase.CANCELLING:
                     raise ProtocolError()
                 return ()  # Await RESULT; neither cancellation nor rollback.
+            self._rejection_code = ErrorCode(cast(str, data["code"]))
             if (
                 data["code"] in ACCOUNT_ERRORS
                 and not self._history_uncertain

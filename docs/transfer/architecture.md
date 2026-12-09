@@ -1,7 +1,7 @@
 # Desktop transfer architecture
 
 Design with [protocol/source foundations](protocol-v1.md), a [LAN/session owner](lifecycle.md)
-and an [experimental Textual flow](textual.md) implemented. Binary distribution
+and [Textual](textual.md) and [Qt flows](developer-guide.md#qt-owner-and-real-receiver-simulator) implemented. Release distribution
 and paired acceptance remain pending. Follow v0.3, especially
 Sections 2–9, without substituting Python ssl or another SPAKE2 implementation.
 
@@ -10,8 +10,9 @@ Sections 2–9, without substituting Python ssl or another SPAKE2 implementation
 Keep existing `vault`, `crypto`, `totp`, `entry_service` and `ui_textual` paths.
 Do not reorganize the project merely to match a conceptual diagram.
 
-| Proposed module under `desktop_2fa/transfer/` | Responsibility |
+| Module under `desktop_2fa/transfer/` | Responsibility |
 | --- | --- |
+| `source` | Shared copied selection, secret-free previews and source eligibility; no GUI framework or vault I/O |
 | `protocol` | Strict preflight/application schemas, bounded framing, outgoing eligibility, exact OFFER bytes/digest and directional parsing |
 | `session` | Pure serialized state/effect machine, injected monotonic clock/random source, one batch, deadlines, outcomes and retry policy |
 | `discovery` | User-selected IPv4 interface enumeration and python-zeroconf advertisement lifecycle; public metadata only |
@@ -133,3 +134,15 @@ never raw input, paths or exception messages.
 Success/end screens explain that Desktop/source files remain intact and service
 recovery codes should be retained. Restart loses temporary lists/OFFER/credentials;
 no automatic recovery or receipt journal is promised.
+
+
+## Qt composition
+
+`app.watch_transfer` renders selection and bounded controls using the same
+Source and Transfer objects as Textual. `app.transfer_worker` runs the existing
+asyncio owner on a QThread and queues only fixed status and code-input controls
+across the boundary. Qt never calls native TLS or reads/writes a vault from its
+transfer window. Window lock/close clears output immediately; cleanup retains
+and joins thread owners. External app-loop exit also joins them. See the
+[developer guide](developer-guide.md) for DTO compatibility, loopback Watch
+simulation and checks against copied frozen payloads.

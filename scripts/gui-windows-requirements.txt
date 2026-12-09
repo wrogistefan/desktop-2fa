@@ -22,3 +22,6 @@ typing-inspection==0.4.2
 typing_extensions==4.15.0
 zxcvbn-python==4.4.24
 zxing-cpp==3.2.1
+hatchling==1.33.0
+zeroconf==0.154.0
+ifaddr==0.2.0

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "python": "3.13.11",
-  "requirements_sha256": "9278b386ccd063b00d098528febef246438cc0b098225823110e1b77395171f4",
+  "requirements_sha256": "ae4e8dc142b3f5658542acd5843b0186a991a82a832bb4e2128301f77b94865e",
   "files_sha256": {
     "other/Argon2-LICENSE.txt": "ac36638bcfcedb75441a5daeeaf4ef75b565911712583c272830e9fa7fddb590",
     "other/LLVM-reference.txt": "7654b11811643603cba18afe09562a26777f529400a2b81d3c9dce482d974b0c",
@@ -579,6 +579,8 @@
     "upstream/qttranslations/LICENSES/GPL-3.0-only.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "upstream/qttranslations/LICENSES/LicenseRef-Qt-Commercial.txt": "9b1f50aae6267f9d5e0ceb6775ee86450262c25ec7c0573e151fe5d3f18a4700",
     "upstream/qttranslations/LICENSES/Qt-GPL-exception-1.0.txt": "40678d338ce53cd93f8b22b281a2ecbcaa3ee65ce60b25ffb0c462b0530846b2",
-    "upstream/SOURCE-INDEX.json": "bed7b1c7af14fd4d59b0d84accc4ccaf96838bd1f118a21411dd92125c0849cf"
+    "upstream/SOURCE-INDEX.json": "bed7b1c7af14fd4d59b0d84accc4ccaf96838bd1f118a21411dd92125c0849cf",
+    "other/zeroconf-0.154.0-COPYING.txt": "8198ac074cd4ecb33592d915682dd9da60eaaf39f3f8f327dfdf1696f1ca247e",
+    "other/ifaddr-0.2.0-LICENSE.txt": "8700856576ae2bc80c63bc970250510d9213fb02fed006d5f22742c9ddde24d7"
   }
 }

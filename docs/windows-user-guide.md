@@ -199,3 +199,26 @@ For Python installation, CLI commands and Textual, see the
 [CLI/Textual manual](user_manual.md). For packaging and maintainer checks, see
 the [installer technical guide](windows-installer.md). Microsoft Store, Watch,
 pairing and synchronization are separate future work.
+
+
+## Watch transfer in repository builds
+
+Repository builds with the private transfer component provide **Send accounts
+to Watch** after unlocking a vault. **Temporary Watch transfer** on the locked
+landing screen creates a memory-only list and no vault file. This section does
+not assert availability in previously published installers.
+
+Select eligible accounts (up to 50 at a time), choose the LAN adapter shared
+with Watch, and preview the selection. Start the session, open receiving on
+Watch and enter its eight-digit code when Desktop requests it. In manual mode,
+enter the displayed Desktop IPv4:port on Watch. Approve the accounts on Watch
+and wait for **Confirmed saved**. A preview or review is not confirmation of
+saving; an unknown outcome means the accounts may already have been added.
+Use saved-status checking and only explicitly retry the same accounts.
+
+Keep service recovery codes. Desktop accounts remain intact. Closing the
+transfer window clears temporary accounts. Lock, five minutes without input,
+or application exit clears transfer data and closes the session; cancellation
+cannot undo a save already started on Watch. The operation needs a shared local
+network, without an Internet/cloud service. A missing native component gives
+an error and leaves ordinary vault operations available.

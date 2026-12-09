@@ -55,7 +55,7 @@ def test_qt_catalog_filter_preserves_app_catalogs_and_supported_native_dialogs()
 @pytest.mark.parametrize(
     "name",
     [
-        "desktop_2fa.transfer.stream",
+        "desktop_2fa.ui_textual.transfer_screen",
         "mypy.plugins",
         "PySide6.QtNetwork",
         "PySide6.QtWebEngineCore",
@@ -73,6 +73,9 @@ def test_unwanted_runtime_modules_are_rejected(name):
         "cffi",
         "cryptography",
         "socket",
+        "desktop_2fa.transfer.stream",
+        "zeroconf",
+        "ifaddr",
         "PySide6.QtCore",
         "PySide6.support",
     ],
