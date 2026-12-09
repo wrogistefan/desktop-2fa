@@ -1,4 +1,4 @@
-# MSIX 1.1.0 acceptance on a separate Windows machine
+# MSIX candidate acceptance on a separate Windows machine
 
 This is an acceptance candidate, not a published release or Store certification.
 Use only synthetic accounts, secrets, passwords and vaults. Use a disposable
@@ -60,7 +60,8 @@ WACK. Python and Qt do not need to be installed.
 Use the `manual-data` directory printed by the script. Do not use the default
 vault or any existing personal files.
 
-- [ ] About shows 1.1.0; the icon and taskbar grouping are correct.
+- [ ] About shows the application version recorded in `HANDOFF.json`; the icon
+  and taskbar grouping are correct.
 - [ ] Create a synthetic `.d2fa` vault, including a path with non-ASCII characters.
 - [ ] Add a synthetic account manually; check the countdown and clipboard copy.
   You may use the public test key `JBSWY3DPEHPK3PXP` exclusively for a synthetic
