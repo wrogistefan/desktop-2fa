@@ -98,6 +98,13 @@ def check(app, library, directory, scenario, *, temporary=False, count=1):
             panel.code.setText("00123456")
             panel.submit_code()
             require(panel.code.text() == "")
+            if scenario == "cancel":
+                until(
+                    lambda: panel.status is not None
+                    and panel.status.conversation.phase == Phase.REPLY
+                )
+                require(panel.cancel.isEnabled())
+                panel.cancel.click()
             if scenario == "unknown-retry":
                 until(
                     lambda: panel.status is not None
@@ -112,15 +119,18 @@ def check(app, library, directory, scenario, *, temporary=False, count=1):
             expected = (
                 Outcome.SAVED
                 if scenario in {"saved", "lost-result", "unknown-retry"}
-                else (Outcome.NOT_SAVED if scenario == "declined" else Outcome.UNKNOWN)
+                else (
+                    Outcome.NOT_SAVED
+                    if scenario in {"declined", "cancel"}
+                    else Outcome.UNKNOWN
+                )
             )
             require(panel.status.conversation.outcome == expected)
             require([e.model_dump() for e in entries] == before)
             panel.control(Action.END)
             until(lambda: panel.worker is None)
             require(panel.code.text() == "" and panel.endpoint.text() == "")
-            if expected == Outcome.SAVED:
-                require(simulator.commits == 1)
+            require(simulator.commits == (1 if expected == Outcome.SAVED else 0))
     finally:
         window.close()
         until(
@@ -153,11 +163,13 @@ def main():
             "corrupt",
             "lost-result",
             "unknown-retry",
+            "cancel",
         ):
             check(app, library, Path(temporary), scenario)
             print(f"Synthetic Qt native scenario passed: {scenario}", flush=True)
-        check(app, library, Path(temporary), "saved", temporary=True, count=50)
-        print("Synthetic Qt temporary batch passed: 50", flush=True)
+        for scenario in ("saved", "lost-result", "unknown-retry", "cancel"):
+            check(app, library, Path(temporary), scenario, temporary=True, count=50)
+            print(f"Synthetic Qt temporary batch passed: {scenario}, 50", flush=True)
 
 
 if __name__ == "__main__":

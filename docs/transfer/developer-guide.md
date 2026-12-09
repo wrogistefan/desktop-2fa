@@ -158,6 +158,10 @@ network startup in unit tests.
 
 The Qt native gate injects only trusted test library/interface providers. It
 uses the actual Qt window, worker, LAN session, PAKE, full TLS, OFFER and receipts.
+It also clicks Qt Cancel after OFFER delivery, checks simulated commit counts
+for all outcomes, and repeats lost-result/retry/cancellation with a 50-account
+temporary source. See the [local stabilization record](stabilization.md) for
+executed checks and remaining shared-core/Watch/device requirements.
 The packaged-payload gate can repeat those checks without importing application
 code from the checkout or using installed site-packages:
 

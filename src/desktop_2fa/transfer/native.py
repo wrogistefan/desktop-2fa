@@ -34,6 +34,10 @@ class NativeError(Exception):
     """Static error only: never include native exception text or input data."""
 
 
+class NativeDisconnected(NativeError):
+    """Authenticated channel ended; native disconnect retained its credential."""
+
+
 class NativeLibrary:
     """An explicitly selected trusted binary, with no search/download/build fallback.
 
@@ -176,15 +180,37 @@ class NativeChannel:
 
     def _require(self, *states: str) -> None:
         if self._state not in states:
+            if self._state == "disconnected":
+                raise NativeDisconnected("Native transfer channel disconnected")
             raise NativeError("Invalid native transfer state")
 
     def _call(self, name: str, *args: Any) -> int:
         result = -1
+        returned = False
         try:
             result = int(getattr(self._lib, "d2fa_" + name)(self._handle, *args))
+            returned = True
         except Exception:
             pass
         if result < 0:
+            # Only actual negative authenticated read/write results may mean
+            # close_notify. A successful native disconnect is authoritative:
+            # fatal core errors have already invalidated the context and fail it.
+            if (
+                returned
+                and result == -1
+                and self._state == "authenticated"
+                and name in {"tls_read", "tls_write"}
+            ):
+                retained = False
+                try:
+                    retained = int(self._lib.d2fa_disconnect(self._handle)) == 1
+                except Exception:
+                    pass
+                if retained:
+                    self._clear_pending()
+                    self._state = "disconnected"
+                    raise NativeDisconnected("Native transfer channel disconnected")
             self._fail()
         return result
 
@@ -291,7 +317,9 @@ class NativeChannel:
 
     def disconnect(self) -> None:
         with self._lock:
-            self._require("authenticated")
+            self._require("authenticated", "disconnected")
+            if self._state == "disconnected":
+                return  # The close_notify path already disconnected natively.
             if self._call("disconnect") != 1:
                 self._fail()
             self._clear_pending()

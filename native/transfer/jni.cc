@@ -69,6 +69,12 @@ JNIEXPORT jint JNICALL Java_org_desktop2fa_transfer_NativeCore_disconnect(
 JNIEXPORT void JNICALL Java_org_desktop2fa_transfer_NativeCore_close(
     JNIEnv *, jobject, jlong handle) { d2fa_close(handle); }
 #ifdef D2FA_TEST_API
+JNIEXPORT jint JNICALL Java_org_desktop2fa_transfer_NativeCore_testBoundedOutput(
+    JNIEnv *, jobject, jlong handle, jint capacity) {
+  return d2fa_test_bounded_output(handle, capacity > 0 ? static_cast<size_t>(capacity) : 0);
+}
+JNIEXPORT jint JNICALL Java_org_desktop2fa_transfer_NativeCore_testShutdown(
+    JNIEnv *, jobject, jlong handle) { return d2fa_test_shutdown(handle); }
 JNIEXPORT jbyteArray JNICALL Java_org_desktop2fa_transfer_NativeCore_testKey(
     JNIEnv *env, jobject, jlong handle) { return output(env, handle, 64, d2fa_test_key); }
 #endif

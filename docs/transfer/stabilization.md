@@ -1,0 +1,132 @@
+# Local transfer stabilization
+
+Owner decision: 2026-12-09. Stabilize the existing classical profile using
+synthetic data while preparing the [PQ assessment](pq-transition.md). Work stays
+local initially. The owner subsequently authorized a separate remote branch and
+CI runs; releases, Store submissions and real-account transmission remain outside
+the authorized scope.
+This is an execution plan and evidence checkpoint, not a release approval.
+
+Owner constraint: the Watch repository is read-only reference material. Do not
+edit it or launch Android Studio, Gradle or Watch/device tests during this work.
+Run local Desktop host checks sequentially to limit RAM use. GitHub CI may run
+the existing pinned Kotlin/JNI host peer on remote runners. Arrange a separate device
+test session with the owner when the physical-Watch gate is reached.
+
+## Gates in order
+
+| Gate | Required result | Current boundary |
+| --- | --- | --- |
+| S0 local baseline | Clean starting tree; source/ABI check; Desktop regressions | Starting branch `feat/watch-qt-workflow`, HEAD `843f162`; results below |
+| S1 Desktop composition | Real PAKE/TLS loopback through both sources, rejection, cancellation, lost receipt, STATUS before retry, exactly one simulated commit | Expanded Qt native gate; simulator is not Android/durable storage |
+| S2 shared core and Watch | Coordinated fixes for graceful-close credential retention, JNI pending-write stability and product disconnect binding; new provenance and repeated cross-language gates | Watch PR #81 already contains the fixes; Desktop import/adapter work is recorded in [the follow-up](native-lifecycle-update.md); remaining gates stay open |
+| S3 adversarial/platform | Complete forbidden-TLS, replay/MITM/session-mixing matrix; installed artifact and cleanup across supported platforms | Existing hostile-authentication slice is partial; local Windows results cannot close the matrix |
+| S4 paired synthetic device | Consent, lock, network loss, restart, interrupted save and durable receipt/idempotent retry on actual Watch | NOT RUN; requires a dedicated synthetic vault, correct device/app identification and coordinated Watch implementation |
+| S5 pre-release decision | Composition review, complete evidence ledger, PQ target/residual risk decision and owner approval | Blocked by open gates; publication currently forbidden |
+
+S2–S4 may reveal regressions that reopen S1. Keep the original v0.3 contract and
+T0–T12 [acceptance ledger](acceptance-ledger.md) authoritative; passing one gate
+does not turn a PARTIAL/NOT RUN requirement into PASS. Simulator success is not
+evidence of Watch atomic storage or completed shared-core corrections.
+
+## Changes at this checkpoint
+
+This S0/S1 subsection and its Windows DLL results precede the subsequent
+[S2 native import](native-lifecycle-update.md). The S2 record contains the
+product adapter changes, fresh native build and later regression results;
+earlier DLL checks are not relabeled as tests of the new source pin.
+
+`native/tools/check_qt.py` additionally drives the actual Qt Cancel button after
+authenticated OFFER delivery and requires a matching non-save outcome. The
+gate now checks simulated commit counts for every outcome, including refusal
+and errors, and exercises 50-account temporary batches through lost RESULT,
+UNKNOWN/explicit retry and cancellation as well as success. Source entries must
+remain unchanged. This improves the composition gate without changing product
+code, wire messages, cryptography, vault formats, native ABI or timeouts.
+
+The existing completed-transcript replay gate initially failed during Windows
+TCP cleanup, after an expected rejection of replayed foreign identifiers.
+`StreamWriter.wait_closed()` raised `ConnectionResetError`. The gate now ignores
+only `ConnectionError` from that cleanup await. Independent Desktop acceptance,
+prompt-count, native-channel closure and code-buffer checks remain mandatory;
+authentication errors, unexpected outcomes and timeouts are not suppressed.
+Before-fix diagnostic output was restricted to exception type and frame names,
+never transcript contents or secrets. No product networking code changed.
+
+## Verification record
+
+Environment: local Windows, existing Python 3.13.11 virtual environment.
+Synthetic loopback only; GUI checks use Qt offscreen. The starting Desktop
+checkpoint was `843f162`; changes in this document's working tree are uncommitted.
+
+- Focused transfer/Qt/Textual suite before the gate extension: **444 passed**,
+  50.58 seconds, one existing zxcvbn deprecation warning. Covered GUI transfer,
+  workflow, Watch client, lifecycle, session, resume, pairing, streams, transport,
+  protocol, availability, wheel and Textual source/UI tests. Unique repository
+  basetemp; pytest cache disabled.
+- `native/tools/verify.py --library build/t03-native-host/d2fa_transfer.dll --windows-pe`:
+  **PASS** for local imported-source consistency and production exports. This
+  uses an existing local DLL, not a fresh native build or independent proof that
+  its bytes were compiled from the source pin.
+- `native/tools/check_watch_simulator.py --library build/t03-native-host/d2fa_transfer.dll`:
+  **PASS**, nine scenarios plus a 50-account batch. Includes cancellation,
+  malformed/unsupported messages, lost RESULT/STATUS and UNKNOWN/explicit retry.
+
+- Expanded `native/tools/check_qt.py --library build/t03-native-host/d2fa_transfer.dll`:
+  **PASS**, nine one-account scenarios and four 50-account temporary scenarios
+  (saved, lost RESULT, UNKNOWN/explicit retry and actual Qt cancellation).
+- `native/tools/check_replay.py --library build/t03-native-host/d2fa_transfer.dll --count 5`:
+  **PASS after the cleanup correction**, five campaigns. Each checks completed
+  transcript replay with original/different/rebound public identifiers, two
+  simultaneous independent sessions and crossed PAKE points, plus successful
+  control handshakes. Before the correction it failed with a cleanup reset;
+  this is not evidence that replay authenticated or that all MITM cases pass.
+- `native/tools/check_adversarial.py --library build/t03-native-host/d2fa_transfer.dll --count 5`:
+  **PASS**, 13 hostile cases times five repetitions, with positive controls.
+- `mypy src`: **PASS**, 75 source files.
+- `ruff check .`: **PASS**. `black --check --workers 1 .`: **PASS**, 197 files,
+  using a repository-local `BLACK_CACHE_DIR`. The first Black check identified
+  formatting in the changed Qt gate and the existing replay gate; both were
+  formatted once the replay tool also needed its cleanup fix. A formatter attempt
+  using its default cache was interrupted; the local-cache rerun completed.
+- `git diff --check`: **PASS**, with the existing Git CRLF-to-LF notice for the
+  Qt tool, not a whitespace error.
+
+Native DLL SHA256 for these local gates:
+`2e34ab6c34bd7fdde35c7775ac0c023dba9d6938bd7ca000ffb8fb42db6ca382`.
+No new full-suite result is implied by these slices. Native tests use an existing
+local DLL; no new native build, Android receiver, device or platform acceptance
+is inferred for that initial slice. Product source did not change during S0/S1,
+so that regression run was not repeated solely for test-tool formatting/docs.
+The subsequent S2 adapter change has its own focused and full-suite checks.
+
+S2 follow-up: **2220 passed, 10 skipped, 1 failed** in the full Windows Python
+suite (1215.88 s). The sole Git Bash sandbox permission failure passed with the
+other dev-tools tests outside the sandbox (5 passed, 1 skipped). Fresh WSL
+native CTest, ten CFFI authenticated-close/fatal-record checks, production export
+verification and 1000 adapter exchanges also passed. See the [complete S2
+record](native-lifecycle-update.md) for hashes, command scope and limitations;
+this is not an aggregate all-platform or paired-Watch acceptance.
+
+## Next concrete work
+
+Latest Desktop-only host slice (2026-12-09):
+`native/tools/check_tls_rejection.py --library build/native-lifecycle-test/libd2fa_transfer.so --count 10`
+passed in WSL using the fresh S2 production-export artifact (SHA256 recorded in
+the lifecycle follow-up). After valid synthetic PAKE, TLS 1.2 and TLS 1.3 clients
+with correct ALPN and no imported PSK were rejected terminally: two cases times
+ten repetitions, bracketed by successful native exchanges. Ruff and Black passed
+for the new tool. No product code or Watch files changed in this slice. This is
+partial T5 evidence: correct-PSK forbidden groups/ALPN, PSK-only exchange,
+resumption and early data remain untested. No new full-suite result is claimed.
+
+1. Preserve this local baseline and the unresolved physical/shared-core gates.
+2. The owner supplied the Watch path; it contains the already committed PR #81
+   fixes and unrelated local Gradle/IDE work. Follow the [native lifecycle
+   import](native-lifecycle-update.md); do not change that user's worktree.
+3. Complete forbidden-TLS and broader MITM/session-mixing checks; the existing
+   completed-transcript replay slice now passes locally on Windows. Do not
+   substitute successful handshakes or fake-controller tests for hostile-peer
+   requirements, nor infer other platforms from this local result.
+4. Follow PQ1 feasibility research alongside these gates. A new profile remains a
+   separate reviewed change, with no silent fallback and no public activation.

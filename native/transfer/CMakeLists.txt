@@ -24,6 +24,7 @@ endif()
 include(${CMAKE_CURRENT_SOURCE_DIR}/verify_source.cmake)
 add_custom_target(d2fa_verify_source
   COMMAND ${CMAKE_COMMAND} "-DD2FA_BORINGSSL_SOURCE=${D2FA_BORINGSSL_SOURCE}"
+    "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_source.cmake"
   VERBATIM)
 add_subdirectory(${D2FA_BORINGSSL_SOURCE} boringssl EXCLUDE_FROM_ALL)

@@ -11,7 +11,8 @@ and remaining paired/security gates. No release or physical Watch acceptance
 is implied by a local build.
 
 `transfer/` and `legal/WATCH-LICENSE` are unchanged source bytes from Watch
-commit `ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7`. The machine-readable
+commit `4b0d1326f1c84dc9a505e3da1a0a3ebe4ba08389` (the committed Watch
+lifecycle fix, imported unchanged locally). The machine-readable
 [source manifest](source-manifest.json) records each upstream path and SHA-256.
 Git attributes preserve bytes. The shared code uses BoringSSL exactly at
 `594a44291086dcc7cef06cabec4c0b47afd674c0`, original SPAKE2 + RFC9258 importer +

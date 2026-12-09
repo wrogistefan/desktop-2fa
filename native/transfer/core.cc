@@ -31,11 +31,22 @@ struct Context {
   bssl::UniquePtr<SSL_CREDENTIAL> credential;
   bssl::UniquePtr<SSL_CTX> tls_context;
   bssl::UniquePtr<SSL> tls;
+  // SSL_write retries must retain both the bytes and their native address.
+  std::array<uint8_t, kChunk> pending_write{};
+  size_t pending_write_length = 0;
+  bool peer_closed = false;
   BIO *input = nullptr, *output = nullptr;  // Owned by tls.
 #ifdef D2FA_TEST_API
   Secret test_key;
+  bssl::UniquePtr<BIO> test_output;
 #endif
+  void clear_write() {
+    OPENSSL_cleanse(pending_write.data(), pending_write.size());
+    pending_write_length = 0;
+  }
+  ~Context() { clear_write(); }
   int fail() {
+    clear_write();
     dead = true; authenticated = false; was_authenticated = false;
     pake.reset(); tls.reset(); tls_context.reset(); credential.reset();
     input = output = nullptr;
@@ -97,6 +108,14 @@ int io_result(Context &ctx, int result) {
   if (BIO_pending(ctx.output) > kQueue) return ctx.fail();
   if (result > 0) return result;
   if (error == SSL_ERROR_WANT_READ || error == SSL_ERROR_WANT_WRITE) return 0;
+  if (error == SSL_ERROR_ZERO_RETURN && ctx.authenticated) {
+    // An authenticated close_notify ends this channel, not the PAKE credential.
+    // Only explicit disconnect followed by a fresh full TLS may reuse it.
+    ctx.peer_closed = true;
+    ctx.authenticated = false;
+    ctx.clear_write();
+    return -1;
+  }
   return ctx.fail();
 }
 }  // namespace
@@ -185,11 +204,13 @@ int d2fa_tls_start(uint64_t handle) {
     SSL_set_bio(ctx.tls.get(), input.release(), output.release());
     if (ctx.role == 0) SSL_set_connect_state(ctx.tls.get()); else SSL_set_accept_state(ctx.tls.get());
     ctx.authenticated = false;
+    ctx.peer_closed = false;
     return 1;
   });
 }
 int d2fa_tls_step(uint64_t handle) {
   return invoke(handle, [&](Context &ctx) {
+    if (ctx.peer_closed) return -1;
     if (!ctx.tls) return ctx.fail();
     if (ctx.authenticated) return 1;
     ERR_clear_error();
@@ -202,6 +223,7 @@ int d2fa_tls_step(uint64_t handle) {
 }
 int d2fa_tls_feed(uint64_t handle, const uint8_t *data, size_t length) {
   return invoke(handle, [&](Context &ctx) {
+    if (ctx.peer_closed) return -1;
     if (!ctx.tls || !data || length == 0 || length > kChunk ||
         BIO_pending(ctx.input) + length > kQueue) return ctx.fail();
     const int written = BIO_write(ctx.input, data, static_cast<int>(length));
@@ -210,6 +232,7 @@ int d2fa_tls_feed(uint64_t handle, const uint8_t *data, size_t length) {
 }
 int d2fa_tls_drain(uint64_t handle, uint8_t *out, size_t capacity) {
   return invoke(handle, [&](Context &ctx) {
+    if (ctx.peer_closed) return -1;
     if (!ctx.tls || !out || capacity == 0 || capacity > kChunk || BIO_pending(ctx.output) > kQueue)
       return ctx.fail();
     if (!BIO_pending(ctx.output)) return 0;
@@ -219,14 +242,26 @@ int d2fa_tls_drain(uint64_t handle, uint8_t *out, size_t capacity) {
 }
 int d2fa_tls_write(uint64_t handle, const uint8_t *data, size_t length) {
   return invoke(handle, [&](Context &ctx) {
+    if (ctx.peer_closed) return -1;
     if (!ctx.tls || !ctx.authenticated || !data || length == 0 || length > kChunk ||
         BIO_pending(ctx.output) > kQueue - kChunk - 256) return ctx.fail();
+    if (ctx.pending_write_length) {
+      if (length != ctx.pending_write_length ||
+          CRYPTO_memcmp(data, ctx.pending_write.data(), length)) return ctx.fail();
+    } else {
+      std::memcpy(ctx.pending_write.data(), data, length);
+      ctx.pending_write_length = length;
+    }
     ERR_clear_error();
-    return io_result(ctx, SSL_write(ctx.tls.get(), data, static_cast<int>(length)));
+    const int result = io_result(ctx, SSL_write(ctx.tls.get(), ctx.pending_write.data(),
+        static_cast<int>(ctx.pending_write_length)));
+    if (result != 0) ctx.clear_write();
+    return result;
   });
 }
 int d2fa_tls_read(uint64_t handle, uint8_t *out, size_t capacity) {
   return invoke(handle, [&](Context &ctx) {
+    if (ctx.peer_closed) return -1;
     if (!ctx.tls || !ctx.authenticated || !out || capacity == 0 || capacity > kChunk) return ctx.fail();
     ERR_clear_error();
     return io_result(ctx, SSL_read(ctx.tls.get(), out, static_cast<int>(capacity)));
@@ -235,8 +270,13 @@ int d2fa_tls_read(uint64_t handle, uint8_t *out, size_t capacity) {
 int d2fa_disconnect(uint64_t handle) {
   return invoke(handle, [&](Context &ctx) {
     if (!ctx.was_authenticated) return ctx.fail();
+    ctx.clear_write();
     ctx.tls.reset(); ctx.tls_context.reset(); ctx.input = ctx.output = nullptr;
+#ifdef D2FA_TEST_API
+    ctx.test_output.reset();
+#endif
     ctx.authenticated = false;
+    ctx.peer_closed = false;
     return 1;
   });
 }
@@ -244,6 +284,26 @@ void d2fa_close(uint64_t handle) {
   try { std::lock_guard<std::mutex> lock(mutex); contexts.erase(handle); } catch (...) {}
 }
 #ifdef D2FA_TEST_API
+int d2fa_test_bounded_output(uint64_t handle, size_t capacity) {
+  return invoke(handle, [&](Context &ctx) {
+    if (!ctx.authenticated || ctx.pending_write_length || !capacity || capacity > kChunk ||
+        BIO_pending(ctx.output)) return ctx.fail();
+    BIO *writer = nullptr, *reader = nullptr;
+    if (!BIO_new_bio_pair(&writer, capacity, &reader, capacity)) return ctx.fail();
+    ctx.test_output.reset(reader);
+    SSL_set0_wbio(ctx.tls.get(), writer);
+    ctx.output = reader;
+    return 1;
+  });
+}
+int d2fa_test_shutdown(uint64_t handle) {
+  return invoke(handle, [&](Context &ctx) {
+    if (!ctx.authenticated || ctx.pending_write_length) return ctx.fail();
+    ERR_clear_error();
+    const int result = SSL_shutdown(ctx.tls.get());
+    return result >= 0 ? 1 : io_result(ctx, result);
+  });
+}
 int d2fa_test_key(uint64_t handle, uint8_t *out, size_t capacity) {
   return invoke(handle, [&](Context &ctx) {
     if (!ctx.credential || !out || capacity != 64) return -1;

@@ -124,7 +124,13 @@ async def attempt(library, sid, wid, peer, *, accepted, prompted=True):
                 await connection.aclose()
             if writer is not None:
                 writer.close()
-                await writer.wait_closed()
+                try:
+                    await writer.wait_closed()
+                except ConnectionError:
+                    # A rejected pipelined transcript may reset the TCP stream
+                    # on Windows. The independent outcome assertions above,
+                    # not a cleanup reset, establish authentication rejection.
+                    pass
 
 
 async def capture(library, sid, wid):
@@ -251,7 +257,9 @@ async def campaign(library):
     await replay(library, sid, wid, transcript)
     fresh_sid, fresh_wid = secrets.token_hex(16), secrets.token_hex(16)
     await replay(library, fresh_sid, fresh_wid, transcript, prompted=False)
-    await replay(library, fresh_sid, fresh_wid, rebind(transcript, fresh_sid, fresh_wid))
+    await replay(
+        library, fresh_sid, fresh_wid, rebind(transcript, fresh_sid, fresh_wid)
+    )
     await concurrent(library, crossed=False)
     await concurrent(library, crossed=True)
     await capture(library, secrets.token_hex(16), secrets.token_hex(16))

@@ -36,6 +36,13 @@ incompatible transfer versions and Watch refusals; the displayed outcome remains
 authoritative. There is no synchronization, whole-vault replacement or restart
 recovery. See the [Desktop review](transfer-desktop-review.md) for limitations.
 
+For experimental Watch transfer builds, an orderly authenticated TLS close can
+use the existing reconnect/status flow within the original session limits.
+It does not confirm saving or undo it. Do not start a new transfer merely because
+the result is unknown; follow the existing status/explicit-retry guidance. This
+requires rebuilt native components from the coordinated lifecycle pin; see the
+[developer checkpoint](transfer/native-lifecycle-update.md).
+
 ## Overview
 
 Desktop-2FA is an offline desktop authenticator with a Windows graphical

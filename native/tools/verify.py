@@ -24,7 +24,7 @@ CORE_EXPORTS = frozenset(
         "d2fa_close",
     }
 )
-WATCH_COMMIT = "ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7"
+WATCH_COMMIT = "4b0d1326f1c84dc9a505e3da1a0a3ebe4ba08389"
 BORINGSSL_COMMIT = "594a44291086dcc7cef06cabec4c0b47afd674c0"
 
 

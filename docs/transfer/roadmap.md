@@ -13,9 +13,13 @@ Experimental [host-wheel assembly and installed gates](distribution.md) merged
 in PR #109 (`196e2be`). Synthetic hostile loopback authentication checks merged
 in PR #110 (`f0ed635`); three-host gates passed, including the post-merge retry
 after a Maven HTTP 429 download failure. See the [acceptance ledger](acceptance-ledger.md)
-for exact runs and their limited scope. Further replay/session-mixing and hostile
-TLS-profile testing is deferred outside the current validation scope.
-Shared-core corrections and paired acceptance remain open.
+for exact runs and their limited scope. A [local stabilization follow-up](stabilization.md)
+runs a completed-transcript replay/session-mixing slice on Windows; broader
+MITM and forbidden-TLS-profile testing remains open. The separate
+[PQ transition plan](pq-transition.md) does not change the existing protocol.
+Shared-core corrections from Watch #81 are imported locally in the
+[native lifecycle follow-up](native-lifecycle-update.md); cross-platform/JNI
+revalidation and paired acceptance remain open.
 T06/T07 and the parent remain open. No
 release/publication or repository-setting change is included. Tasks below are
 small review units; split further when a change cannot be reviewed independently.

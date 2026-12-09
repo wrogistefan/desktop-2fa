@@ -5,6 +5,12 @@ Design supplements [the current security model](../SECURITY.md) and
 AES-GCM, Desktop vault format, password rules or existing session policy.
 v0.3 Sections 2–4 and 8–9 define the transport trust boundary.
 
+The current SPAKE2/Edwards25519 and P-256 TLS profile is classical, not
+post-quantum ready. Short-lived pairing codes do not protect recorded exchanges
+against future quantum cryptanalysis. See the [PQ assessment](pq-transition.md)
+for distinct confidentiality/authentication goals and the separate planned
+profile; no cryptographic change or new security claim is introduced here.
+
 Assets: selected account names/secrets, vault password/decrypted snapshot,
 eight-digit code, SPAKE2 K, imported TLS credential, exact OFFER and trustworthy
 save outcome. Assume trusted devices/build/toolchain and user control of both
