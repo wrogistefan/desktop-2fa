@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Import the already committed Watch native lifecycle correction at `4b0d132`
+  without altering shared source bytes; preserve bounded pending JNI writes
+  and permit authenticated close_notify to follow Desktop's existing reconnect
+  policy only after native credential retention succeeds. Fatal native errors
+  still close the owner. No algorithm, wire/vault format, KDF or lifetime change;
+  rebuilt native artifacts and remaining paired-device acceptance are required.
+
+- Extend the local synthetic Qt transfer gate with authenticated cancellation,
+  zero-commit checks for non-save outcomes and 50-account temporary-source
+  reconnect/retry/cancellation scenarios. Record stabilization gates and a
+  separate PQ transition assessment; no product cryptography or wire change,
+  Watch/device acceptance, publication or PQ-readiness claim is introduced.
+- Keep expected Windows TCP resets during replay-test cleanup from masking the
+  independent Desktop authentication-rejection assertions; no product transport
+  behavior or shared native source changes.
+
 - Windows builds retain reviewed third-party license/notice materials and
   version-matched Qt/PySide corresponding sources; packaging rejects missing or
   changed reviewed materials. Existing acceptance artifacts remain immutable.

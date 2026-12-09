@@ -116,6 +116,25 @@ This reused the existing virtual environment's dependencies; it was not a fresh
 dependency-environment or compiler-free native-wheel qualification. No vault,
 native handshake, external download or Watch change was involved.
 
+## Local stabilization follow-up — 2026-12-09
+
+The [local stabilization record](stabilization.md) records 444 focused regression
+passes, real native simulator/expanded Qt checks, five completed-transcript
+replay/concurrent-session campaigns and 13 hostile-authentication cases repeated
+five times on Windows. The replay gate needed an expected TCP-reset cleanup fix;
+its independent Desktop rejection checks remain intact. Historical deferred
+statements above describe their original checkpoints. T6 remains PARTIAL: this
+slice is not the complete MITM campaign or cross-platform/product acceptance.
+No shared native source/pin or Watch code changed. The [PQ assessment](pq-transition.md)
+is planning only and does not change the existing profile or its security claims.
+
+Subsequent S2 work imports the already committed Watch #81 lifecycle fix and
+adapts Desktop recoverable-close handling; see the [dated import record](native-lifecycle-update.md).
+That record separates fresh Linux/WSL native checks from the preceding Windows
+DLL checkpoint. It supersedes the earlier statement that these shared-core
+fixes are absent from Watch, without claiming paired-device acceptance or
+closing any T0–T12 gate based on source import alone.
+
 ## Separate prepared physical stage — NOT RUN
 
 Use a dedicated synthetic vault/device and record model, API, app/core commits,
@@ -126,9 +145,11 @@ isolation, screen-off/lock, process death and interrupted storage. Measure 100
 authentications (median/p95, p95 target <=3s excluding human code entry). Confirm
 saved/unknown/status/retry behavior against durable receiver state.
 
-The existing Watch receiver/consent/storage integration and three shared-core
+At the original checkpoint, Watch receiver/consent/storage integration and three shared-core
 issues (graceful-disconnect credential retention, JNI pending-write buffer
-stability, missing product disconnect declaration) block this stage. They need
-separate reviewed Watch changes and a coordinated unchanged source/pin import.
+stability, missing product disconnect declaration) blocked this stage.
+Watch #81 subsequently supplied the native corrections; the current local
+[coordinated import](native-lifecycle-update.md) records Desktop changes and
+remaining validation. It does not complete receiver or paired-device acceptance.
 No personal Watch, real secrets or releases are authorized by this Desktop task.
 The parent and T03/T05/T06/T07 acceptance remain open.

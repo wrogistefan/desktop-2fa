@@ -425,6 +425,12 @@ paired acceptance and compiler-free distribution remain pending.
 
 ## Qt Watch transfer
 
+The local [native lifecycle import](transfer/native-lifecycle-update.md) retains
+transfer credentials after authenticated close_notify only when the native
+disconnect operation succeeds. Fresh full TLS and the original session limits
+are still required. Fatal record/authentication failures destroy the context;
+no new wire profile, vault migration or PQ security claim is introduced.
+
 Repository builds include opt-in Qt transfer of selected TOTP accounts over the
 same authenticated LAN backend as Textual. This operation never exports the
 Desktop vault password or encrypted vault file. See the [transfer threat

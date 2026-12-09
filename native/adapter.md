@@ -36,6 +36,12 @@ Socket backpressure and cancellation must not silently discard a pending write.
 
 `disconnect()` after authentication discards TLS while retaining the credential;
 `start_tls()` then requires another full handshake before application I/O.
+With the coordinated Watch lifecycle pin, a `-1` authenticated read/write result
+is recoverable only if native disconnect succeeds. `NativeDisconnected` (a
+`NativeError` subclass) then reports channel loss; no application I/O is allowed
+until fresh full TLS. The controller's subsequent disconnect is idempotent.
+Native fatal errors/FFI exceptions remain terminal. See the [import and threat
+analysis](../docs/transfer/native-lifecycle-update.md).
 Session lifetime, code expiry, review/idle deadlines and reconnect limits remain
 the T04/T05 caller's responsibility, including while disconnected. The owner
 does not create a socket, listen, advertise, select accounts or write a vault.
@@ -65,11 +71,23 @@ Local Windows evidence: the downloaded non-test artifact from T02 run
 keylog guard. This does not establish Kotlin/JNI or other-platform results.
 Record CI results separately; do not close T03 based on this partial evidence.
 
-Known shared-core gates remain open in issues #91/#93: authenticated
-`close_notify` currently destroys the credential; JNI write retry must preserve
-the BoringSSL input-buffer contract; the Android product binding lacks the
-disconnect declaration (the isolated host PoC has it). These require separate
-Watch review/pin updates, not edits to imported native sources. This gate does
-not inject `close_notify`, force JNI WANT_WRITE or allocation failures, nor prove
-all adversarial profile rejection cases. T03 acceptance, physical devices,
-packaging and real-secret use remain open.
+The subsequent [local lifecycle import](../docs/transfer/native-lifecycle-update.md)
+includes the committed Watch fixes for authenticated `close_notify`, stable JNI
+pending-write storage and the product disconnect declaration. Its separate CFFI
+gate injects `close_notify` and a damaged authenticated record; this adapter gate
+does not force JNI WANT_WRITE or allocation failures. Fresh JNI, physical-device,
+packaging and complete adversarial acceptance remain open. The owner's Watch
+worktree is read-only during Desktop stabilization.
+
+The partial forbidden-TLS host gate uses a production-export library:
+
+```powershell
+.venv/Scripts/python.exe native/tools/check_tls_rejection.py --library build/t03-native-host/d2fa_transfer.dll --count 10
+```
+
+After valid synthetic PAKE, ordinary TLS 1.2 and TLS 1.3 clients offer the correct
+ALPN but no imported PSK. Desktop must fail terminally and clear its handle;
+peer-side errors alone do not count. Successful native control exchanges bracket
+each pair. This does not test correct-PSK peers with forbidden groups, ALPN,
+PSK-only exchange, resumption or early data. The command above is a Windows usage
+example, not a claim that the existing DLL contains the newly imported source.

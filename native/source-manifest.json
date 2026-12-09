@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/wrogistefan/desktop-2fa-watch",
-  "commit": "ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7",
+  "commit": "4b0d1326f1c84dc9a505e3da1a0a3ebe4ba08389",
   "boringssl_commit": "594a44291086dcc7cef06cabec4c0b47afd674c0",
   "files": {
     "native/legal/WATCH-LICENSE": {
@@ -9,7 +9,7 @@
     },
     "native/transfer/CMakeLists.txt": {
       "source": "native/transfer/CMakeLists.txt",
-      "sha256": "27b60a3c6669d62b699f66377922aaff21056c3108941ed4119a4670bc803ba8"
+      "sha256": "5e4a9f457290b1fa9aeb4e68b1bab63f7caa77a2bae8caa19fb3435cefd54bea"
     },
     "native/transfer/configure-poc.sh": {
       "source": "native/transfer/configure-poc.sh",
@@ -17,15 +17,15 @@
     },
     "native/transfer/core.cc": {
       "source": "native/transfer/core.cc",
-      "sha256": "0cbaae9acb6e063218c209661693d07bdf06be5283677ae4bccbdb6716e08415"
+      "sha256": "4dc2afa4f1b3d6a7e322991cf145a74afb8d67f4fac7e6fc545337b8019c7fa0"
     },
     "native/transfer/core.h": {
       "source": "native/transfer/core.h",
-      "sha256": "114e5128ca480611ef8e313690615ad91ea12d53ac2e66d5b1274a865bd0046e"
+      "sha256": "87cb43e7a0f5ab96904b3bc67bb1680515bc3e0ed943cc48f806dc0cc5eecfb4"
     },
     "native/transfer/core_test.cc": {
       "source": "native/transfer/core_test.cc",
-      "sha256": "9e8a1193435c6ed51255e6b85720bf60b2bb6b581f1f02e402d99406c15b778a"
+      "sha256": "cf2f64ba39b54005590bbfc17e96cc9c49c869ce5f27566be2500463882e1d13"
     },
     "native/transfer/exports-macos.txt": {
       "source": "native/transfer/exports-macos.txt",
@@ -37,11 +37,11 @@
     },
     "native/transfer/jni.cc": {
       "source": "native/transfer/jni.cc",
-      "sha256": "aa188db2636b899c59a6239e41cd8dc726438d48580b41a0677ce607570501bc"
+      "sha256": "79e9b88517f58755739c3cf94b78d1f39cc2e101918c2040ce3c12ac60912d28"
     },
     "native/transfer/kotlin/org/desktop2fa/transfer/NativeCore.kt": {
       "source": "native/transfer/kotlin/org/desktop2fa/transfer/NativeCore.kt",
-      "sha256": "bd5b20ccefdbcba8b657f1fd42dd6dccb58566a5612423072555027da1f863d3"
+      "sha256": "5b2787150f963a4816c4fc30d391c905be23a5bd08e34022643d076b01f03d7c"
     },
     "native/transfer/run-core-tests.sh": {
       "source": "native/transfer/run-core-tests.sh",

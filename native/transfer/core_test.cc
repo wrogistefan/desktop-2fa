@@ -68,8 +68,74 @@ void marker(Pair &pair) {
   check(d2fa_tls_read(pair.a, result.data(), result.size()) == sizeof(marker));
   check(!std::memcmp(marker, result.data(), sizeof(marker)));
 }
+void pending_write(bool changed_bytes, bool changed_length) {
+  Pair pair;
+  check(pair.exchange()); check(handshake(pair));
+  check(d2fa_test_bounded_output(pair.a, 64) == 1);
+  std::array<uint8_t, 1024> data{}, retry{};
+  data.fill(0x5a); retry = data;  // Public synthetic payload only.
+  check(d2fa_tls_write(pair.a, data.data(), data.size()) == 0);
+  if (changed_bytes || changed_length) {
+    if (changed_bytes) retry[0] ^= 1;
+    check(d2fa_tls_write(pair.a, retry.data(), retry.size() - (changed_length ? 1 : 0)) == -1);
+    check(d2fa_disconnect(pair.a) == -1);
+    return;
+  }
+  int written = 0;
+  for (int i = 0; i < 100 && written == 0; ++i) {
+    check(move(pair.a, pair.b, 1));
+    // Different caller address; the original JNI stack copy may already be gone.
+    written = d2fa_tls_write(pair.a, retry.data(), retry.size());
+    check(written >= 0);
+  }
+  check(written == static_cast<int>(data.size()));
+  check(move(pair.a, pair.b, 1));
+  std::array<uint8_t, 2048> received{};
+  check(d2fa_tls_read(pair.b, received.data(), received.size()) == static_cast<int>(data.size()));
+  check(!std::memcmp(data.data(), received.data(), data.size()));
+  check(d2fa_tls_read(pair.b, received.data(), received.size()) == 0);
+  check(d2fa_disconnect(pair.a) == 1); check(d2fa_disconnect(pair.b) == 1);
+  check(handshake(pair)); marker(pair);
+}
+void graceful_close(bool watch_closes) {
+  Pair pair;
+  check(pair.exchange()); check(handshake(pair));
+  const uint64_t sender = watch_closes ? pair.a : pair.b;
+  const uint64_t receiver = watch_closes ? pair.b : pair.a;
+  check(d2fa_test_shutdown(sender) == 1);
+  check(move(sender, receiver, 1));
+  std::array<uint8_t, 128> data{};
+  check(d2fa_tls_read(receiver, data.data(), data.size()) == -1);
+  check(d2fa_tls_read(receiver, data.data(), data.size()) == -1);
+  check(d2fa_tls_write(receiver, data.data(), data.size()) == -1);
+  check(d2fa_tls_step(receiver) == -1);
+  check(d2fa_tls_drain(receiver, data.data(), data.size()) == -1);
+  check(d2fa_tls_feed(receiver, data.data(), data.size()) == -1);
+  check(d2fa_disconnect(pair.a) == 1); check(d2fa_disconnect(pair.b) == 1);
+  check(handshake(pair)); marker(pair);
+}
+void tampered_record_destroys_credential() {
+  Pair pair;
+  check(pair.exchange()); check(handshake(pair));
+  const uint8_t data[] = "PUBLIC SYNTHETIC TAMPER FIXTURE";
+  check(d2fa_tls_write(pair.b, data, sizeof(data)) == sizeof(data));
+  std::array<uint8_t, 16384> wire{}, received{};
+  const int count = d2fa_tls_drain(pair.b, wire.data(), wire.size());
+  check(count > 0);
+  wire[static_cast<size_t>(count - 1)] ^= 1;
+  check(d2fa_tls_feed(pair.a, wire.data(), static_cast<size_t>(count)) == count);
+  check(d2fa_tls_read(pair.a, received.data(), received.size()) == -1);
+  check(d2fa_disconnect(pair.a) == -1);
+  check(d2fa_tls_start(pair.a) == -1);
+}
 }  // namespace
 int main() {
+  pending_write(false, false);
+  pending_write(true, false);
+  pending_write(false, true);
+  graceful_close(false);
+  graceful_close(true);
+  tampered_record_destroys_credential();
   std::array<uint8_t, 16> ids{};
   const uint8_t invalid_code[] = "1234567";
   check(!d2fa_create(0, ids.data(), 16, ids.data(), 16, invalid_code, 7));
@@ -112,6 +178,8 @@ int main() {
   {
     Pair wrong_code("00001234", "00001235");
     check(wrong_code.exchange()); check(!wrong_code.keys_match()); check(!handshake(wrong_code));
+    check(d2fa_disconnect(wrong_code.a) == -1);
+    check(d2fa_tls_start(wrong_code.a) == -1);
   }
   {
     Pair same_roles("00001234", "00001234", 0);

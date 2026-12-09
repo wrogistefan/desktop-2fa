@@ -1,6 +1,6 @@
 # Selected-account transfer to Watch
 
-Status: experimental transfer integration, 2026-12-08. Desktop has opt-in
+Status: experimental transfer integration, local checkpoint 2026-12-09. Desktop has opt-in
 Textual and Qt configurators backed by the UI-independent LAN/session owner; there is no
 transfer CLI. The configurator fails closed without the private installed native
 component. Release distribution and paired acceptance remain pending; no real-secret
@@ -29,6 +29,9 @@ from application runtime.
 - [Experimental host wheels and installed checks](distribution.md)
 - [T0–T12 evidence and remaining acceptance gates](acceptance-ledger.md)
 - [Checks for this documentation checkpoint](documentation-checks.md)
+- [Local stabilization gates and results](stabilization.md)
+- [Coordinated native lifecycle import and compatibility](native-lifecycle-update.md)
+- [Post-quantum assessment and transition plan](pq-transition.md)
 
 The document version **v0.3**, wire version **1**, profile
 `D2FA-SPAKE2-BSSL1`, Desktop storage version **1** and Watch storage version
