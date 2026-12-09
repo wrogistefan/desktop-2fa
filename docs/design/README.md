@@ -4,6 +4,11 @@ Historical GUI foundation proposals and implementation records. The Windows GUI
 is delivered; use the [Windows user guide](../windows-user-guide.md). Review requests
 below describe their original milestones, not outstanding release-wide blockers.
 
+Related implementation and compatibility records:
+
+- [Account list, search, live codes and clipboard boundaries](gui-accounts.md)
+- [Vault filename extension and historical-path compatibility](vault-file-extension.md)
+- [Application artwork and website branding reference](../../BRANDING.md)
 
 Status: sidebar (A), dark palette, blue accents, Segoe UI and spacing are approved.
 Five-language scope and automatic Windows-language selection with manual override

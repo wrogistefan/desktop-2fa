@@ -53,6 +53,13 @@ workflow syntax. See the [CI contract](ci.md) for the full graph and supported
 OS/Python matrix. Application runtime remains offline; this development check
 requires network access.
 
+## Contributor instructions
+
+The repository's [AGENTS.md](../AGENTS.md) defines the active contribution and
+security requirements. The retained [global instruction reference](codex/global-AGENTS.md)
+and [Watch instruction reference](codex/watch-AGENTS.md) provide context; they do
+not automatically synchronize with local settings or the separate Watch repository.
+
 ## Synthetic Textual captures
 
 Run `.venv/Scripts/python.exe -m scripts.capture_textual --output assets/screenshots/textual-ui`

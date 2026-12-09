@@ -256,3 +256,26 @@ Remaining work is intentionally review-dependent: actual archive relocation,
 asset deletion/provenance, full image OCR/recapture, external metadata changes
 and transfer readiness. None is claimed complete because the editorial fixes
 passed link/whitespace checks.
+
+## Approved execution follow-up
+
+The owner approved execution of the LOW-risk editorial subset only. The five
+existing local commits already implement the messaging, version/status, branding,
+Windows guide, AGENTS and historical-banner changes described above. They were
+retained without rewriting their history. The follow-up completes the safe F26
+navigation subset: the design index links account-list and vault-filename
+contracts and branding; development guidance links the active AGENTS instructions
+and explicitly distinguishes the retained reference copies.
+
+Before the follow-up commit, Markdown file/image/directory targets and local
+heading-fragment candidates were checked again, including README maintained
+GitHub links resolved against local paths. The documentation-only path guard and
+`git diff --check` were also rerun. No external HTTP requests or external changes
+were made during this approved follow-up. Earlier HTTP observations remain dated
+audit evidence, not a new verification of remote content.
+
+No relocation, deletion, screenshot regeneration or modification of application,
+test, packaging, workflow, native, transfer or asset files is part of the audit
+branch. The previous five commits were also checked for this allowed path scope;
+this retrospective check does not claim that additional checks ran before their
+original creation. Deferred findings retain their original scope and reasons.
