@@ -1,5 +1,10 @@
 # GUI foundation proposals — issue #114
 
+Historical GUI foundation proposals and implementation records. The Windows GUI
+is delivered; use the [Windows user guide](../windows-user-guide.md). Review requests
+below describe their original milestones, not outstanding release-wide blockers.
+
+
 Status: sidebar (A), dark palette, blue accents, Segoe UI and spacing are approved.
 Five-language scope and automatic Windows-language selection with manual override
 are approved. Icons and remaining operation states still need review.

@@ -79,13 +79,13 @@ docs/transfer/textual.md,ACTIVE,No specific inconsistency established; retain sc
 docs/transfer/transport.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 docs/transfer/verification.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 docs/user_manual.md,UPDATE REQUIRED,Current scope/positioning or navigation is stale; see report findings,Targeted editorial correction; preserve behavior contracts,HIGH
-docs/ux.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
+docs/ux.md,UPDATE REQUIRED,Opening says future GUI and conflates CLI and GUI UX contracts,Clarify delivered GUI and link separate workflow; preserve CLI contract,HIGH
 docs/v1-roadmap.md,ARCHIVE CANDIDATE,Historical checkpoint can be mistaken for active instructions,Label historical in place; defer relocation,HIGH
 docs/windows-executable.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 docs/windows-gui-spike.md,ARCHIVE CANDIDATE,Historical checkpoint can be mistaken for active instructions,Label historical in place; defer relocation,HIGH
 docs/windows-installer.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 docs/windows-user-guide.md,UPDATE REQUIRED,Current scope/positioning or navigation is stale; see report findings,Targeted editorial correction; preserve behavior contracts,HIGH
-native/README.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
+native/README.md,UPDATE REQUIRED,Opening says no library loading/integration exists; explicit adapter/configurator exists,DEFER to separate transfer stabilization branch; preserve experimental limits,HIGH
 native/adapter.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 packaging/msix/ACCEPTANCE.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM
 packaging/msix/Assets/README.md,ACTIVE,No specific inconsistency established; retain scope and provenance,KEEP; do not mass-rewrite version references,MEDIUM

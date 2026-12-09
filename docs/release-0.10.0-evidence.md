@@ -1,5 +1,9 @@
 # Stabilization and release readiness
 
+Historical 0.10.0 stabilization record. Preserve its versions and test results;
+current Windows publication is recorded in the [1.1 release record](release-1.1.md).
+
+
 Roadmap: [#31](https://github.com/wrogistefan/desktop-2fa/issues/31), milestone 3.
 Completing this checklist does not publish a release or certify security.
 

@@ -16,3 +16,18 @@ values below record provenance before banners/link repairs.
 | `docs/cli-ux.md` | `f75a25d812cd4cbdea6609a2ac45d2b3a41cb0e9272035cae03d2168951114d4` |
 
 Current entry point: [documentation index](../README.md).
+
+## Retained reports
+
+- [Documentation updates](DOCUMENTATION_UPDATES.md)
+- [Issue 21 overview](ISSUE_21_README.md), [completion](ISSUE_21_COMPLETION.md)
+  and [summary](ISSUE_21_SUMMARY.md)
+- [Manual update summary](MANUAL_UPDATE_SUMMARY.md)
+- [Earlier UX audit](UX_AUDIT_REPORT.md)
+- [Earlier CLI presentation proposal](cli-ux.md)
+
+Later design/release records remain at their original paths to preserve incoming
+links. The [documentation index](../README.md#design-and-release-history) separates
+them from current guidance; the [product audit](../audits/product-consistency-2026-12-09.md)
+records archive candidates and reasons. A candidate is not an approval to delete
+or move its source record.

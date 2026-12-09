@@ -1,5 +1,10 @@
 # MSIX 1.1.0 certification notes (draft)
 
+Historical 1.1.0 candidate notes prepared for Partner Center. This is not a new
+submission draft for the published 1.1.1 update. Consult the
+[current release record](release-1.1.md) before reusing candidate-specific text.
+
+
 Prepared for owner review and adaptation to Partner Center's notes for
 certification. This document does not submit the package or authorize publishing.
 Complete the other release gates in [msix-release.md](msix-release.md) first.

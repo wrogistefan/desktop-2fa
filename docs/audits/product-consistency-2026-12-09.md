@@ -63,7 +63,7 @@ successful listing inspection.
 | --- | --- | --- | --- | --- |
 | F01 UPDATE REQUIRED | `README.md` introduction/features/install | Presents 1.0.0 as current; pins pip; does not lead with Store. | Introduce the Windows authenticator and Store first; distinguish the older Inno and PyPI channels. | HIGH |
 | F02 UPDATE REQUIRED | `README.md` screenshots | Five terminal images and old About version compete with the GUI. | Show existing reviewed Store-era account/QR captures; link historical galleries rather than embedding them all. Do not edit screenshot pixels. | HIGH |
-| F03 UPDATE REQUIRED | `README.md` documentation links | Current help points to immutable old GitHub blobs. Links can work while serving stale instructions. | Use repository-relative links for maintained guidance; retain immutable links in provenance records. | HIGH |
+| F03 UPDATE REQUIRED | `README.md` documentation links | Current help points to immutable old GitHub blobs. Links can work while serving stale instructions. | Use maintained branch links for current guidance, absolute GitHub URLs in README because PyPI also renders it; retain immutable links in provenance records. | HIGH |
 | F04 UPDATE REQUIRED | `README.md` project tree | Describes `app/` as dormant module paths. | Identify the actual Qt GUI under `app/`. | HIGH |
 | F05 UPDATE REQUIRED | `docs/windows-user-guide.md` | Calls Store outside scope and describes only 1.0.0 Inno installation. | Document Store as primary; keep a clearly separate historical direct-installer route and its signing warning. | HIGH |
 | F06 UPDATE REQUIRED | `docs/README.md` | 1.0-era release focus, implemented GUI work called previews, transfer called unimplemented. | Group current user, maintainer and historical/design references. Describe transfer as experimental and unaccepted. | HIGH |
@@ -89,12 +89,25 @@ successful listing inspection.
 | F26 UPDATE REQUIRED | `docs/design/gui-accounts.md`, `docs/design/vault-file-extension.md`, `docs/codex/*.md`, `packaging/msix/Assets/README.md` | Some have no local Markdown inbound link; some are referenced as code paths or in external GitHub links. | Improve index navigation selectively; do not call them definitively orphaned. Codex copies are reference instructions, not automatically authoritative. | MEDIUM |
 | F27 ACTIVE | `packaging/legal/runtime/**`, `native/transfer/**` | Third-party version references and copied sources are protected inputs. | Preserve verbatim and use their manifests/verifiers, not editorial replacement. | HIGH |
 | F28 UPDATE REQUIRED | `README.md` Basic Usage and noninteractive examples | Secrets/passwords in argv shown before safer interactive usage. | Prefer hidden interactive add and the existing password-file guide; keep exact CLI contracts in the manual. | HIGH |
+| F29 UPDATE REQUIRED — deferred | `native/README.md` opening | Says nothing loads the native library yet, despite the explicit experimental adapter/configurator. | Correct alongside the separate transfer stabilization branch; do not merge its runtime or source-pin changes into this audit. Preserve experimental and paired-acceptance limits. | HIGH |
+| F30 UPDATE REQUIRED | `docs/ux.md:13` | Calls GUI future work and applies the CLI UX contract to that future GUI. | Identify the existing GUI workflow/design records separately, preserving CLI contract and shared vault safety. | HIGH |
 
 Local link scan initially reported two `Get-AppxPackage` paths: both are
 PowerShell expressions inside fenced code, not broken Markdown links. The scan
 must exclude fenced code. There is no confirmed dead local file target from
 that initial set. Fragment slugs and remote permissions need separate checking;
 do not remove links merely because a scanner sees 403 or cannot render them.
+
+No byte-identical document duplicates were found among the 95 authored documents
+at the baseline. Conceptual overlap remains between README, manual and Windows
+guide; resolve it through an authoritative guide and concise links, not blind
+file merging. The initial local-Markdown inbound scan identified 13 navigation
+candidates: `BRANDING.md`, the release-0.10.0 capture README, five archive reports,
+the two `docs/codex` instruction copies, `docs/design/gui-accounts.md`,
+`docs/design/vault-file-extension.md`, `docs/msix-roadmap.md` and the MSIX asset
+README. Some have immutable GitHub links, code-path references or deliberate
+tooling use. These are not proven orphaned files. Archive/index/branding
+navigation corrections address the safe subset.
 
 ## Phase 2 — positioning review
 
@@ -109,8 +122,9 @@ do not remove links merely because a scanner sees 403 or cannot render them.
 | Landing page, direct read | Current Store/GUI launch messaging. | KEEP. | The cached terminal/future-GUI extraction is stale. No blind site rewrite. |
 | Transfer and native docs | Experimental protocol and partially accepted host builds. | KEEP this scope. | Product maturity does not imply transfer readiness or PQ readiness. |
 
-Exact requested English phrases `future GUI`, `upcoming desktop version` and
-`planned Windows support` were not found in the authored document scan. Relevant
+The exact phrase `future GUI` occurs at baseline `docs/ux.md:13` and requires
+the F30 scope correction. `upcoming desktop version` and `planned Windows support`
+were not found in the authored document scan. Relevant
 semantic matches include the AGENTS full-GUI denial, docs-index GUI previews,
 development source-run preview, and roadmap future release wording. All
 `preview`, `experimental`, `not implemented`, `planned`, roadmap and release
@@ -173,7 +187,7 @@ by the mere presence of a candidate label.
 | 1 — first impressions | README Store/GUI lead, concise install, GUI gallery, current local help (F01–F04, F28) | LOW | Review wording against release record; inspect selected images and target paths. |
 | 1 — first impressions | Windows Store onboarding and separate Inno route (F05) | LOW | Check channel/signing distinction and existing guide recovery text. |
 | 1 — external metadata | Recommend GitHub About correction | LOW technical, public edit | Preview exact copy; no external update made in this task. |
-| 2 — consistency | Index/manual/security/privacy/crypto version and status wording (F06–F11) | LOW | Preserve contracts and hash evidence; diff review and local links. |
+| 2 — consistency | Index/manual/security/privacy/crypto version and status wording, CLI/GUI scope (F06–F11, F30) | LOW | Preserve contracts and hash evidence; diff review and local links. |
 | 2 — contributor guidance | AGENTS GUI module correction (F08) | LOW | Compare real entry points and optional GUI dependency in pyproject. |
 | 2 — maintenance docs | Branding and current source-run distinction (F12, F16) | LOW | Verify resource paths; don't invent missing SVGs. |
 | 3 — organization | In-place historical banners, archive index links (F13–F15, F17, F24) | LOW | No moves; keep body evidence and incoming links. |
@@ -189,3 +203,56 @@ version/status and historical navigation third. No automatic archive moves,
 deletions, screenshot regeneration, release/publication, GitHub metadata edits
 or site deployment. No test claim is inferred from this plan; executed checks
 and remaining limitations will be recorded after edits.
+
+## Applied changes and verification
+
+The safe editorial subset is implemented on this audit branch:
+
+- README now leads with the Windows GUI and Store installation, keeps CLI/Textual
+  as an additional channel, uses unpinned pip installation and links to historical
+  galleries. Existing Store account/QR captures replace the embedded old gallery;
+  no image bytes were regenerated. Maintained absolute README URLs also work when
+  the README is rendered outside GitHub, such as on PyPI; their local target
+  paths were checked. This does not publish an updated PyPI page.
+- Windows onboarding separates Store signing/install/update/private-storage
+  behavior from the older unsigned Inno installer. Existing account/recovery
+  procedures remain. The manual and index distinguish the 1.1.1 Store update
+  from the separately published 1.0.0 Python channel.
+- Contributor instructions now identify the actual GUI. Security/privacy/crypto
+  and CLI UX introductions describe the delivered scope without changing
+  cryptographic parameters, data practices, CLI behavior or release evidence.
+- Branding paths identify actual application resources. Development guidance
+  distinguishes the current source run from historical feature-preview scripts.
+- Nine historical records gained in-place scope banners; the archive index
+  gained links. No file was moved or deleted. F29 native-status wording remains
+  deferred to the independent transfer branch. GitHub About copy remains a
+  recommendation, and the already-current landing page is unchanged.
+
+Executed checks:
+
+- Direct HTTP checks: all 191 baseline URL rows returned 200; content, fragments
+  and authenticated views are not implied by that result.
+- Markdown parser target check after edits: **370 file/directory/image targets**,
+  including README maintained-branch URLs mapped to local paths, **zero missing**.
+  An earlier simple check misclassified a valid directory link; the corrected
+  check accepts directory targets. A separate slug-based check inspected **36
+  local Markdown fragment targets**, with no missing anchor candidates. This is
+  an approximation of GitHub heading slugs, not browser testing of every renderer.
+- Capture provenance: **17 present images** (six selected Store images and eleven
+  windows-v1 images) match their existing capture-report SHA256 values. The Store
+  report also lists unselected views; their absence from that directory is
+  documented and is not reported as missing submission assets. Historical source
+  hashes were not revalidated against current source.
+- All six audit CSV files have consistent row/column schemas. Snapshot hashes and
+  line references describe the pre-edit baseline, not the resulting documentation.
+- Changed-path guard confirms Markdown/CSV only; no application, workflow,
+  packaging, native, fixture or screenshot content changed.
+- `git diff --check` passes. Git's LF/CRLF conversion notices are not whitespace
+  failures. No application tests, GUI capture run, Store installation, Watch
+  builds/device tests, new CI run or release operation was performed for this
+  documentation-only task.
+
+Remaining work is intentionally review-dependent: actual archive relocation,
+asset deletion/provenance, full image OCR/recapture, external metadata changes
+and transfer readiness. None is claimed complete because the editorial fixes
+passed link/whitespace checks.
