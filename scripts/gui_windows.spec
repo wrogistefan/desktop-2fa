@@ -7,12 +7,14 @@ from PyInstaller.utils.hooks import copy_metadata
 # PyInstaller defines SPECPATH as the directory containing this spec (scripts/).
 root = Path(SPECPATH).parent
 sys.path.insert(0, str(root / "scripts"))
-from gui_windows_build import RUNTIME_DISTRIBUTIONS, prepare, keep_qt_data
+from gui_windows_build import RUNTIME_DISTRIBUTIONS, prepare, keep_qt_data, transfer_artifact
 from runtime_legal import source_files
 
 work = root / "build/windows-executable"
 prepare(root, work)
-datas = []
+native = transfer_artifact(root)
+datas = [(source, str(Path(relative).parent)) for source, relative in native.items() if not source.endswith(".dll")]
+binaries = [(source, str(Path(relative).parent)) for source, relative in native.items() if source.endswith(".dll")]
 for distribution in RUNTIME_DISTRIBUTIONS:
     datas += copy_metadata(distribution, recursive=True)
 for suffix in ("ts", "qm"):
@@ -30,9 +32,10 @@ analysis = Analysis(
     [str(root / "scripts/gui_shell.py")],
     pathex=[str(root / "src")],
     datas=datas,
+    binaries=binaries,
     hookspath=[str(work / "hooks")],
-    excludes=["desktop_2fa.transfer", "desktop_2fa.ui_textual", "desktop_2fa.cli",
-              "textual", "zeroconf", "ifaddr", "mypy", "pydantic.mypy", "pydantic.v1.mypy",
+    excludes=["desktop_2fa.ui_textual", "desktop_2fa.cli",
+              "textual", "mypy", "pydantic.mypy", "pydantic.v1.mypy",
               "pytest", "black", "ruff", "PyInstaller", "rich", "pygments",
               "markdown_it", "linkify_it", "PySide6.QtNetwork",
               "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtPdf",

@@ -305,7 +305,7 @@ def test_review_unknown_retry_saved_and_network_does_not_renew_idle(monkeypatch)
             app._last_activity = time.monotonic()
             idle_start = app._last_activity
             transfer.emit(Phase.REVIEW, Outcome.UNKNOWN)
-            assert "does not confirm saving" in str(
+            assert "not yet confirmed saved" in str(
                 screen.query_one("#transfer-state", Label).render()
             )
             transfer.emit(Phase.RETRY, Outcome.UNKNOWN)
@@ -569,5 +569,41 @@ def test_code_deadline_clears_input_and_second_prompt_is_rejected(monkeypatch):
             assert screen._prompt is None
             assert screen.query_one("#transfer-code", Input).value == ""
             assert screen.query_one("#transfer-code", Input).disabled
+
+    asyncio.run(run())
+
+
+def test_transfer_errors_are_actionable_in_preview_and_peer_status(monkeypatch):
+    from dataclasses import replace
+
+    from desktop_2fa.transfer.protocol.codec import ErrorCode
+
+    app, instances = make_app(monkeypatch)
+
+    async def run():
+        async with app.run_test(size=(120, 55)) as pilot:
+            screen = await open_screen(app, pilot)
+            screen.preview()
+            assert "between 1 and 50" in str(
+                screen.query_one("#transfer-error", Label).render()
+            )
+            controller = await begin(screen, instances)
+            controller.emit(Phase.ENDED, Outcome.UNKNOWN)
+            screen.changed(
+                replace(
+                    controller.status,
+                    conversation=replace(
+                        controller.snapshot,
+                        rejection_code=ErrorCode.UNSUPPORTED_VERSION,
+                    ),
+                ),
+                screen._epoch,
+            )
+            assert "incompatible transfer versions" in str(
+                screen.query_one("#transfer-error", Label).render()
+            )
+            assert "may have been added" in str(
+                screen.query_one("#transfer-state", Label).render()
+            )
 
     asyncio.run(run())

@@ -3,7 +3,9 @@
 import ast
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
+import os
 import platform
 import re
 import struct
@@ -24,14 +26,13 @@ RUNTIME_DISTRIBUTIONS = (
     "pydantic",
     "pyperclip",
     "zxcvbn-python",
+    "zeroconf",
+    "ifaddr",
 )
 FORBIDDEN_MODULES = (
-    "desktop_2fa.transfer",
     "desktop_2fa.ui_textual",
     "desktop_2fa.cli",
     "textual",
-    "zeroconf",
-    "ifaddr",
     "mypy",
     "pydantic.mypy",
     "pydantic.v1.mypy",
@@ -76,6 +77,26 @@ def verify_windows_manifest(data: bytes) -> None:
         "uiAccess": "false",
     }:
         raise ValueError("EXE must run asInvoker without UI access")
+
+
+def transfer_artifact(root: Path) -> dict[str, str]:
+    """Explicit trusted build input, validated with the wheel's existing policy."""
+    directory = os.environ.get("D2FA_NATIVE_ARTIFACT")
+    if directory is None:
+        return {}  # Preserve ordinary non-transfer builds; never search for a DLL.
+    if not directory:
+        raise ValueError(
+            "D2FA_NATIVE_ARTIFACT must name a production artifact directory"
+        )
+    spec = importlib.util.spec_from_file_location(
+        "d2fa_native_build_hook", root / "native/wheel_hook.py"
+    )
+    if spec is None or spec.loader is None:
+        raise ValueError("Native artifact verifier unavailable")
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    _, mapping = hook.artifact_files(root, Path(directory), windows_pe=True)
+    return mapping
 
 
 def forbidden_module(name: str) -> bool:
@@ -368,6 +389,22 @@ def verify(root: Path) -> dict:
         raise ValueError("Missing required Qt native dependency")
     internal = folder / "_internal"
     verify_payload(root, internal)
+    native = transfer_artifact(root)
+    private = internal / "desktop_2fa/transfer/_native"
+    actual = (
+        {p.relative_to(internal).as_posix() for p in private.rglob("*") if p.is_file()}
+        if private.exists()
+        else set()
+    )
+    if private.is_symlink() or actual != set(native.values()):
+        raise ValueError("Unexpected private native transfer inventory")
+    for source, relative in native.items():
+        if (internal / relative).is_symlink() or (
+            internal / relative
+        ).read_bytes() != Path(source).read_bytes():
+            raise ValueError(
+                "Packaged native transfer component differs from reviewed input"
+            )
     for lang in ("en", "pl", "de", "it", "ja"):
         for suffix in ("ts", "qm"):
             relative = Path(f"desktop_2fa/app/translations/{lang}.{suffix}")

@@ -199,6 +199,12 @@ def decode_secret(secret: str) -> bytes:
 
 @dataclass(frozen=True, slots=True, repr=False)
 class Account:
+    """One wire TOTP record; local constructors do not imply validation.
+
+    item_id is a batch-local random identifier, never a persistent vault ID.
+    to_wire preserves parameters and names; parse_account validates the result.
+    """
+
     item_id: str
     issuer: str
     account: str

@@ -186,6 +186,9 @@ def encode_message(
 
 def match_receipt(message: Message, offer: Offer) -> None:
     """Validate an exact partition against this offer; REVIEW is still not saved."""
+    # Public DTO constructors are not a trust boundary. Derive IDs and account
+    # membership from the exact bytes whose digest the receiver acknowledges.
+    offer = parse_offer(offer.payload)
     obj = message.data()
     # Revalidate owned data, including callers constructing Message themselves.
     checked = parse_application(json_bytes(obj), sender="watch")

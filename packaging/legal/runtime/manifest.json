@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "python": "3.13.11",
-  "requirements_sha256": "8f799317ab99aa553525c529cc04a3aaa29172f021c427a20668295404220bf4",
+  "requirements_sha256": "3865921da4c1bd396bc4ed411d5b5db585a86e51527503076cc771b3833e25da",
   "files_sha256": {
     "other/Argon2-LICENSE.txt": "ac36638bcfcedb75441a5daeeaf4ef75b565911712583c272830e9fa7fddb590",
     "other/LLVM-reference.txt": "7654b11811643603cba18afe09562a26777f529400a2b81d3c9dce482d974b0c",
@@ -661,6 +661,8 @@
     "rust-reference/uuid-1.23.4/LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
     "rust-reference/uuid-1.23.4/LICENSE-MIT": "436bc5a105d8e57dcd8778730f3754f7bf39c14d2f530e4cde4bd2d17a83ec3d",
     "rust-reference/zmij-1.0.6/Cargo.toml": "bb818ca59f67899fe335501ddba7c1222537aa739f080d8cd0e322a1aa8b8336",
-    "rust-reference/zmij-1.0.6/LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    "rust-reference/zmij-1.0.6/LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+    "other/zeroconf-0.154.0-COPYING.txt": "8198ac074cd4ecb33592d915682dd9da60eaaf39f3f8f327dfdf1696f1ca247e",
+    "other/ifaddr-0.2.0-LICENSE.txt": "8700856576ae2bc80c63bc970250510d9213fb02fed006d5f22742c9ddde24d7"
   }
 }

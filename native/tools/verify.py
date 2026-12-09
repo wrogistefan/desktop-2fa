@@ -139,15 +139,45 @@ def inspect_exports(library: Path) -> set[str]:
     return parse_exports(output, sys.platform)
 
 
+def inspect_windows_pe(library: Path) -> set[str]:
+    """Inspect a developer-supplied PE without loading it or requiring VS tools."""
+    import pefile
+
+    with pefile.PE(str(library), fast_load=True) as image:
+        if (
+            image.FILE_HEADER.Machine != 0x8664
+            or not image.FILE_HEADER.Characteristics & 0x2000
+        ):
+            raise ValueError("Expected an x64 native transfer DLL")
+        image.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"]]
+        )
+        symbols = image.DIRECTORY_ENTRY_EXPORT.symbols
+        if any(
+            symbol.name is None or symbol.forwarder is not None for symbol in symbols
+        ):
+            raise ValueError("Unexpected ordinal or forwarded native export")
+        return {symbol.name.decode("ascii") for symbol in symbols}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path)
+    parser.add_argument(
+        "--windows-pe",
+        action="store_true",
+        help="Use the build environment's pefile inspector",
+    )
     parser.add_argument("--watch-source", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     verify_sources(root, args.watch_source)
     if args.library:
-        verify_exports(inspect_exports(args.library))
+        verify_exports(
+            inspect_windows_pe(args.library)
+            if args.windows_pe
+            else inspect_exports(args.library)
+        )
     print(
         "PASS: pinned native sources" + (" and production ABI" if args.library else "")
     )

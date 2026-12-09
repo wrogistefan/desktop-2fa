@@ -52,6 +52,8 @@ async def _worker(
 
 @dataclass(frozen=True, repr=False)
 class CodePrompt:
+    """Bound participant IDs and absolute monotonic deadline for masked input."""
+
     session_id: str
     watch_id: str
     deadline: float

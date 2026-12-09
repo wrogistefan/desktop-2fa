@@ -31,7 +31,9 @@ def host_target() -> tuple[str, str]:
         raise ValueError("Unverified native wheel host") from None
 
 
-def artifact_files(root: Path, directory: Path) -> tuple[str, dict[str, str]]:
+def artifact_files(
+    root: Path, directory: Path, *, windows_pe: bool = False
+) -> tuple[str, dict[str, str]]:
     if not directory.is_absolute() or directory.is_symlink() or not directory.is_dir():
         raise ValueError("Native artifact must be an explicit absolute directory")
     filename, tag = host_target()
@@ -70,6 +72,7 @@ def artifact_files(root: Path, directory: Path) -> tuple[str, dict[str, str]]:
             str(root / "native/tools/verify.py"),
             "--library",
             str(directory / filename),
+            *(["--windows-pe"] if windows_pe else []),
         ],
         check=True,
         shell=False,

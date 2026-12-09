@@ -61,3 +61,30 @@ Remember/cache unlock, remotely request migration, extend its 60-second idle
 policy with network traffic, or assume screen locking can undo a started save.
 Pending Watch UI/network/lifecycle integration and wrapper/profile security
 review block real-secret acceptance independently of Desktop CI.
+
+## Desktop validation and errors
+
+The configurator displays fixed, actionable messages for invalid selections,
+unsupported versions and validated Watch refusals. It preserves the separate
+saved/not-saved/unknown outcome: even a storage or protocol error cannot prove
+rollback. Directly constructed DTO metadata is not authoritative; receipt
+matching reparses the exact OFFER bytes. See the
+[developer guide](developer-guide.md) for object ownership and versioning.
+
+
+## Qt composition
+
+The Qt configurator uses the same codec, native authentication and session
+policy as Textual. It does not implement a second protocol or weaken native
+library loading. Its worker owns the asyncio loop, code future and session;
+only bounded controls and fixed, secret-free observations cross the Qt boundary.
+Lock/close drops source/widget references immediately and requests withdrawal;
+Qt owners survive until cleanup joins. Application event-loop exit also joins
+workers. No forced thread termination or guaranteed Python memory erasure is
+claimed. Five-minute user-input inactivity applies to the temporary source too.
+
+Synthetic receiver tools connect only to loopback and use explicit synthetic
+accounts. They retain receipts only in process memory, so their successful
+commit/retry tests are not evidence of Watch durable storage, local consent or
+Android lifecycle behavior. They reuse the real pinned C ABI/profile rather
+than substitute plaintext or a weaker TLS implementation.

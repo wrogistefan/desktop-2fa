@@ -426,3 +426,17 @@ session metadata only; discovery does not authenticate a peer. Cancellation
 joins advertisement cleanup, with bounded goodbye and emergency socket closure.
 The LAN owner and experimental Textual configurator compose these foundations;
 paired acceptance and compiler-free distribution remain pending.
+
+
+## Qt Watch transfer
+
+Repository builds include opt-in Qt transfer of selected TOTP accounts over the
+same authenticated LAN backend as Textual. This operation never exports the
+Desktop vault password or encrypted vault file. See the [transfer threat
+model](transfer/security.md) for native authentication, discovery metadata,
+outcome uncertainty, worker ownership and cleanup boundaries. Five-minute
+input-idle lock covers the temporary source without a vault too. Product
+operation needs the installation's private native component; no runtime DLL
+search, download, insecure fallback or automatic network listener is added.
+Physical Watch acceptance and independent native composition review remain
+separate from synthetic Desktop tests.

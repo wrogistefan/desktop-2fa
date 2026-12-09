@@ -32,6 +32,7 @@ from .localization import Localization
 from .password_policy import check_creation_password
 from .qr_import import QrImportForm
 from .vault_session import VaultFailure, VaultSession
+from .watch_transfer import WatchTransfer
 from .window import DesktopWindow, NavigationButton, text
 
 FAILURE_TEXT = {
@@ -145,6 +146,16 @@ class VaultWindow(DesktopWindow):
         self.import_button = NavigationButton()
         self.import_button.clicked.connect(self.show_qr_form)
         success.addWidget(self.import_button)
+        self.transfer_button = NavigationButton()
+        self.transfer_button.clicked.connect(self.show_transfer)
+        success.addWidget(self.transfer_button)
+        self.temporary_transfer_button = NavigationButton()
+        self.temporary_transfer_button.clicked.connect(self.show_temporary_transfer)
+        welcome.insertWidget(2, self.temporary_transfer_button)
+        self.watch_transfer = WatchTransfer(self)
+        self.watch_transfer.ready_to_close.connect(self._transfer_finished)
+        self.watch_transfer.outcome_notice.connect(self.set_notice)
+        self._closing_transfer = False
         self.add_form = AddAccountForm()
         self._form_pages.addWidget(self.add_form)
         self.add_form.save_requested.connect(self.submit_account)
@@ -571,6 +582,7 @@ class VaultWindow(DesktopWindow):
         self.retranslate()
 
     def lock_session(self) -> None:
+        self.watch_transfer.shutdown()
         self.clear_inputs()
         self.add_form.reset()
         self.reset_change()
@@ -588,6 +600,14 @@ class VaultWindow(DesktopWindow):
 
     def session_changed(self) -> None:
         unlocked = self.session.vault is not None
+        if not unlocked and self._was_unlocked:
+            self.watch_transfer.shutdown()
+        self.transfer_button.setEnabled(
+            unlocked and not self.session.busy and not self.session.closing
+        )
+        self.temporary_transfer_button.setEnabled(
+            not self.session.busy and not self.session.closing
+        )
         if self._copying and not self.session.busy:
             self._copying = False
             if self.session.failure is None and self.session.completed_path is not None:
@@ -735,6 +755,7 @@ class VaultWindow(DesktopWindow):
             self.session.vault is not None
             or self.session.busy
             or self.backups.mode is not None
+            or self.watch_transfer.active
         ) and time.monotonic() - self._last_input >= 300:
             self.lock_session()
 
@@ -777,6 +798,8 @@ class VaultWindow(DesktopWindow):
         if not hasattr(self, "lock_button"):
             return
         self.add_button.setText(text("Add account"))
+        self.transfer_button.setText(text("Send accounts to Watch"))
+        self.temporary_transfer_button.setText(text("Temporary Watch transfer"))
         self.import_button.setText(text("Import QR"))
         self.qr_form.retranslate()
         self.backups.retranslate()
@@ -836,6 +859,12 @@ class VaultWindow(DesktopWindow):
         self.accounts.retranslate()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        self._closing_transfer = True
+        if not self.watch_transfer.shutdown():
+            self.accounts.shutdown()
+            self.session.shutdown()
+            event.ignore()
+            return
         self.clear_inputs()
         self.backups.reset()
         self._copying = False
@@ -858,3 +887,21 @@ class VaultWindow(DesktopWindow):
         if application is not None:
             application.removeEventFilter(self)
         super().closeEvent(event)
+
+    def show_transfer(self) -> None:
+        if (
+            self.session.vault is not None
+            and not self.session.busy
+            and not self.session.closing
+        ):
+            if self.watch_transfer.begin(self.session.vault.entries):
+                self._last_input = time.monotonic()
+
+    def show_temporary_transfer(self) -> None:
+        if not self.session.busy and not self.session.closing:
+            if self.watch_transfer.begin(None):
+                self._last_input = time.monotonic()
+
+    def _transfer_finished(self) -> None:
+        if self._closing_transfer:
+            self.close()
