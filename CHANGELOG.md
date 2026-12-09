@@ -7,18 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Windows builds retain reviewed third-party license/notice materials and
-  version-matched Qt/PySide corresponding sources; packaging rejects missing or
-  changed reviewed materials. Existing acceptance artifacts remain immutable.
-
-- Microsoft Store MSIX candidate build with pinned Microsoft SDK tools, validated
-  Partner Center identity, verified PyInstaller payload and generated approved
-  artwork. Packaged GUI launches preserve the Windows-assigned taskbar identity.
-  Store certification and installed MSIX lifecycle acceptance remain release gates.
-- Windows GUI builds explicitly declare PerMonitorV2 DPI awareness and verify
-  the embedded executable manifest. MSIX acceptance reports inspect WACK XML
-  results instead of relying on its exit code alone; new handoffs use English
-  instructions.
+- Planned 1.1.1: update Windows Pydantic/core and required typing dependencies
+  for the PyO3 findings in #171; refresh Rust legal references and raise the
+  Python Pydantic floor. Validation and replacement MSIX acceptance remain pending.
+  Vault format and cryptographic parameters are unchanged.
 
 Experimental transfer work below remains outside Windows desktop v1.0 support.
 It is not a claim that the ordinary wheel or Windows installer can transfer to Watch.
@@ -81,6 +73,26 @@ It is not a claim that the ordinary wheel or Windows installer can transfer to W
   controlled updates, Desktop architecture/threat model, Textual integration,
   compatibility, test gates and implementation roadmap. No transfer runtime,
   CLI command or vault migration is introduced.
+
+## [1.1.0] ? 2026-12-09
+
+- Windows builds retain reviewed third-party license/notice materials and
+  version-matched Qt/PySide corresponding sources; packaging rejects missing or
+  changed reviewed materials. Existing acceptance artifacts remain immutable.
+
+- Microsoft Store MSIX distribution with pinned Microsoft SDK tools, validated
+  Partner Center identity, verified PyInstaller payload and generated approved
+  artwork. Packaged GUI launches preserve the Windows-assigned taskbar identity.
+  Synthetic installed acceptance is recorded; Store-signed acceptance remains separate.
+- Windows GUI builds explicitly declare PerMonitorV2 DPI awareness and verify
+  the embedded executable manifest. MSIX acceptance reports inspect WACK XML
+  results instead of relying on its exit code alone; new handoffs use English
+  instructions.
+
+- Microsoft Store certification completed and the maintainer initiated Store
+  publication. GitHub Release 1.1.0 preserves the accepted MSIX source and bytes.
+  Dependency findings remain open for the next patch; see the
+  [release record](docs/release-1.1.md). No new Inno installer or PyPI release.
 
 ## [1.0.0] — 2026-12-06
 

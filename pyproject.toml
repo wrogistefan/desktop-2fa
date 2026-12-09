@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "desktop-2fa"
-version = "1.1.0"
+version = "1.1.1"
 description = "Secure offline 2FA desktop authenticator"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -24,7 +24,7 @@ classifiers = [
 dependencies = [
     "argon2-cffi>=23.1.0",
     "cryptography>=51.0.1",
-    "pydantic>=2.0.0",
+    "pydantic>=2.14.4,<3",
     "rich>=13.0.0",
     "typer>=0.18.0",
     "click>=8.0.0",

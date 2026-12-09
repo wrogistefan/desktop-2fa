@@ -1,5 +1,8 @@
 # Desktop-2FA v1.0 — Windows user guide
 
+Current Store publication and dependency-patch status: see the
+[1.1 release record](release-1.1.md).
+
 Desktop-2FA stores time-based two-factor authentication accounts in an encrypted
 file on your computer. The Windows application works offline and does not need
 Python. It supports Windows 11 x64 and English, Polish, German, Italian and

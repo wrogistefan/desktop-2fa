@@ -1,7 +1,10 @@
 # MSIX release build and acceptance
 
-Target version: **1.1.0 / MSIX 1.1.0.0**. Status: implementation in progress;
-no Store certification or public MSIX availability is claimed.
+Published baseline: **1.1.0 / MSIX 1.1.0.0**; the maintainer confirmed certification
+and initiated Store publication on 2026-12-09. Current development target:
+**1.1.1 / MSIX 1.1.1.0**, with dependency-patch acceptance still pending.
+See the [current release record](release-1.1.md); earlier candidate checkpoints
+below retain their original scope and limitations.
 Roadmap: [#160](https://github.com/wrogistefan/desktop-2fa/issues/160),
 toolchain [#161](https://github.com/wrogistefan/desktop-2fa/issues/161),
 runtime [#162](https://github.com/wrogistefan/desktop-2fa/issues/162),
