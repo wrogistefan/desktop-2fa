@@ -1,5 +1,36 @@
 # Desktop-2FA 1.1 release record
 
+## Published 1.1.1 -- 2026-12-09
+
+The maintainer confirmed Microsoft Store certification of the update and initiated
+publication. [GitHub Release v1.1.1](https://github.com/wrogistefan/desktop-2fa/releases/tag/v1.1.1)
+is public and marked latest. Its tag points to exact build source
+`74de47ba9042e20a915662705c6543e0e1de5a39`; differences through merged PR #173
+only update this evidence document. The original MSIX was not rebuilt.
+
+- MSIX 1.1.1.0 x64 SHA256:
+  `4e835e5c24ac2e8080836705e265a9f3031fbda5c84dffe91c8a3c53576e4d6b`.
+- Public assets: unchanged unsigned Store-ingestion MSIX, its checksum and
+  original provenance. All candidate file hashes were rechecked before release;
+  GitHub's uploaded asset digest matches the local MSIX digest.
+- Install from [Microsoft Store](https://apps.microsoft.com/detail/9PJ2PJ2TS8K3).
+  The attached ingestion package is not a Store-signed sideload installer.
+- PR #173 CI gate and platform checks passed. Kilo reported no findings, excluding
+  generated legal-reference material; Sourcery skipped for review-size limits.
+- Initial post-merge CI run 48334997849 had an interrupted macOS 3.13 job;
+  dependent Windows artifacts were skipped and the gate failed. Failed jobs were
+  rerun. Do not equate this initial result with the successful PR checks.
+- The local full-suite GUI backup timeout and isolated passing rerun remain
+  recorded below; no cause or universal clean regression result is asserted.
+- No new Inno installer or PyPI publication. No Watch transfer or vault migration.
+- Certification/publication is the owner's report. Actual Store-signed install,
+  update and account access still require explicit acceptance under #165/#160.
+  Certification is not a security audit or a fresh clean WACK pass.
+
+The preparation checkpoints below are historical. Their publication-pending
+statements are superseded by this section; their hashes and test limitations
+remain unchanged.
+
 ## Published 1.1.0 -- 2026-12-09
 
 The maintainer confirmed Microsoft certification, initiated public Store
@@ -29,7 +60,7 @@ it does not resolve the dependency findings in
 - No new Inno installer, PyPI publication, Watch feature or vault migration is
   included. The 1.0.0 direct-download installer remains separately available.
 
-## Planned patch 1.1.1
+## Historical preparation of patch 1.1.1
 
 Application version 1.1.1 maps to MSIX 1.1.1.0, which is higher than 1.1.0.0.
 The patch updates the Windows pins to Pydantic 2.14.4, pydantic-core 2.50.5,
@@ -79,7 +110,7 @@ attempted full run had an absent temporary parent directory and is not valid
 regression evidence. The corrected run used a fresh workspace basetemp and
 disabled pytest's cache provider.
 
-## Local 1.1.1 candidate, not published
+## Historical local 1.1.1 candidate checkpoint
 
 - Exact build source: `74de47ba9042e20a915662705c6543e0e1de5a39`. Subsequent
   documentation-only commits do not relabel this candidate.
