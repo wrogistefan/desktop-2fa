@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from desktop_2fa.transfer.native import CHUNK, NativeError
+from desktop_2fa.transfer.native import CHUNK, NativeDisconnected, NativeError
 from desktop_2fa.transfer.protocol.codec import MAX_FRAME
 from desktop_2fa.transfer.protocol.framing import frame
 from desktop_2fa.transfer.protocol.messages import encode_message
@@ -246,6 +246,23 @@ def test_failures_preserve_only_static_reason(
         assert str(error.value) == "Transfer stream failed"
         assert error.value.__context__ is None
         assert connection.closed
+
+    asyncio.run(run())
+
+
+def test_authenticated_close_is_transport_loss_not_native_failure(monkeypatch) -> None:
+    def closed():
+        raise NativeDisconnected("Native transfer channel disconnected")
+
+    async def run() -> None:
+        stream, native, connection, deadline = setup()
+        monkeypatch.setattr(native, "read", closed)
+        with pytest.raises(StreamError) as error:
+            await stream.read_frame(deadline=deadline)
+        assert error.value.reason == Failure.TRANSPORT
+        assert stream.failure == Failure.TRANSPORT
+        assert connection.closed
+        assert error.value.__context__ is None
 
     asyncio.run(run())
 

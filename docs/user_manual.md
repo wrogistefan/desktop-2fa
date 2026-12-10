@@ -6,20 +6,42 @@ Python and the current desktop workflows. The CLI/Textual instructions below
 retain their existing command contracts; historical preview links record the
 development process, not the current Windows onboarding path.
 
-Selected-account transfer to Wear OS has an [experimental implementation](transfer/README.md),
-not an accepted end-user release. Its configurator is part of Textual, with no new
-transfer CLI. Local device-to-device transfer needs a LAN, not Internet or cloud
-services. It will leave Desktop accounts intact and require approval on Watch;
-the plan does not add synchronization or whole-vault replacement.
+Unreleased repository builds contain an [experimental Textual configurator](transfer/textual.md)
+under **Watch transfer / Ctrl+T**. The Qt Windows application also has
+**Send accounts to Watch** after unlocking a vault and **Temporary Watch transfer**
+on the locked landing screen. There is no transfer CLI. Transfer requires the private installed native component
+and a compatible Watch receiver; physical paired acceptance remains pending.
+This does not claim that the published Store or Python package can transfer accounts.
 
-Unreleased repository builds now contain an [experimental Textual configurator](transfer/textual.md)
-under **Watch transfer / Ctrl+T**. It can prepare copied vault selections or a
-temporary memory-only list, with explicit LAN selection and masked code/status
-screens. Transmission remains unavailable without the private native component;
-experimental [host-wheel checks](transfer/distribution.md), shared-core corrections and paired Watch acceptance
-are still pending. This is not a claim that the published Store or Python package can
-transfer accounts. Lock/quit or five minutes without input clears temporary data,
-including at the root screen without a vault. Keep service recovery codes.
+1. Unlock your vault, open Watch transfer (Textual) or Send accounts to Watch
+   (Qt), and select the accounts to
+   add. Alternatively, build a temporary memory-only list without a vault.
+2. Select your LAN IPv4 adapter and preview the selection. Each transfer accepts
+   1?50 eligible accounts; split larger vaults into separate selections. Empty
+   selections, duplicate names/secrets and unsupported settings are refused.
+3. Start the session. Open receiving on Watch; in manual mode enter the Desktop
+   address shown. Enter the eight-digit Watch code in Desktop when prompted.
+4. Review and approve the accounts on Watch. Wait for **Confirmed saved** on
+   Desktop. Review alone does not confirm saving. If the result is unknown,
+   accounts may already have been added; check status before an explicit retry.
+5. End the session when finished. Desktop accounts remain intact. Keep service
+   recovery codes. Lock/quit or five minutes without input clears temporary data,
+   including at the root screen without a vault.
+
+Both devices need a local network, without Internet or cloud services. This
+exports selected accounts in memory over the authenticated connection; it does
+not produce a Watch import file. Ordinary `d2fa export` creates a Desktop backup,
+not a Watch transfer payload. Error messages explain invalid selections,
+incompatible transfer versions and Watch refusals; the displayed outcome remains
+authoritative. There is no synchronization, whole-vault replacement or restart
+recovery. See the [Desktop review](transfer-desktop-review.md) for limitations.
+
+For experimental Watch transfer builds, an orderly authenticated TLS close can
+use the existing reconnect/status flow within the original session limits.
+It does not confirm saving or undo it. Do not start a new transfer merely because
+the result is unknown; follow the existing status/explicit-retry guidance. This
+requires rebuilt native components from the coordinated lifecycle pin; see the
+[developer checkpoint](transfer/native-lifecycle-update.md).
 
 ## Overview
 

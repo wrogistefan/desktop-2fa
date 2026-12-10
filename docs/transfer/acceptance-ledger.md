@@ -116,7 +116,41 @@ This reused the existing virtual environment's dependencies; it was not a fresh
 dependency-environment or compiler-free native-wheel qualification. No vault,
 native handshake, external download or Watch change was involved.
 
+## Local stabilization follow-up — 2026-12-09
+
+The [local stabilization record](stabilization.md) records 444 focused regression
+passes, real native simulator/expanded Qt checks, five completed-transcript
+replay/concurrent-session campaigns and 13 hostile-authentication cases repeated
+five times on Windows. The replay gate needed an expected TCP-reset cleanup fix;
+its independent Desktop rejection checks remain intact. Historical deferred
+statements above describe their original checkpoints. T6 remains PARTIAL: this
+slice is not the complete MITM campaign or cross-platform/product acceptance.
+No shared native source/pin or Watch code changed. The [PQ assessment](pq-transition.md)
+is planning only and does not change the existing profile or its security claims.
+
+Subsequent S2 work imports the already committed Watch #81 lifecycle fix and
+adapts Desktop recoverable-close handling; see the [dated import record](native-lifecycle-update.md).
+That record separates fresh Linux/WSL native checks from the preceding Windows
+DLL checkpoint. It supersedes the earlier statement that these shared-core
+fixes are absent from Watch, without claiming paired-device acceptance or
+closing any T0–T12 gate based on source import alone.
+
 ## Separate prepared physical stage — NOT RUN
+
+The [2026-12-10 host checkpoint](stabilization.md#host-checkpoint--2026-12-10)
+adds passing three-host/JNI and Linux sanitizer/upstream evidence for source
+`2236cde` / Watch pin `4b0d132`. Authenticated-close and no-PSK rejection gates
+passed remotely; completed replay/session mixing and expanded Qt scenarios
+passed locally on the new Windows CI DLL. The newly wired three-host replay
+step has not run yet. Ordinary CI still has the recorded idle-test failure;
+its deterministic test correction requires a new run. These results advance
+T2/T5/T6/T7 evidence without completing their full product-endpoint matrices.
+
+At that checkpoint, T5 still lacked correct-PSK forbidden groups/ALPN, PSK-only
+exchange, resumption and early-data adversarial evidence. T6 still lacks the complete MITM campaign.
+No physical Watch, product JNI pending-write stress or durable receiver result
+is inferred from host success. The historical table above retains its original
+checkpoint scope.
 
 Use a dedicated synthetic vault/device and record model, API, app/core commits,
 OS/architecture/libc-or-CRT/CFFI versions and network conditions. Verify Wi-Fi
@@ -126,9 +160,58 @@ isolation, screen-off/lock, process death and interrupted storage. Measure 100
 authentications (median/p95, p95 target <=3s excluding human code entry). Confirm
 saved/unknown/status/retry behavior against durable receiver state.
 
-The existing Watch receiver/consent/storage integration and three shared-core
+At the original checkpoint, Watch receiver/consent/storage integration and three shared-core
 issues (graceful-disconnect credential retention, JNI pending-write buffer
-stability, missing product disconnect declaration) block this stage. They need
-separate reviewed Watch changes and a coordinated unchanged source/pin import.
+stability, missing product disconnect declaration) blocked this stage.
+Watch #81 subsequently supplied the native corrections; the current local
+[coordinated import](native-lifecycle-update.md) records Desktop changes and
+remaining validation. It does not complete receiver or paired-device acceptance.
 No personal Watch, real secrets or releases are authorized by this Desktop task.
 The parent and T03/T05/T06/T07 acceptance remain open.
+
+## Correct-PSK host follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#correct-psk-profile-checkpoint--2026-12-10)
+records green ordinary/native CI at `ab5f007`, including three-host replay.
+A separate local WSL production-ABI peer then passed 25 correct-PSK forbidden
+ALPN/group attempts bracketed by 50 successful controls. Rejection must come
+from Bob, not merely a failed client; follow-up I/O/restart must be blocked.
+Pinned source and production exports were verified. The new gate is wired into
+CI, with its own remote results pending; earlier host success does not include it.
+
+This advances only the ALPN/group slice of T5. Valid-imported-PSK TLS 1.2,
+certificate fallback, PSK-only exchange, resumption and early-data evidence remain
+open, as do the full T6 MITM matrix and physical receiver acceptance. Do not
+promote T5 or the historical T0–T12 table to PASS from this host slice.
+
+## Credential-binding follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#credential-binding-checkpoint--2026-12-10)
+records three-host success for the original correct-PSK gate at `fc7c534`.
+Ordinary CI's unavailable macOS runner and pending retry are recorded separately.
+Three new post-PAKE mutations (importer session ID, transcript order and PSK
+identity) passed locally in five campaigns, with matching controls before and
+after each attempt. The combined gate reports 25 profile and 15 binding rejections
+plus 80 controls; pinned sources and production ABI remain verified.
+
+The new binding cases deliberately change the imported credential, keeping the
+TLS profile valid. They advance T6 evidence without closing its full MITM matrix
+or counting as more correct-PSK T5 profile cases. Their remote CI result is
+pending. No physical Watch, durable receiver or PQ result is inferred.
+
+## Mandatory PSK-selection follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#mandatory-psk-selection-checkpoint--2026-12-10)
+records passing three-host binding CI at `3b33091` and the successful ordinary
+CI retry at `fc7c534`; ordinary CI at `3b33091` is separately queued.
+The local gate adds five reversed-role attempts: production Alice rejects a
+ServerHello with its PSK-selection extension removed. Only that plaintext
+message is delivered, avoiding a false pass from changed encrypted transcripts.
+Ten successful reversed-role controls bracket these attempts. The combined local
+result is 45 rejections and 90 controls, with source/ABI verification passing.
+
+This is partial T5 mandatory-selection evidence, not certificate-chain testing
+or closure of the complete fallback/resumption/early-data/PSK-only requirements.
+The public pinned client always offers PSK-DHE; extending that part of the matrix
+requires a separate harness. The new missing-selection case awaits remote CI.
+Historical T0–T12 results and physical-device gates retain their previous scope.

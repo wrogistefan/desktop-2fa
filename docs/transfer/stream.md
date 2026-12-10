@@ -6,6 +6,11 @@ a native context, chooses a peer, loads a library or starts PAKE. Native read
 and write state gates remain authoritative; application availability cannot be
 inferred from TCP, PAKE or discovery success.
 
+An authenticated native close_notify is classified as transport loss only when
+the adapter reports `NativeDisconnected` after successful credential retention.
+Other native failures remain fatal. This does not renew session deadlines or
+confirm a save; see the [coordinated lifecycle update](native-lifecycle-update.md).
+
 One complete-frame reader and one writer may run concurrently on one event
 loop. Additional readers/writers get static BUSY errors without replacing the
 operation already in flight. Every native operation runs in a joined worker,

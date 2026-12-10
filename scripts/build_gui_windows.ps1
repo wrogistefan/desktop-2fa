@@ -1,5 +1,9 @@
 # Repeatable onedir build; final installer/release pipeline are separate issues.
+param([string]$NativeArtifact)
 $ErrorActionPreference = 'Stop'
+if ($NativeArtifact) {
+    $env:D2FA_NATIVE_ARTIFACT = (Resolve-Path -LiteralPath $NativeArtifact).Path
+}
 if (-not (Test-Path -LiteralPath 'pyproject.toml')) {
     throw 'Run this script from the repository root.'
 }

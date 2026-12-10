@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from .pairing import Authenticated, _worker
+from .protocol.codec import ErrorCode
 from .session import (
     Action,
     Effect,
@@ -38,6 +39,8 @@ class Problem(StrEnum):
 
 @dataclass(frozen=True, repr=False)
 class Snapshot:
+    """Secret-free session observation; rejection is distinct from save outcome."""
+
     session_id: str
     generation: int
     phase: Phase
@@ -45,6 +48,7 @@ class Snapshot:
     review: Partition | None
     receipt: Partition | None
     problem: Problem | None
+    rejection_code: ErrorCode | None = None
 
     def __repr__(self) -> str:
         return "Snapshot(redacted)"
@@ -94,6 +98,7 @@ class Conversation:
             self.session.review,
             self.session.receipt,
             self._problem,
+            self.session.rejection_code,
         )
 
     def post(self, event: Event) -> bool:

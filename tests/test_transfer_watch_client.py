@@ -484,3 +484,22 @@ def test_local_cancel_shortens_pending_review_read_budget(monkeypatch) -> None:
         await owner.aclose()
 
     asyncio.run(run())
+
+
+def test_peer_refusal_survives_conversation_cleanup(monkeypatch):
+    from desktop_2fa.transfer.protocol.codec import ErrorCode
+
+    async def run():
+        conversation, session, source, owner, native, snapshots = setup(monkeypatch)
+        task = asyncio.create_task(conversation.run())
+        await hello(conversation)
+        conversation._stream.incoming.put_nowait(
+            payload("ERROR", code="VAULT_LOCKED", transfer_id=TX)
+        )
+        result = await asyncio.wait_for(task, 2)
+        assert result.rejection_code == ErrorCode.VAULT_LOCKED
+        assert result.outcome == Outcome.UNKNOWN
+        assert snapshots[-1].rejection_code == ErrorCode.VAULT_LOCKED
+        assert native.closed and session._offer is None
+
+    asyncio.run(run())

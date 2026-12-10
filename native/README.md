@@ -1,13 +1,18 @@
 # Shared transfer native source boundary (T02)
 
-Experimental developer builds only. Nothing imports/loads this library from the
-Desktop application yet. No listener, transfer UI, vault migration or new
-CLI command is enabled. Ordinary Python vault/TOTP operation needs no native
-checkout/compiler. End-user binary distribution and compiler-free installation
-remain T07; Python/JNI integration is T03.
+The native source boundary below remains pinned. Current repository builds
+have CFFI/session owners and opt-in Textual and Qt configurators. Source/pure
+installations without the private component refuse transfer while preserving
+ordinary vault/TOTP operation. Windows builds can explicitly include a reviewed
+production artifact. See the [current Desktop developer guide](../docs/transfer/developer-guide.md)
+for Qt, synthetic receiver and packaged-payload checks, and the
+[acceptance ledger](../docs/transfer/acceptance-ledger.md) for historical native
+and remaining paired/security gates. No release or physical Watch acceptance
+is implied by a local build.
 
 `transfer/` and `legal/WATCH-LICENSE` are unchanged source bytes from Watch
-commit `ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7`. The machine-readable
+commit `4b0d1326f1c84dc9a505e3da1a0a3ebe4ba08389` (the committed Watch
+lifecycle fix, imported unchanged locally). The machine-readable
 [source manifest](source-manifest.json) records each upstream path and SHA-256.
 Git attributes preserve bytes. The shared code uses BoringSSL exactly at
 `594a44291086dcc7cef06cabec4c0b47afd674c0`, original SPAKE2 + RFC9258 importer +
@@ -144,3 +149,11 @@ disconnect declaration stays a separate Watch dependency as described above.
 
 The experimental [CFFI owner and verification guide](adapter.md) describes
 explicit developer loading, bounded I/O and the remaining T03 acceptance gates.
+
+## Correct-PSK hostile profile peer
+
+The separate [TLS profile gate](profile-gate/README.md) pairs a synthetic Alice
+with the production Desktop C ABI and checks forbidden ALPN/group proposals.
+It does not modify the imported core or expose production keys. Consult the
+[stabilization ledger](../docs/transfer/stabilization.md) for executed results
+and the remaining forbidden-TLS and physical-device gates.

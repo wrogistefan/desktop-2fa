@@ -426,3 +426,23 @@ session metadata only; discovery does not authenticate a peer. Cancellation
 joins advertisement cleanup, with bounded goodbye and emergency socket closure.
 The LAN owner and experimental Textual configurator compose these foundations;
 paired acceptance and compiler-free distribution remain pending.
+
+
+## Qt Watch transfer
+
+The local [native lifecycle import](transfer/native-lifecycle-update.md) retains
+transfer credentials after authenticated close_notify only when the native
+disconnect operation succeeds. Fresh full TLS and the original session limits
+are still required. Fatal record/authentication failures destroy the context;
+no new wire profile, vault migration or PQ security claim is introduced.
+
+Repository builds include opt-in Qt transfer of selected TOTP accounts over the
+same authenticated LAN backend as Textual. This operation never exports the
+Desktop vault password or encrypted vault file. See the [transfer threat
+model](transfer/security.md) for native authentication, discovery metadata,
+outcome uncertainty, worker ownership and cleanup boundaries. Five-minute
+input-idle lock covers the temporary source without a vault too. Product
+operation needs the installation's private native component; no runtime DLL
+search, download, insecure fallback or automatic network listener is added.
+Physical Watch acceptance and independent native composition review remain
+separate from synthetic Desktop tests.

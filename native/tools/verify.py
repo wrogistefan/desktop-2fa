@@ -24,7 +24,7 @@ CORE_EXPORTS = frozenset(
         "d2fa_close",
     }
 )
-WATCH_COMMIT = "ff387fb6aaf3fa4316d4f10de3d0b6a24a7521d7"
+WATCH_COMMIT = "4b0d1326f1c84dc9a505e3da1a0a3ebe4ba08389"
 BORINGSSL_COMMIT = "594a44291086dcc7cef06cabec4c0b47afd674c0"
 
 
@@ -139,15 +139,51 @@ def inspect_exports(library: Path) -> set[str]:
     return parse_exports(output, sys.platform)
 
 
+def inspect_windows_pe(library: Path) -> set[str]:
+    """Inspect a developer-supplied PE without loading it or requiring VS tools."""
+    import pefile
+
+    with pefile.PE(str(library), fast_load=True) as image:
+        if (
+            image.FILE_HEADER.Machine != 0x8664
+            or not image.FILE_HEADER.Characteristics & 0x2000
+        ):
+            raise ValueError("Expected an x64 native transfer DLL")
+        image.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"]]
+        )
+        exports = getattr(image, "DIRECTORY_ENTRY_EXPORT", None)
+        if exports is None:
+            raise ValueError("Missing native export directory")
+        symbols = exports.symbols
+        if any(
+            symbol.name is None or symbol.forwarder is not None for symbol in symbols
+        ):
+            raise ValueError("Unexpected ordinal or forwarded native export")
+        try:
+            return {symbol.name.decode("ascii") for symbol in symbols}
+        except UnicodeDecodeError as error:
+            raise ValueError("Non-ASCII native export name") from error
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", type=Path)
+    parser.add_argument(
+        "--windows-pe",
+        action="store_true",
+        help="Use the build environment's pefile inspector",
+    )
     parser.add_argument("--watch-source", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     verify_sources(root, args.watch_source)
     if args.library:
-        verify_exports(inspect_exports(args.library))
+        verify_exports(
+            inspect_windows_pe(args.library)
+            if args.windows_pe
+            else inspect_exports(args.library)
+        )
     print(
         "PASS: pinned native sources" + (" and production ABI" if args.library else "")
     )

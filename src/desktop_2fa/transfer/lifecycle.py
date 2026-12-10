@@ -36,6 +36,8 @@ class Problem(StrEnum):
 
 @dataclass(frozen=True, repr=False)
 class Status:
+    """Public LAN/session observation without credentials or outgoing accounts."""
+
     conversation: Snapshot
     endpoint: Endpoint | None
     advertised: bool
@@ -108,6 +110,7 @@ class Transfer:
             self.session.review,
             self.session.receipt,
             self._snapshot.problem,
+            self.session.rejection_code,
         )
         live = self.session.phase != Phase.ENDED
         return Status(

@@ -16,8 +16,9 @@ from desktop_2fa.transfer.availability import load_installed_async
 from desktop_2fa.transfer.discovery import interfaces
 from desktop_2fa.transfer.lifecycle import Status, Transfer
 from desktop_2fa.transfer.pairing import CodePrompt
+from desktop_2fa.transfer.protocol.codec import ProtocolError
 from desktop_2fa.transfer.session import Action, Event, Outcome, Phase
-from desktop_2fa.ui_textual.transfer_source import Source, visible
+from desktop_2fa.ui_textual.transfer_source import Source, transfer_error, visible
 from desktop_2fa.vault.models import TotpEntry
 
 if TYPE_CHECKING:
@@ -131,7 +132,7 @@ class TransferScreen(ModalScreen[None]):
             with Horizontal(classes="dialog-actions"):
                 yield Button("Cancel request", id="transfer-cancel", disabled=True)
                 yield Button(
-                    "Retry identical offer", id="transfer-retry", disabled=True
+                    "Send same accounts again", id="transfer-retry", disabled=True
                 )
                 yield Button("Check saved status", id="transfer-status", disabled=True)
             with Horizontal(classes="dialog-actions"):
@@ -173,7 +174,11 @@ class TransferScreen(ModalScreen[None]):
                 Text(str(row.identity + 1)),
                 Text(row.label),
                 Text(row.parameters),
-                Text("Eligible" if row.issue is None else row.issue.value),
+                Text(
+                    "Ready to send"
+                    if row.issue is None
+                    else "Cannot send: check account details or TOTP settings"
+                ),
                 key=str(row.identity),
             )
         self.query_one("#transfer-count", Label).update(
@@ -292,6 +297,8 @@ class TransferScreen(ModalScreen[None]):
                 "Added only to temporary memory. Nothing saved to a vault."
             )
             self.refresh_source()
+        except ProtocolError as error:
+            self.query_one("#transfer-error", Label).update(transfer_error(error.code))
         except Exception:
             self.query_one("#transfer-error", Label).update(
                 "Invalid or duplicate temporary account. Use supported TOTP parameters and 1–50 unique accounts."
@@ -317,6 +324,9 @@ class TransferScreen(ModalScreen[None]):
                 selector.value, str
             )
             self.query_one("#transfer-error", Label).update("")
+        except ProtocolError as error:
+            self.invalidate_preview()
+            self.query_one("#transfer-error", Label).update(transfer_error(error.code))
         except Exception:
             self.invalidate_preview()
             self.query_one("#transfer-error", Label).update(
@@ -472,7 +482,7 @@ class TransferScreen(ModalScreen[None]):
             Phase.AUTHENTICATING: "Waiting for Watch connection / authentication…",
             Phase.HELLO: "Authenticated. Waiting for Watch…",
             Phase.REPLY: "Offer sent. Waiting for Watch review and local approval…",
-            Phase.REVIEW: "Watch is reviewing the accounts. REVIEW does not confirm saving.",
+            Phase.REVIEW: "Waiting for approval and saving on Watch. Accounts are not yet confirmed saved.",
             Phase.OFFLINE: "Connection lost. Waiting for Watch to resume; result is not yet confirmed.",
             Phase.STATUS: "Reconnected. Checking the saved status before any retry…",
             Phase.RETRY: "Watch reports UNKNOWN. This does not prove the accounts were never saved. Explicit identical retry requires Watch approval again.",
@@ -489,7 +499,11 @@ class TransferScreen(ModalScreen[None]):
         self.query_one("#transfer-state", Label).update(state)
         if previous_phase != snapshot.phase:
             self.query_one("#transfer-state").scroll_visible(animate=False)
-        if status.problem is not None or snapshot.problem is not None:
+        if snapshot.rejection_code is not None:
+            self.query_one("#transfer-error", Label).update(
+                transfer_error(snapshot.rejection_code)
+            )
+        elif status.problem is not None or snapshot.problem is not None:
             self.query_one("#transfer-error", Label).update(
                 "The session encountered a transfer/cleanup error. The outcome above is authoritative; no rollback is implied."
             )

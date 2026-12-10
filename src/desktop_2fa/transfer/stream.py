@@ -11,7 +11,7 @@ from collections.abc import Callable
 from enum import StrEnum
 from typing import TypeVar
 
-from .native import CHUNK, NativeError
+from .native import CHUNK, NativeDisconnected, NativeError
 from .pairing import Authenticated, _worker
 from .protocol.codec import MAX_FRAME, ProtocolError
 from .protocol.framing import frame
@@ -191,6 +191,8 @@ class Stream:
     def _reason(error: Exception) -> Failure:
         if isinstance(error, StreamError):
             return error.reason
+        if isinstance(error, NativeDisconnected):
+            return Failure.TRANSPORT
         if isinstance(error, NativeError):
             return Failure.NATIVE
         if isinstance(error, ProtocolError):

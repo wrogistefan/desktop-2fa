@@ -29,6 +29,11 @@ D2FA_API int d2fa_tls_step(uint64_t handle);
 D2FA_API int d2fa_tls_feed(uint64_t handle, const uint8_t *data, size_t length);
 D2FA_API int d2fa_tls_drain(uint64_t handle, uint8_t *out, size_t capacity);
 // Application I/O is rejected before authenticated handshake completion.
+// Write: positive = complete, 0 = retry identical bytes, -1 = channel ended/failed.
+// Copies pending write bytes into a bounded native buffer until completion.
+// Read: 0 = more I/O, -1 = channel ended/failed (including close_notify).
+// After close_notify only disconnect/fresh TLS or close may reopen the channel;
+// authentication/profile failures destroy the retained credential.
 D2FA_API int d2fa_tls_write(uint64_t handle, const uint8_t *data, size_t length);
 D2FA_API int d2fa_tls_read(uint64_t handle, uint8_t *out, size_t capacity);
 // Only after authentication: retain imported credential, discard old TLS connection.
@@ -36,6 +41,9 @@ D2FA_API int d2fa_tls_read(uint64_t handle, uint8_t *out, size_t capacity);
 D2FA_API int d2fa_disconnect(uint64_t handle);
 D2FA_API void d2fa_close(uint64_t handle);
 #ifdef D2FA_TEST_API
+// Test-only real TLS backpressure and authenticated close_notify drivers.
+D2FA_API int d2fa_test_bounded_output(uint64_t handle, size_t capacity);
+D2FA_API int d2fa_test_shutdown(uint64_t handle);
 // Compiled only into explicitly non-shipping test builds. Never log its output.
 D2FA_API int d2fa_test_key(uint64_t handle, uint8_t *out, size_t capacity);
 #endif

@@ -32,6 +32,8 @@ class TransportError(Exception):
 
 @dataclass(frozen=True)
 class Endpoint:
+    """Local listener address/port for display; not authenticated peer identity."""
+
     address: str
     port: int
 

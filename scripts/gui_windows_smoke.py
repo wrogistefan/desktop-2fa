@@ -4,6 +4,7 @@ This supplements, and does not replace, clean-Windows testing of the actual EXE.
 Only temporary synthetic vaults/images/preferences are used.
 """
 
+import argparse
 import importlib.util
 import json
 import marshal
@@ -87,9 +88,36 @@ with tempfile.TemporaryDirectory(prefix='synthetic-', dir=internal.parent) as te
     window.close()
     app.processEvents()
     localization.close()
+    if len(sys.argv) > 2:
+        from desktop_2fa.transfer.availability import load_installed
+        import runpy
+        # desktop_2fa was imported from the copied payload above. Its package
+        # path must remain there even when developer-only peer tools bootstrap.
+        tooling = Path(sys.argv[2])
+        sys.path.insert(0, str(tooling))
+        gate = runpy.run_path(str(tooling / 'check_qt.py'))
+        library = load_installed()
+        import asyncio
+        from desktop_2fa.transfer.discovery import Advertisement
+        from desktop_2fa.transfer.transport import Listener
+        async def loopback_discovery():
+            async with await Listener.listen('127.0.0.1') as listener:
+                advertisement = await Advertisement.publish(listener.endpoint, '1' * 32)
+                await advertisement.aclose()
+        asyncio.run(loopback_discovery())
+        for scenario in ('saved', 'declined', 'locked', 'storage-error', 'bad-version', 'corrupt', 'lost-result', 'unknown-retry'):
+            gate['check'](app, library, temp, scenario)
+        gate['check'](app, library, temp, 'saved', temporary=True, count=50)
+        for name, module in tuple(sys.modules.items()):
+            if name == 'desktop_2fa' or name.startswith('desktop_2fa.'):
+                origin = getattr(module, '__file__', None)
+                locations = (origin,) if origin else tuple(getattr(module, '__path__', ()))
+                assert locations and all(Path(p).resolve().is_relative_to(internal) for p in locations), 'Application imported outside payload'
+        assert not any('site-packages' in p.lower() for p in sys.path)
 print(json.dumps({'version': PRODUCT_VERSION, 'languages': 5, 'image_formats': 2,
                   'synthetic_vault_roundtrip': True, 'wrong_password_preserves_file': True,
-                  'locked_startup_and_manual_lock': True, 'installed_site_packages': False}))
+                  'locked_startup_and_manual_lock': True, 'installed_site_packages': False,
+                  'native_watch_transfer_scenarios': 9 if len(sys.argv) > 2 else 0}))
 """
 
 
@@ -108,7 +136,18 @@ def main() -> None:
     from PyInstaller.archive.readers import CArchiveReader
 
     root = Path(__file__).resolve().parents[1]
-    source = root / "dist/windows/Desktop2FA"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--payload", type=Path, default=root / "dist/windows/Desktop2FA"
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=root / "build/windows-executable/smoke-report.json",
+    )
+    parser.add_argument("--transfer", action="store_true")
+    args = parser.parse_args()
+    source = args.payload.resolve()
     archive = CArchiveReader(str(source / "Desktop2FA.exe")).open_embedded_archive(
         "PYZ.pyz"
     )
@@ -133,20 +172,26 @@ def main() -> None:
                 importlib.util.MAGIC_NUMBER + b"\x00" * 12 + marshal.dumps(code)
             )
         result = subprocess.run(
-            [sys.executable, "-I", "-S", "-c", CHILD, str(internal)],
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                "-c",
+                CHILD,
+                str(internal),
+                *([str(root / "native/tools")] if args.transfer else []),
+            ],
             cwd=destination,
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=240,
         )
         if result.returncode:
             raise RuntimeError(
                 "Isolated packaged payload test failed:\n" + result.stderr
             )
         report = json.loads(result.stdout)
-        (root / "build/windows-executable/smoke-report.json").write_text(
-            json.dumps(report, indent=2), encoding="utf-8"
-        )
+        args.report.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report))
 
 

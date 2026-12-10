@@ -52,4 +52,5 @@ def _run_gui() -> int:
     try:
         return app.exec()
     finally:
+        window.watch_transfer.join_shutdown()
         localization.close()
