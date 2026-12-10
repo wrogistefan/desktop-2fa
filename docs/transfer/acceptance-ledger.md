@@ -146,8 +146,8 @@ step has not run yet. Ordinary CI still has the recorded idle-test failure;
 its deterministic test correction requires a new run. These results advance
 T2/T5/T6/T7 evidence without completing their full product-endpoint matrices.
 
-T5 still lacks correct-PSK forbidden groups/ALPN, PSK-only exchange, resumption
-and early-data adversarial evidence. T6 still lacks the complete MITM campaign.
+At that checkpoint, T5 still lacked correct-PSK forbidden groups/ALPN, PSK-only
+exchange, resumption and early-data adversarial evidence. T6 still lacks the complete MITM campaign.
 No physical Watch, product JNI pending-write stress or durable receiver result
 is inferred from host success. The historical table above retains its original
 checkpoint scope.
@@ -168,3 +168,18 @@ Watch #81 subsequently supplied the native corrections; the current local
 remaining validation. It does not complete receiver or paired-device acceptance.
 No personal Watch, real secrets or releases are authorized by this Desktop task.
 The parent and T03/T05/T06/T07 acceptance remain open.
+
+## Correct-PSK host follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#correct-psk-profile-checkpoint--2026-12-10)
+records green ordinary/native CI at `ab5f007`, including three-host replay.
+A separate local WSL production-ABI peer then passed 25 correct-PSK forbidden
+ALPN/group attempts bracketed by 50 successful controls. Rejection must come
+from Bob, not merely a failed client; follow-up I/O/restart must be blocked.
+Pinned source and production exports were verified. The new gate is wired into
+CI, with its own remote results pending; earlier host success does not include it.
+
+This advances only the ALPN/group slice of T5. Valid-imported-PSK TLS 1.2,
+certificate fallback, PSK-only exchange, resumption and early-data evidence remain
+open, as do the full T6 MITM matrix and physical receiver acceptance. Do not
+promote T5 or the historical T0–T12 table to PASS from this host slice.

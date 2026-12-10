@@ -170,6 +170,40 @@ existing zxcvbn deprecation warning). Ruff and Black passed for the changed
 test and replay tool; pinned/checksummed actionlint passed for the workflow.
 No production Python change was made, and no new full-suite result is claimed.
 
+## Correct-PSK profile checkpoint — 2026-12-10
+
+At `ab5f007`, both [ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48504009986)
+and [native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48503988927)
+passed. The latter includes the newly wired production replay gate on all three
+hosts. This is a new result; it does not rewrite the earlier idle-test failure.
+
+The separate [correct-PSK hostile peer](../../native/profile-gate/README.md)
+now checks missing, wrong and extra ALPN, and X25519-only/P-384-only proposals.
+It derives its own imported credential after fresh synthetic PAKE; no production
+key export or configurable production profile was added. Each negative attempt
+requires independent Bob rejection, blocked subsequent I/O/restart and successful
+controls before and after it. Client failure or timeout does not count as a pass.
+Handles use RAII; explicit byte/iteration limits and a CTest timeout bound the gate.
+
+The final local WSL build (GCC 13.3.0, Release, pinned BoringSSL `594a442`) passed
+all 25 negative cases and 50 marker-exchanging controls. Final CTest time: 0.44
+seconds. The source and production-export verifier passed for the newly built
+library. Copied native blobs, production parameters, vault format and Watch files
+remain unchanged. This tests a hostile peer that knows the pairing code, rather
+than attributing no-PSK authentication failure to a forbidden profile setting.
+
+The gate and export check are wired into the three-host workflow; remote results
+for this new peer are pending. It is not a sanitizer or physical-device result.
+T5 remains partial: valid-imported-PSK TLS 1.2, certificate fallback, PSK-only
+exchange, resumption and early-data cases still need separate evidence. T6's full
+MITM matrix and S4 actual Watch/receiver acceptance also remain open. No PQ
+readiness, product release or publication is implied.
+
+Additional checks: 65 native source/adapter regression tests passed (37.00
+seconds); pytest reported an existing cache-directory permission warning, not a
+test failure. Pinned/checksummed actionlint passed. No fresh full Python suite,
+Windows/macOS build, sanitizer run or device test is claimed for this new peer.
+
 ## Remaining work in order
 
 1. Preserve this local baseline and the unresolved physical/shared-core gates.
@@ -180,10 +214,9 @@ No production Python change was made, and no new full-suite result is claimed.
    completed-transcript replay slice now passes locally on Windows. Do not
    substitute successful handshakes or fake-controller tests for hostile-peer
    requirements, nor infer other platforms from this local result.
-   For correct-PSK negative cases, prepare a separate synthetic test peer using
-   the pinned library's PAKE/importer APIs and a successful matching control.
-   Vary one TLS parameter at a time; require independent Desktop rejection and
-   resource cleanup. Do not expose production key-export/configuration APIs or
-   infer wrong-ALPN/group rejection from a peer that already lacks the PSK.
+   The correct-PSK ALPN/group slice now passes locally as recorded above; review
+   its remote results, then extend the remaining matrix with separately scoped
+   evidence. Keep independent rejection/cleanup and successful matching controls;
+   do not expose production key-export/configuration APIs.
 4. Follow PQ1 feasibility research alongside these gates. A new profile remains a
    separate reviewed change, with no silent fallback and no public activation.

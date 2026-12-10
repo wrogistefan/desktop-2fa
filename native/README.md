@@ -149,3 +149,11 @@ disconnect declaration stays a separate Watch dependency as described above.
 
 The experimental [CFFI owner and verification guide](adapter.md) describes
 explicit developer loading, bounded I/O and the remaining T03 acceptance gates.
+
+## Correct-PSK hostile profile peer
+
+The separate [TLS profile gate](profile-gate/README.md) pairs a synthetic Alice
+with the production Desktop C ABI and checks forbidden ALPN/group proposals.
+It does not modify the imported core or expose production keys. Consult the
+[stabilization ledger](../docs/transfer/stabilization.md) for executed results
+and the remaining forbidden-TLS and physical-device gates.
