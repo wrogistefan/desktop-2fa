@@ -130,3 +130,11 @@ sanitizer or upstream BoringSSL test-suite result is claimed for this checkpoint
 Watch transport/receiver and physical paired acceptance remain open. No Android
 APK or personal Watch is installed by this task. Other platforms and missing
 hardware evidence remain NOT RUN; tests are not a security audit.
+
+Subsequent remote evidence at `2236cde`: the three-host native workflow and
+Linux sanitizer/upstream job passed, including the Kotlin host PoC and new
+authenticated-close gate. See the [2026-12-10 checkpoint](stabilization.md#host-checkpoint--2026-12-10)
+for exact run links, the fresh Windows artifact hash, local replay/Qt checks and
+the separate ordinary-CI failure. This supersedes the earlier lack of a fresh
+remote host/JNI/sanitizer result; it does not change the original local-run
+scope or establish Android-product/device acceptance.

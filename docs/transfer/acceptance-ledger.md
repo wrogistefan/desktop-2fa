@@ -137,6 +137,21 @@ closing any T0–T12 gate based on source import alone.
 
 ## Separate prepared physical stage — NOT RUN
 
+The [2026-12-10 host checkpoint](stabilization.md#host-checkpoint--2026-12-10)
+adds passing three-host/JNI and Linux sanitizer/upstream evidence for source
+`2236cde` / Watch pin `4b0d132`. Authenticated-close and no-PSK rejection gates
+passed remotely; completed replay/session mixing and expanded Qt scenarios
+passed locally on the new Windows CI DLL. The newly wired three-host replay
+step has not run yet. Ordinary CI still has the recorded idle-test failure;
+its deterministic test correction requires a new run. These results advance
+T2/T5/T6/T7 evidence without completing their full product-endpoint matrices.
+
+T5 still lacks correct-PSK forbidden groups/ALPN, PSK-only exchange, resumption
+and early-data adversarial evidence. T6 still lacks the complete MITM campaign.
+No physical Watch, product JNI pending-write stress or durable receiver result
+is inferred from host success. The historical table above retains its original
+checkpoint scope.
+
 Use a dedicated synthetic vault/device and record model, API, app/core commits,
 OS/architecture/libc-or-CRT/CFFI versions and network conditions. Verify Wi-Fi
 without Internet and phone powered off, explicit Watch Network routing and

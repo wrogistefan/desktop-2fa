@@ -139,6 +139,7 @@ jobs:
           fi
           python native/tools/verify.py --watch-source build/watch-source --library "$task_library"
           python native/tools/check_tls_rejection.py --library "$task_library" --count 10
+          python native/tools/check_replay.py --library "$task_library" --count 5
           mkdir -p build/native-artifact
           cp "$task_library" native/transfer/core.h build/native-artifact/
           cp LICENSE build/native-artifact/DESKTOP-LICENSE

@@ -110,7 +110,7 @@ this is not an aggregate all-platform or paired-Watch acceptance.
 
 ## Next concrete work
 
-Latest Desktop-only host slice (2026-12-09):
+Earlier Desktop-only host slice (2026-12-09):
 `native/tools/check_tls_rejection.py --library build/native-lifecycle-test/libd2fa_transfer.so --count 10`
 passed in WSL using the fresh S2 production-export artifact (SHA256 recorded in
 the lifecycle follow-up). After valid synthetic PAKE, TLS 1.2 and TLS 1.3 clients
@@ -120,6 +120,58 @@ for the new tool. No product code or Watch files changed in this slice. This is
 partial T5 evidence: correct-PSK forbidden groups/ALPN, PSK-only exchange,
 resumption and early data remain untested. No new full-suite result is claimed.
 
+## Host checkpoint — 2026-12-10
+
+Both remote workflows ran at `2236cde0c1a90458be4a55a16faa895116608812`:
+
+- [Native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48398815296):
+  all three host jobs and the Linux sanitizer/upstream job passed. This repeats
+  pinned-source checks, native CTest, Kotlin host-PoC/CFFI exchanges, the new
+  authenticated-close/fatal-record gate, production exports, no-PSK TLS rejection,
+  installed host-wheel checks and enabled upstream tests for the S2 pin.
+  It is remote host/JNI evidence, not a local Gradle run or Android-product test.
+- [Ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48398841472):
+  failed. Python regression jobs passed, but the Python 3.13 GUI job failed
+  `test_temporary_without_vault_expires_on_idle`; Windows artifact generation was
+  consequently skipped. Do not mark this workflow or S2 entirely green.
+
+The failing idle test used `(real_uptime + 300) - real_uptime` to simulate the
+exact boundary. For example, uptime `212.01459854014598` produces
+`299.99999999999994`, which correctly does not satisfy the product's `>= 300`
+condition. The test now supplies fixed timestamps, verifies the transfer remains
+active at 299.5 seconds and is cleared at exactly 300 seconds, and substitutes
+only the window module's clock instead of mutating the shared `time` module.
+No idle threshold or application code changed. CI did not record its actual
+timestamps, so this arithmetic defect is not proof of the sole cause of that
+particular failure. The corrected GUI transfer module passed locally: 8 tests,
+one existing zxcvbn deprecation warning, 15.77 seconds.
+
+Downloaded the Windows production artifact from the successful native run to
+`build/native-s2-ci-windows/`. It passed local source/export verification; its
+manifest pins Watch `4b0d132` and BoringSSL `594a442`. DLL SHA256:
+`4fd5239fbd0d694155ad36b74c3066d5a90ff04b1c37c3531ece421e42936a6b`.
+This is the reviewed CI artifact, not an independently reproduced local build.
+
+Against that DLL, five completed-transcript replay/session-mixing campaigns
+passed, as did the Qt native gate: nine one-account scenarios and four temporary
+50-account batches (saved, lost RESULT, UNKNOWN/explicit retry and cancellation).
+Unlike the earlier S1 Windows runs, these exercise the updated S2 source pin.
+The replay gate is now added to production-configuration native CI on all three
+hosts; that workflow edit has not yet run remotely. The earlier native success
+does not retrospectively include this added replay step.
+
+No Watch files, vault formats, cryptographic parameters or production native
+sources changed in this follow-up. No publication or paired-device acceptance
+is implied. PQ analysis remains planning-only; the current profile is classical.
+
+Additional local validation: 170 tests passed across GUI transfer, workflow,
+lifecycle, session, native adapter and stream modules (12.59 seconds, one
+existing zxcvbn deprecation warning). Ruff and Black passed for the changed
+test and replay tool; pinned/checksummed actionlint passed for the workflow.
+No production Python change was made, and no new full-suite result is claimed.
+
+## Remaining work in order
+
 1. Preserve this local baseline and the unresolved physical/shared-core gates.
 2. The owner supplied the Watch path; it contains the already committed PR #81
    fixes and unrelated local Gradle/IDE work. Follow the [native lifecycle
@@ -128,5 +180,10 @@ resumption and early data remain untested. No new full-suite result is claimed.
    completed-transcript replay slice now passes locally on Windows. Do not
    substitute successful handshakes or fake-controller tests for hostile-peer
    requirements, nor infer other platforms from this local result.
+   For correct-PSK negative cases, prepare a separate synthetic test peer using
+   the pinned library's PAKE/importer APIs and a successful matching control.
+   Vary one TLS parameter at a time; require independent Desktop rejection and
+   resource cleanup. Do not expose production key-export/configuration APIs or
+   infer wrong-ALPN/group rejection from a peer that already lacks the PSK.
 4. Follow PQ1 feasibility research alongside these gates. A new profile remains a
    separate reviewed change, with no silent fallback and no public activation.
