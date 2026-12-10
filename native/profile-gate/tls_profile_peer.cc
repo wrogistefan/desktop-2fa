@@ -40,7 +40,10 @@ std::string hex(const Id &id) {
   }
   return result;
 }
-enum class Mode { Valid, MissingAlpn, WrongAlpn, ExtraAlpn, X25519, P384 };
+enum class Mode {
+  Valid, MissingAlpn, WrongAlpn, ExtraAlpn, X25519, P384,
+  ImporterSid, TranscriptOrder, PskIdentity
+};
 void run(Mode mode) {
   const Id sid{1}, wid{2};
   const std::array<uint8_t, 8> code{'1','2','3','4','5','6','7','8'};
@@ -63,11 +66,19 @@ void run(Mode mode) {
   require(SPAKE2_process_msg(pake.get(), key.bytes.data(), &size, key.bytes.size(),
                             b.data(), b.size()) == 1 && size == 64);
   pake.reset();
+  // Binding mutations happen only after a normal, matching PAKE exchange.
+  // They do not change the five correct-imported-PSK TLS profile cases.
+  Id importer_sid = sid, identity_wid = wid;
+  if (mode == Mode::ImporterSid) importer_sid[0] ^= 1;
+  if (mode == Mode::PskIdentity) identity_wid[0] ^= 1;
   auto importer = context(
-      "desktop2fa-transfer/1|D2FA-SPAKE2-BSSL1|watch-client|desktop-server|", sid, wid);
-  importer.insert(importer.end(), a.begin(), a.end());
-  importer.insert(importer.end(), b.begin(), b.end());
-  const auto identity = "d2fa-transfer/1/" + hex(sid) + "/" + hex(wid);
+      "desktop2fa-transfer/1|D2FA-SPAKE2-BSSL1|watch-client|desktop-server|",
+      importer_sid, wid);
+  const auto &first = mode == Mode::TranscriptOrder ? b : a;
+  const auto &second = mode == Mode::TranscriptOrder ? a : b;
+  importer.insert(importer.end(), first.begin(), first.end());
+  importer.insert(importer.end(), second.begin(), second.end());
+  const auto identity = "d2fa-transfer/1/" + hex(sid) + "/" + hex(identity_wid);
   bssl::UniquePtr<SSL_CREDENTIAL> credential(SSL_CREDENTIAL_new_pre_shared_key(
       key.bytes.data(), size, reinterpret_cast<const uint8_t *>(identity.data()),
       identity.size(), EVP_sha256(), importer.data(), importer.size()));
@@ -170,7 +181,10 @@ int main() {
                           {Mode::WrongAlpn, "wrong ALPN"},
                           {Mode::ExtraAlpn, "extra ALPN"},
                           {Mode::X25519, "X25519 only"},
-                          {Mode::P384, "P384 only"}};
+                          {Mode::P384, "P384 only"},
+                          {Mode::ImporterSid, "importer session ID"},
+                          {Mode::TranscriptOrder, "importer transcript order"},
+                          {Mode::PskIdentity, "imported PSK identity"}};
     for (int campaign = 0; campaign < 5; ++campaign) {
       for (const auto &test : cases) {
         current = test.name;
@@ -182,7 +196,7 @@ int main() {
         run(Mode::Valid);
       }
     }
-    std::puts("PASS: 25 production-side TLS profile rejections; 50 valid controls");
+    std::puts("PASS: 25 TLS profile and 15 credential-binding rejections; 80 valid controls");
     return 0;
   } catch (const std::exception &) {
     std::fprintf(stderr, "FAIL: TLS profile gate: %s (%s; no secret diagnostics)\n",

@@ -204,6 +204,44 @@ seconds); pytest reported an existing cache-directory permission warning, not a
 test failure. Pinned/checksummed actionlint passed. No fresh full Python suite,
 Windows/macOS build, sanitizer run or device test is claimed for this new peer.
 
+## Credential-binding checkpoint — 2026-12-10
+
+At `fc7c534`, [native CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48513523560)
+passed, including the correct-PSK profile gate and its production-export check on
+Windows, Linux and macOS. The Linux sanitizer/upstream job also passed; that job
+does not instrument the separate profile peer. These are host results, not
+Android-product or physical-Watch acceptance.
+
+[Ordinary CI attempt 1](https://github.com/wrogistefan/desktop-2fa/actions/runs/48513532308/attempts/1)
+failed its final gate because macOS/Python 3.12 was cancelled without running any
+steps. GitHub's annotations report that no hosted runner acquired the job after
+multiple attempts and mention macOS arm64 capacity constraints. The other eight
+regression jobs, both GUI jobs, quality, package and minimum-CLI checks passed.
+Windows release-artifact generation was skipped. The failed/incomplete jobs were
+rerun; attempt 2 is pending. No source fix or weakened CI gate was used to mask
+the unavailable runner.
+
+The separate hostile peer now also completes normal matching PAKE, then mutates
+one Alice credential-construction input: importer session ID, A/B transcript
+order, or external PSK identity's Watch ID. TLS version, group and ALPN remain
+valid. These deliberately mismatched imported credentials are T6 binding tests,
+not further correct-imported-PSK TLS profile tests. They exercise rejection when
+a peer knows the synthetic pairing code but constructs a differently bound TLS
+credential; they are not a complete network MITM implementation or proof.
+
+Final local WSL CTest passed in 0.35 seconds: 25 existing profile rejections,
+15 new credential-binding rejections and 80 successful marker controls. Each
+negative requires Bob's own fatal handshake result and blocked subsequent
+I/O/restart; peer failure or exhausted bounds cannot satisfy it. The source and
+production-export verifier passed again. No production/native-imported source,
+protocol, cryptographic parameters, Watch files or release configuration changed.
+The existing three-host CI step will exercise these additional modes; their
+remote results are pending. Full T5/T6 matrices and S4 remain open.
+
+The 16 local Markdown file/heading targets in the changed documents were checked;
+`git diff --check` passed. No Python or workflow files changed in this follow-up;
+the previous 65-test regression result is not relabeled as a new run.
+
 ## Remaining work in order
 
 1. Preserve this local baseline and the unresolved physical/shared-core gates.
