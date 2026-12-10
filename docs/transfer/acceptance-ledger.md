@@ -183,3 +183,18 @@ This advances only the ALPN/group slice of T5. Valid-imported-PSK TLS 1.2,
 certificate fallback, PSK-only exchange, resumption and early-data evidence remain
 open, as do the full T6 MITM matrix and physical receiver acceptance. Do not
 promote T5 or the historical T0–T12 table to PASS from this host slice.
+
+## Credential-binding follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#credential-binding-checkpoint--2026-12-10)
+records three-host success for the original correct-PSK gate at `fc7c534`.
+Ordinary CI's unavailable macOS runner and pending retry are recorded separately.
+Three new post-PAKE mutations (importer session ID, transcript order and PSK
+identity) passed locally in five campaigns, with matching controls before and
+after each attempt. The combined gate reports 25 profile and 15 binding rejections
+plus 80 controls; pinned sources and production ABI remain verified.
+
+The new binding cases deliberately change the imported credential, keeping the
+TLS profile valid. They advance T6 evidence without closing its full MITM matrix
+or counting as more correct-PSK T5 profile cases. Their remote CI result is
+pending. No physical Watch, durable receiver or PQ result is inferred.
