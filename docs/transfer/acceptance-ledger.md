@@ -198,3 +198,20 @@ The new binding cases deliberately change the imported credential, keeping the
 TLS profile valid. They advance T6 evidence without closing its full MITM matrix
 or counting as more correct-PSK T5 profile cases. Their remote CI result is
 pending. No physical Watch, durable receiver or PQ result is inferred.
+
+## Mandatory PSK-selection follow-up — 2026-12-10
+
+The [next checkpoint](stabilization.md#mandatory-psk-selection-checkpoint--2026-12-10)
+records passing three-host binding CI at `3b33091` and the successful ordinary
+CI retry at `fc7c534`; ordinary CI at `3b33091` is separately queued.
+The local gate adds five reversed-role attempts: production Alice rejects a
+ServerHello with its PSK-selection extension removed. Only that plaintext
+message is delivered, avoiding a false pass from changed encrypted transcripts.
+Ten successful reversed-role controls bracket these attempts. The combined local
+result is 45 rejections and 90 controls, with source/ABI verification passing.
+
+This is partial T5 mandatory-selection evidence, not certificate-chain testing
+or closure of the complete fallback/resumption/early-data/PSK-only requirements.
+The public pinned client always offers PSK-DHE; extending that part of the matrix
+requires a separate harness. The new missing-selection case awaits remote CI.
+Historical T0–T12 results and physical-device gates retain their previous scope.

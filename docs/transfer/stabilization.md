@@ -242,6 +242,43 @@ The 16 local Markdown file/heading targets in the changed documents were checked
 `git diff --check` passed. No Python or workflow files changed in this follow-up;
 the previous 65-test regression result is not relabeled as a new run.
 
+## Mandatory PSK-selection checkpoint — 2026-12-10
+
+The [binding native run](https://github.com/wrogistefan/desktop-2fa/actions/runs/48517809010)
+passed at `3b33091`, including all three hosts. The earlier ordinary run's
+[second attempt](https://github.com/wrogistefan/desktop-2fa/actions/runs/48513532308/attempts/2)
+also passed at `fc7c534`, resolving the unavailable-runner checkpoint without a
+source change. The separate ordinary run at `3b33091` remains queued; these are
+distinct commit/attempt results.
+
+The hostile peer now reverses roles for one additional case: production
+Alice/client must reject a ServerHello that does not select PSK. The peer runs
+matching PAKE and generates a real TLS 1.3 response with the matching imported
+credential. A bounded structural parser requires the original PSK-selection
+extension, removes it and repairs its enclosing lengths. Only the resulting
+plaintext ServerHello is delivered; encrypted records and Finished are withheld.
+Thus a changed encrypted transcript cannot supply the expected rejection. The
+production endpoint must itself fail, block subsequent I/O/restart and pass
+unmodified reversed-role controls before and after the attempt.
+
+The final local WSL CTest passed in 0.34 seconds: 25 profile, 15 binding and five
+missing-selection rejections, plus 90 controls. The pinned-source/production-ABI
+verifier passed. The new case is a narrow mandatory-PSK-selection check, not
+certificate-chain validation, a full certificate fallback matrix, resumption,
+early-data or PSK-only evidence. Those gates remain open, as do the full MITM
+matrix and actual Watch acceptance. No production code, protocol, copied native
+blob, Watch file or cryptographic parameter changed.
+
+Feasibility review against the pinned source found that public imported-PSK
+credentials are TLS 1.3-only and the client hardcodes the PSK-DHE exchange-mode
+offer. An independent PSK-only offer needs a separately reviewed harness, not
+a source-pin edit or a mutated ClientHello with an invalid binder counted as
+correct-PSK evidence. The existing TLS 1.2 no-PSK probes retain their actual scope.
+
+All 17 local Markdown targets/fragments in the changed documents and
+`git diff --check` passed. No Python, workflow or packaging file changed;
+no fresh Python-suite or new-peer sanitizer result is claimed.
+
 ## Remaining work in order
 
 1. Preserve this local baseline and the unresolved physical/shared-core gates.
