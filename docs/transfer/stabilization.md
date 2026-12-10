@@ -279,6 +279,31 @@ All 17 local Markdown targets/fragments in the changed documents and
 `git diff --check` passed. No Python, workflow or packaging file changed;
 no fresh Python-suite or new-peer sanitizer result is claimed.
 
+## PR preparation — 2026-12-10
+
+Review branch: `feat/transfer-stabilization-review`, based on current main
+`b5996c5`. The original `feat/transfer-stabilization-pq-plan` branch remains
+unchanged at `00031c3`, preserving every historical CI reference above. Seven
+transfer commits were replayed on main without the three already merged legal
+commits. This reduces the review from 655 paths to 68 before this checkpoint.
+
+Conflict resolution retains current Store onboarding and release history,
+package version 1.1.1, the published dependency corrections and the complete
+current legal inventory. The legal manifest additionally includes the two
+transfer dependency notices and hashes the resulting requirements file.
+Application transfer code, native code and tests match the original transfer
+branch byte-for-byte; the inherited package-version correction and current
+Windows dependency pins come from main. No Watch worktree was changed.
+
+[Ordinary CI](https://github.com/wrogistefan/desktop-2fa/actions/runs/48520555339)
+passed at original head `00031c3`. The corresponding native run's first attempt
+failed while downloading the Kotlin plugin BOM (Maven HTTP 429), before the
+Linux peer build/test. Its second attempt is running; Windows/macOS and Linux
+sanitizer/upstream results are retained separately. These original-branch
+results are not relabeled as checks of the review branch. A fresh local full
+Python suite is running; the review PR remains draft pending fresh checks,
+review dispositions and the still-open acceptance gates.
+
 ## Remaining work in order
 
 1. Preserve this local baseline and the unresolved physical/shared-core gates.
