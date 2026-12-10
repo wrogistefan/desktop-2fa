@@ -2,6 +2,7 @@
 
 import os
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -100,9 +101,17 @@ def test_temporary_without_vault_expires_on_idle(window, monkeypatch):
     panel.secret.setText("AA")
     panel.add_temporary()
     assert panel.source.count == 1 and panel.secret.text() == ""
+    # Control both timestamps: (real_uptime + 300) - real_uptime can round
+    # below 300 at a float exponent boundary. Do not patch shared time globally.
+    clock = SimpleNamespace(now=1299.5)
     monkeypatch.setattr(
-        "desktop_2fa.app.vault_window.time.monotonic", lambda: window._last_input + 300
+        "desktop_2fa.app.vault_window.time",
+        SimpleNamespace(monotonic=lambda: clock.now),
     )
+    window._last_input = 1000.0
+    window.check_idle()
+    assert panel.active and panel.source.count == 1
+    clock.now = 1300.0
     window.check_idle()
     assert not panel.active and panel.source.count == 0
     assert window.session.vault is None
