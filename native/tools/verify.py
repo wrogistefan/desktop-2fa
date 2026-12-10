@@ -152,12 +152,18 @@ def inspect_windows_pe(library: Path) -> set[str]:
         image.parse_data_directories(
             directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"]]
         )
-        symbols = image.DIRECTORY_ENTRY_EXPORT.symbols
+        exports = getattr(image, "DIRECTORY_ENTRY_EXPORT", None)
+        if exports is None:
+            raise ValueError("Missing native export directory")
+        symbols = exports.symbols
         if any(
             symbol.name is None or symbol.forwarder is not None for symbol in symbols
         ):
             raise ValueError("Unexpected ordinal or forwarded native export")
-        return {symbol.name.decode("ascii") for symbol in symbols}
+        try:
+            return {symbol.name.decode("ascii") for symbol in symbols}
+        except UnicodeDecodeError as error:
+            raise ValueError("Non-ASCII native export name") from error
 
 
 def main() -> None:

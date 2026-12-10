@@ -281,6 +281,9 @@ no fresh Python-suite or new-peer sanitizer result is claimed.
 
 ## PR preparation — 2026-12-10
 
+The subsequent [Kilo review dispositions](pr-176-review-dispositions.md) distinguish
+the implemented PE-inspection correction from deferred coordinated native hardening.
+
 Review branch: `feat/transfer-stabilization-review`, based on current main
 `b5996c5`. The original `feat/transfer-stabilization-pq-plan` branch remains
 unchanged at `00031c3`, preserving every historical CI reference above. Seven
